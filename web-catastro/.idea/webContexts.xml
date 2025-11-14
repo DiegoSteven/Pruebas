@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="WebContextManager">
+    <option name="state">
+      <map>
+        <entry key="file://$PROJECT_DIR$/src/main/webapp/facelet/admin/cuenta.xhtml" value="file://$PROJECT_DIR$/src/main/webapp/facelet/admin" />
+        <entry key="file://$PROJECT_DIR$/src/main/webapp/pages/coactiva/cartera/carteraGestion.xhtml" value="file://$PROJECT_DIR$/src/main/webapp/pages/coactiva/cartera" />
+        <entry key="file://$PROJECT_DIR$/src/main/webapp/pages/coactiva/cartera/seguimientoCobro.xhtml" value="file://$PROJECT_DIR$/src/main/webapp/pages/coactiva/cartera" />
+        <entry key="file://$PROJECT_DIR$/src/main/webapp/pages/recaudacion/catalogoInteresMora.xhtml" value="file://$PROJECT_DIR$/src/main/webapp/pages/recaudacion" />
+        <entry key="file://$PROJECT_DIR$/src/main/webapp/resources/dialog/dlgComunicaciones.xhtml" value="file://$PROJECT_DIR$/src/main/webapp/resources/dialog" />
+      </map>
+    </option>
+  </component>
+</project>

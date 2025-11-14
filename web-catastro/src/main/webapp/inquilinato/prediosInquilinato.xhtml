@@ -1,0 +1,539 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="primefaces"
+                xmlns:f="jakarta.faces.core">
+    <ui:define name="head">
+        <style>
+            .vd-hidden-column {
+                display: none;
+                width: 0;
+                height: 0;
+            }
+            .colored {
+                background-color: #B8B8B8 !important ;
+            }
+            .propiedadHorizontal {
+                background-color: #AFEEEE !important ;
+            }
+            .tarea {
+                background-color: #90EE90 !important ;
+            }
+            .ui-selectmanycheckbox.ui-widget td, .ui-selectoneradio.ui-widget td {
+                border: 0 none;
+                white-space: nowrap;
+            }
+        </style>
+    </ui:define>
+    <ui:define name="title">Inquilinato</ui:define>
+    <ui:param name="tittle" value="Listado de predios con Inquilino"/>
+    <ui:define name="content">
+        <h:form id="frmInquilinato">
+            <div class="ui-g">
+                <div class="ui-g-12">
+                    <div class="ui-g-2">
+
+                    </div>
+                    <div class="ui-g-8">
+
+                        <!--                        <p:tabView id="tbConsultas" >
+                                                    <p:tab title="TIPO DE CONSULTA" id="tab1">-->
+                        <p:panel id="consulta" style="border: 0px;" header="TIPO DE CONSULTA">
+                            <p:panelGrid columns="2" style="width: 98%;" class="ui-panelgrid-blank">
+                                <p:selectOneRadio value="#{inquilinato.crieterioFiltro}" columns="1" layout="grid">
+                                    <f:selectItem itemLabel="Nombre Inquilino" itemValue="#{1}"/>
+                                    <f:selectItem itemLabel="Cedula Inquilino" itemValue="#{2}"/>
+                                    <f:selectItem itemLabel="Clave Catastral" itemValue="#{3}"/>
+                                    <f:selectItem itemLabel="Nombre Propietario" itemValue="#{4}"/>
+                                    <f:selectItem itemLabel="Cedula Propietario" itemValue="#{5}"/>
+                                    <f:selectItem itemLabel="Tipo Predio" itemValue="#{6}"/>
+                                    <p:ajax update="frmInquilinato"/>
+                                </p:selectOneRadio>
+                                <h:panelGroup style="width: 98%;">
+                                    <p:autoComplete id="completar2" value="#{inquilinato.campoBuscar}" rendered="#{inquilinato.crieterioFiltro eq 4}"
+                                                    placeholder="DIGITE EL NOMBRE PROPIETARIO" style="width: 75%;" panelStyle="width: 95%;" inputStyle="width: 95%;"
+                                                    completeMethod="#{inquilinato.completeTextProp}" scrollHeight="250"/>
+
+                                    <p:autoComplete id="completar" value="#{inquilinato.campoBuscar}" rendered="#{inquilinato.crieterioFiltro eq 1}"
+                                                    placeholder="DIGITE LOS NOMBRES" style="width: 75%;" panelStyle="width: 95%;" inputStyle="width: 95%;"
+                                                    completeMethod="#{inquilinato.completeText}" scrollHeight="250"/>
+                                    <p:inputText value="#{inquilinato.campoBuscar}" rendered="#{(inquilinato.crieterioFiltro ne 1 and inquilinato.crieterioFiltro ne 6) and inquilinato.crieterioFiltro ne 4}"
+                                                 placeholder="0000000000"
+                                                 style="font-size: 13px; font-weight: bolder; width: 95%"/>
+                                    <p:selectOneRadio value="#{inquilinato.campoBuscar}" columns="1" layout="grid" rendered="#{inquilinato.crieterioFiltro eq 6}">
+                                        <f:selectItem itemLabel="Todos" itemValue="#{null}"/>
+                                        <f:selectItem itemLabel="Predios Urbanos" itemValue="U"/>
+                                        <f:selectItem itemLabel="Predios Rusticos" itemValue="R"/>
+                                    </p:selectOneRadio>
+                                </h:panelGroup>
+                            </p:panelGrid>
+                            <center>
+                                <p:commandButton actionListener="#{inquilinato.buscarInquilinos()}" value="Buscar" update="frmInquilinato"/>
+                                <p:commandButton actionListener="#{inquilinato.limpiar()}" value="Limpiar Filtro" update="frmInquilinato"/>
+                            </center>
+                        </p:panel>
+                        <!--                            </p:tab>
+                                                </p:tabView>-->
+                    </div>
+                    <div class="ui-g-2">
+
+                    </div>
+                </div>
+            </div>
+            <p:commandButton actionListener="#{inquilinato.nuevoInquilino()}" value="Añadir Inquilino"
+                             update="dlgNuevoInquilino"
+                             style=" width: 120px; margin-bottom: 5px;margin-right: 10px"
+                             oncomplete="PF('dlgNuevoInquilino').show()" title="Añadir Inquilino" icon="fa fa-user-plus"/>
+            <p:commandButton value="Historico por Año"  title="Historico por Año"
+                             oncomplete="PF('dlgAnio').show()"
+                             icon="fa fa-user-o"/>
+
+            <p:dataTable var="inquilinato" value="#{inquilinato.inquilinos}" widgetVar="inquilinatodt" id="inquilinatodt"
+                         paginator="true" paginatorPosition="bottom" rows="10" rowsPerPageTemplate="10,15,20,50,100"
+                         selection="#{inquilinato.inquilinoDetalleSeleccionado}"
+                         paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         emptyMessage="No se encontraron elementos..." expandableRowGroups="true" expandedRow="false"
+                         sortBy="#{inquilinato.inquilinatoCabecera.predio.claveCat}" rowKey="#{inquilinato.id}" selectionMode="single">
+                <p:headerRow id="headerInquil" > 
+                    <p:column headerText="Codigo Catastral"  colspan="6">
+                        <h:outputText value="#{inquilinato.inquilinatoCabecera.predio.claveCat}" style=" font-size: 15px" />
+                        <p:commandButton icon="fa fa-file-pdf-o" style="margin-left: 10px"
+                                         actionListener="#{inquilinato.generarReporteGrupalPredio(inquilinato)}"
+                                         title="Generar Ficha" styleClass="rounded-button ui-button-flat" />
+                        <p:commandButton icon="fa fa-history" style="margin-left: 10px"
+                                         actionListener="#{inquilinato.generarHistoricoPredio(inquilinato.inquilinatoCabecera.predio)}"
+                                         title="Historico por predio" styleClass="rounded-button ui-button-flat" />
+                        <p:commandButton icon="fa fa-money" style="margin-left: 10px" 
+                                         actionListener="#{inquilinato.generarEmision(inquilinato.inquilinatoCabecera)}"
+                                         title="Generar Emisión" styleClass="rounded-button ui-button-flat" />
+                    </p:column>
+                </p:headerRow>
+                <p:column headerText="Tipo Predio">
+                    <h:outputText rendered="#{inquilinato.inquilinatoCabecera.predio.tipoPredio eq 'U'}" value="Urbano" />
+                    <h:outputText rendered="#{inquilinato.inquilinatoCabecera.predio.tipoPredio eq 'R'}" value="Rural" />
+                </p:column>
+                <p:column headerText="Codigo Catastral" filterBy="#{inquilinato.inquilinatoCabecera.predio.claveCat}">
+                    <h:outputText value="#{inquilinato.inquilinatoCabecera.predio.claveCat}" />
+                </p:column>
+                <p:column headerText="Numero Ficha">
+                    <h:outputText value="#{inquilinato.inquilinatoCabecera.id}" />
+                </p:column>
+                <p:column headerText="Nombre Inquilino">
+                    <h:outputText value="#{inquilinato.nombreInquilino}" />
+                </p:column>
+                <p:column headerText="Cédula Inquilino">
+                    <h:outputText value="#{inquilinato.cedulaInquilino}" />
+                </p:column>
+                <p:column headerText="Canón de Arrendamiento">
+                    <h:outputText value="#{inquilinato.valorArriendo}" />
+                </p:column>
+            </p:dataTable>
+            <p:contextMenu for="inquilinatodt"  id="contexMenuInquili" widgetVar="ctxMenu" style="width:180px">
+                <p:menuitem value="Visualizar" icon="fa fa-file-o"
+                            actionListener="#{inquilinato.visualizar()}" update="dlgNuevoInquilino"
+                            oncomplete="PF('dlgNuevoInquilino').show()" />
+
+                <p:menuitem value="Generar Repore Individual"   icon="fa fa-file-pdf-o" actionListener="#{inquilinato.generarReporteIndividual()}"
+                            rendered="#{!userSession.hasRole('inquilinato_ver') || userSession.isAdmin}" />
+                <p:menuitem value="Editar"  icon="fa fa-pencil" actionListener="#{inquilinato.editarInquilino()}"
+                            update="dlgNuevoInquilino" oncomplete="PF('dlgNuevoInquilino').show()" 
+                            rendered="#{!userSession.hasRole('inquilinato_ver') || userSession.isAdmin}" />
+                <p:menuitem value="Eliminar" icon="fa fa-trash" actionListener="#{inquilinato.inquilinoSeleccionadoElimnar()}" update="inquilinatodt" oncomplete="PF('dlgObservacionEliminar').show()"
+                            rendered="#{!userSession.hasRole('inquilinato_ver') || userSession.isAdmin}"/>
+                <p:menuitem value="Subir Contrato" icon="fa fa-upload" actionListener="#{inquilinato.inquilinoSeleccionado()}" update="frmInquilinato" oncomplete="PF('dlgAdjDoc').show()"
+                            rendered="#{!userSession.hasRole('inquilinato_ver') || userSession.isAdmin}"/>
+                <p:menuitem value="Subir Fotos" icon="fa fa-camera" actionListener="#{inquilinato.inquilinoSeleccionado()}" update="frmFotos" oncomplete="PF('dlgFoto').show()"
+                            rendered="#{!userSession.hasRole('inquilinato_ver') || userSession.isAdmin}"/>
+                <p:menuitem value="Generar Historico"           icon="fa fa-clock-o" actionListener="#{inquilinato.generarHistorico()}"
+                            rendered="#{!userSession.hasRole('inquilinato_ver') || userSession.isAdmin}"/>
+                <p:menuitem value="Generar Certificado"         icon="fa fa-file-archive-o" actionListener="#{inquilinato.certificado()}"
+                            rendered="#{!userSession.hasRole('inquilinato_ver') || userSession.isAdmin}"/>
+            </p:contextMenu>
+        </h:form>
+
+
+        <p:dialog id="dlgNuevoInquilino" widgetVar="dlgNuevoInquilino" width="1200" header="REGISTRO DE NUEVO INQUILINO">
+            <h:form id="frmNuevoInq">
+                <p:tabView widgetVar="tabPrin">
+                    <p:tab title="SELECCIÓN DEL PREDIO">
+                        <p:panelGrid columns="4" layout="grid" styleClass="showcase-text-align-center">
+                            <p:row>
+                                <p:commandButton value="BUSCAR" 
+                                                 actionListener="#{inquilinato.buscarPredioPropietarios()}"
+                                                 update="datosPropi"/>
+                                <p:commandButton value="Limpiar"
+                                                 actionListener="#{inquilinato.limpiarNuevoRegistro()}" update="frmNuevoInq"
+                                                 style="margin-left: 5px"/>
+                            </p:row>
+                            <p:inputText placeholder="CI/RUC" value="#{inquilinato.claveBuscar}" disabled="false" style="width: 250px"/>
+
+                            <p:autoComplete id="completar2" value="#{inquilinato.nombreCompleto}"
+                                            placeholder="DIGITE EL NOMBRE COMPLETO"
+                                            completeMethod="#{inquilinato.completeTextProp}" scrollHeight="250"/>
+                        </p:panelGrid>
+                        <p:panelGrid columns="1" layout="grid" styleClass="showcase-text-align-center">
+                            <p:dataTable var="prop" value="#{inquilinato.propietariosBuscar}" id="datosPropi" widgetVar="datosPropi"
+                                         paginator="true" paginatorPosition="bottom" rows="10" rowsPerPageTemplate="10,15,20,50,100"
+                                         paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                         emptyMessage="No se encontraron elementos..."  >
+                                <p:column headerText="Cédula Propietario">
+                                    <h:outputText value="#{prop.ciuCedRuc}" />
+                                </p:column>
+                                <p:column headerText="Nombre Propietario">
+                                    <h:outputText value="#{prop.extras.nombresCompletos}" />
+                                </p:column>
+                                <p:column headerText="Clave Catastral">
+                                    <h:outputText value="#{prop.predio.claveCat}" />
+                                </p:column>
+                                <p:column headerText="Opciones">
+                                    <center>
+                                        <p:commandButton value="Seleccionar" update="frmNuevoInq"
+                                                         actionListener="#{inquilinato.buscarPredio(prop.predio)}"
+                                                         icon="fa fa-check-circle-o"/>
+                                    </center>
+                                </p:column>
+                            </p:dataTable>
+                        </p:panelGrid>
+                    </p:tab>
+                    <p:tab title="DATOS DEL PREDIO" id="tab2">
+                        <p:panelGrid columns="4" layout="grid" styleClass="showcase-text-align-center">
+                            <!--                            <p:row>
+                                                            <p:commandButton value="BUSCAR" 
+                                                                             actionListener="#{Inquilinato.buscarPredio()}"
+                                                                             title="DIGITE EL CODIGO CATASTRAL" update="frmNuevoInq"/>
+                                                            <p:commandButton value="Limpiar" 
+                                                                             actionListener="#{Inquilinato.limpiarNuevoRegistro()}"  update="frmNuevoInq"
+                                                                             style="margin-left: 5px"/>
+                                                        </p:row>-->
+                            <h:outputText value="Código Catastral"/>
+                            <p:inputText value="#{inquilinato.predioSeleccionado.claveCat}" disabled="true" style="width: 150px"/>
+                            <h:outputText value="Barrio"/>
+                            <p:inputText value="#{inquilinato.predioSeleccionado.nombreUrb}" disabled="true" style="width: 150px"/>
+                            <h:outputText value="Calle Principal"/>
+                            <p:inputText value="#{inquilinato.predioSeleccionado.calle}" disabled="true" style="width: 150px"/>
+                            <h:outputText value="Calle Segundaria"/>
+                            <p:inputText value="#{inquilinato.predioSeleccionado.calleS}" disabled="true" style="width: 150px"/>
+                            <h:outputText value="Numero"/>
+                            <p:inputText value="#{inquilinato.predioSeleccionado.numeroVivienda}" disabled="true" style="width: 150px"/>
+                            <h:outputText value="Area Terreno"/>
+                            <p:inputText value="#{inquilinato.predioSeleccionado.areaSolar}" disabled="true" style="width: 150px"/>
+                            <h:outputText value="Area Edificacion"/>
+                            <p:inputText value="#{inquilinato.predioSeleccionado.areaDeclaradaConst}" disabled="true" style="width: 150px"/>
+                            <h:outputText value="Propiedad Horizontal"/>
+                            <p:selectBooleanCheckbox value="#{inquilinato.predioSeleccionado.propiedadHorizontal}"/>
+                            <h:outputText value="Lote/Casa"/>
+                            <p:inputText value="#{inquilinato.predioSeleccionado.urbSolarnew}" disabled="true" style="width: 150px"/>
+                        </p:panelGrid>
+                    </p:tab>
+                    <p:tab title="DATOS DEL INQUILINO"  id="tab1">
+                        <p:panelGrid columns="4" layout="grid" styleClass="showcase-text-align-center" >
+                            <h:outputText value="Cedula Inquilino"/>
+                            <p:inputText value="#{inquilinato.inquilinoDetalle.cedulaInquilino}" disabled="false" style="width: 150px">
+                                <p:ajax process="@this"  />
+                            </p:inputText>
+                            <p:commandButton icon="fa fa-search" value="Buscar Ciudadano"
+                                             update="name"
+                                             actionListener="#{inquilinato.buscarCiudadano()}" />
+                            <p:outputLabel value=""/>
+                            <h:outputText value="Nombre Inquilino"/>
+                            <p:inputText id="name" value="#{inquilinato.inquilinoDetalle.nombreInquilino}" disabled="false" style="width: 150px">
+                                <p:ajax process="@this" />
+                            </p:inputText>
+                            <h:outputText value="Nacionalidad Inquilino"/>
+                            <p:inputText value="#{inquilinato.inquilinoDetalle.nacionalidadInquilino}" disabled="false" style="width: 150px">
+                                <p:ajax process="@this" />
+                            </p:inputText>
+                            <h:outputText value="Condición Arrendamiento"/>
+                            <p:selectManyCheckbox id="grid1" value="#{inquilinato.condicionArrendamientoListSelect}"
+                                                  converter="#{utilConverter}" layout="grid" columns="2" styleClass="grid-checkbox">
+                                <f:selectItems value="#{inquilinato.condicionArrendamientoList}" var="cond" itemLabel="#{cond.descripcion}" itemValue="#{cond}"/>
+                                <p:ajax process="@this" />
+                            </p:selectManyCheckbox>
+                            <h:outputText value="ESPACIO ARRENDADO"/>
+                            <p:selectManyCheckbox id="grid2" value="#{inquilinato.espacioArrendadoListSelect}"
+                                                  converter="#{utilConverter}" layout="grid" columns="2" styleClass="grid-checkbox">
+                                <f:selectItems value="#{inquilinato.espacioArrendadoList}" var="esp" itemLabel="#{esp.descripcion}" itemValue="#{esp}"/>
+                                <p:ajax process="@this" />
+                            </p:selectManyCheckbox>
+                            <h:outputText value="TIPO OCUPACION"/>
+                            <p:selectManyCheckbox id="grid3" value="#{inquilinato.tipoOcupacionListSelect}"
+                                                  converter="#{utilConverter}" layout="grid" columns="2" styleClass="grid-checkbox">
+                                <f:selectItems value="#{inquilinato.tipoOcupacionList}" var="tipo" itemLabel="#{tipo.descripcion}" itemValue="#{tipo}"/>
+                                <p:ajax process="@this" />
+                            </p:selectManyCheckbox>
+                            <h:outputText value="Nº PIEZAS"/>
+                            <p:inputText id="piezas" value="#{inquilinato.inquilinoDetalle.piezas}" disabled="false" style="width: 150px">
+                                <p:ajax process="@this" />
+                            </p:inputText>
+                            <h:outputText value="Nº BAÑOS"/>
+                            <p:inputText id="banios" value="#{inquilinato.inquilinoDetalle.banios}" disabled="false" style="width: 150px">
+                                <p:ajax process="@this" />
+                            </p:inputText>
+                            <h:outputText value="OCUPACION TERRENO"/>
+                            <p:selectManyCheckbox id="grid4" value="#{inquilinato.ocupacionTerrenoListSelect}"
+                                                  converter="#{utilConverter}" layout="grid" columns="2" styleClass="grid-checkbox">
+                                <f:selectItems value="#{inquilinato.ocupacionTerrenoList}" var="ocut" itemLabel="#{ocut.descripcion}" itemValue="#{ocut}"/>
+                                <p:ajax process="@this" update="area"  listener="#{inquilinato.calcularOcupacionTerreno()}"/>
+                            </p:selectManyCheckbox>
+                            <h:outputText value="Area Terreno"/>
+                            <p:inputText id="area" value="#{inquilinato.inquilinoDetalle.areaTerrenoArrendada}" disabled="false" style="width: 150px">
+                                <p:ajax process="@this" update="area" event="keyup" listener="#{inquilinato.validarAreaTotal()}"/>
+                            </p:inputText>
+                            <h:outputText value="Numero Bloque"/>
+                            <p:selectOneMenu id="bloq" value="#{inquilinato.bloqueSelect}" converter="#{utilConverter}">
+                                <f:selectItem itemLabel="Seleccione" itemValue="#{null}"/>
+                                <f:selectItems value="#{inquilinato.predioSeleccionado.catPredioEdificacionCollection}"
+                                               var="loque" itemLabel="#{loque.noEdificacion}"  itemValue="#{loque}"/>
+                                <p:ajax process="@this" update="niv" listener="#{inquilinato.cargarNiveles()}" />
+                            </p:selectOneMenu>
+                            <h:outputText value="Nivel"/>
+                            <p:selectOneMenu id="niv"  converter="#{utilConverter}" value="#{inquilinato.nivelSelect}">
+                                <f:selectItem itemLabel="Seleccione" itemValue="#{null}"/>
+                                <f:selectItems value="#{inquilinato.niveles}"
+                                               var="nv" itemLabel="#{nv.valor}"  itemValue="#{nv}"/>
+                                <p:ajax process="@this" />
+                            </p:selectOneMenu>
+                            <h:outputText value="Ocupacion Construccion"/>
+                            <p:selectManyCheckbox id="grid5" value="#{inquilinato.ocupacionConstruccionListSelect}"
+                                                  converter="#{utilConverter}" layout="grid" columns="2" styleClass="grid-checkbox">
+                                <f:selectItems value="#{inquilinato.ocupacionConstruccionList}" var="ocuc" itemLabel="#{ocuc.descripcion}" itemValue="#{ocuc}"/>
+                                <p:ajax process="@this" update="areaCons" listener="#{inquilinato.calcularOcupacionConstruccion()}"/>
+                            </p:selectManyCheckbox>
+                            <h:outputText value="Area Construccion"/>
+                            <p:inputText id="areaCons" value="#{inquilinato.inquilinoDetalle.areaConstruccionArrendada}" disabled="false" style="width: 150px">
+                                <p:ajax process="@this"  event="keyup" listener="#{inquilinato.validaMayorCero()}" />
+                            </p:inputText>
+                            <h:outputText value="Valor Arriendo"/>
+                            <p:inputText value="#{inquilinato.inquilinoDetalle.valorArriendo}" disabled="false" style="width: 150px">
+                                <p:ajax process="@this" />
+                            </p:inputText>
+                            <h:outputText value="Observacion"/>
+                            <p:inputTextarea value="#{inquilinato.inquilinoDetalle.observacion}" rows="6" cols="33">
+                                <p:ajax process="@this" />
+                            </p:inputTextarea>
+                        </p:panelGrid>
+                    </p:tab>
+                    <p:tab title="DATOS DEL PROPIETARIO">
+                        <p:dataTable var="prop"  value="#{inquilinato.propietarios}"
+                                     paginator="true" paginatorPosition="bottom" rows="10" rowsPerPageTemplate="10,15,20,50,100"
+                                     paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                     emptyMessage="No se encontraron elementos..."  >
+                            <p:column headerText="Cédula Propietario">
+                                <h:outputText value="#{prop.ciuCedRuc}" />
+                            </p:column>
+                            <p:column headerText="Nombre Propietario">
+                                <h:outputText value="#{prop.extras.nombresCompletos}" />
+                            </p:column>
+                            <p:column headerText="Celular">
+                                <h:outputText value="#{prop.celular}" />
+                            </p:column>
+                            <p:column headerText="Correo">
+                                <h:outputText value="#{prop.correo}" />
+                            </p:column>
+                        </p:dataTable>
+                    </p:tab>
+                    <p:tab title="SERVICIOS BASICOS">
+                        <p:panelGrid columns="6" layout="grid" style="width: 100%" class="ui-panelgrid-blank">
+                            <h:outputText value="Internet :" style="font-weight: bolder"/>
+                            <p:selectBooleanCheckbox id="internet" value="#{inquilinato.s6.tieneInternet}">
+                                <p:ajax process="@this" />
+                            </p:selectBooleanCheckbox>
+                            <h:outputText value="Alumbrado :" style="font-weight: bolder"/>
+                            <p:selectBooleanCheckbox id="alumbrado" value="#{inquilinato.s6.alumbrado}">
+                                <p:ajax process="@this" />
+                            </p:selectBooleanCheckbox>
+                            <h:outputText value="Transporte :" style="font-weight: bolder"/>
+                            <p:selectBooleanCheckbox id="transporte" value="#{inquilinato.s6.tpublico}">
+                                <p:ajax process="@this" />
+                            </p:selectBooleanCheckbox>
+                            <h:outputText value="Alcantarillado :" style="font-weight: bolder"/>
+                            <p:selectBooleanCheckbox id="alcantarillado" value="#{inquilinato.s6.tieneAlcantarillado}">
+                                <p:ajax process="@this" />
+                            </p:selectBooleanCheckbox>
+                            <h:outputText value="Luz Electrica :" style="font-weight: bolder"/>
+                            <p:selectBooleanCheckbox id="luz" value="#{inquilinato.s6.tieneElectricidad}">
+                                <p:ajax process="@this" />
+                            </p:selectBooleanCheckbox>
+                            <h:outputText value="Agua Potable :" style="font-weight: bolder"/>
+                            <p:selectBooleanCheckbox id="agua" value="#{inquilinato.s6.tieneAguaPotable}">
+                                <p:ajax process="@this" />
+                            </p:selectBooleanCheckbox>
+                        </p:panelGrid>
+
+                    </p:tab>
+                </p:tabView>
+                <center>
+                    <p:commandButton rendered="#{inquilinato.inquilinoDetalle.id ==null}" style="margin-top: 5px" actionListener="#{inquilinato.guardarInquilino()}"
+                                     process="@this" update="frmInquilinato"
+                                     value="Guardar Registro" icon="fa fa-floppy-o"/>
+                    <p:commandButton rendered="#{inquilinato.inquilinoDetalle.id !=null}" style="margin-top: 5px" process="@this"
+                                     oncomplete="PF('dlgObservacion').show()"
+                                     update="frmInquilinato"
+                                     value="Editar Registro" icon="fa fa-floppy-o"/>
+                </center>
+            </h:form>
+        </p:dialog>   
+        <p:dialog widgetVar="dlgAdjDoc" header="Advertencia" id="dlgAdjDoc"
+                  height="200" width="450" responsive="true" closable="true" closeOnEscape="true"
+                  modal="true"  >
+            <h:form id="frmAdjDocDialog">
+                <p:inputTextarea rows="6" 
+                                 placeholder="OBSERVACION DEL DOCUMENTO A SUBIR"
+                                 value="#{inquilinato.documento.identDocum}"
+                                 cols="70">
+                    <p:ajax process="@this" />
+                </p:inputTextarea>
+                <br></br><br></br>
+                <p:fileUpload listener="#{inquilinato.handleFileDocumentBySave}" dragDropSupport="false"
+                              multiple="false" mode="advanced"
+                              uploadLabel="Subir" cancelLabel="Cancelar"
+                              label="Seleccionar" skinSimple="true"
+                              sizeLimit="350000000" sequential="true"
+                              fileLimit="10" allowTypes="/(\.|\/)(pdf|xlsx|docx|xls|doc|jpg|png|jpeg)$/"  />
+                <p:dataTable value="#{inquilinato.documentos}" var="doc1" reflow="true" paginator="true"
+                             rows="2" paginatorPosition="top" lazy="true"
+                             paginatorAlwaysVisible="false" id="docAdj" widgetVar="docAdj"
+                             rowsPerPageTemplate="2,6,12,18" emptyMessage="No se encontraron registros">
+                    <p:column headerText="Tipo de Documento">
+                        <h:outputText value="#{doc1.identDocum}" rendered="#{not empty doc1.identDocum}"/>
+                        <h:outputText value="No definido" rendered="#{empty doc1.identDocum}"/>
+                    </p:column>
+                    <p:column headerText="Nombre del Documento">
+                        <h:outputText value="#{doc1.nombre}"/>
+                    </p:column>
+                    <p:column headerText="Fecha Ingreso" style="width: 20%">
+                        <h:outputText value="#{doc1.fechaCreacion}">
+                            <f:convertDateTime pattern="dd/MM/YYYY HH:mm"/>
+                        </h:outputText>
+                    </p:column>
+                    <p:column headerText="Opciones." style="text-align: center; width: 12%">
+                        <p:commandLink title=" Ver documento" actionListener="#{documentos.showDocument1(doc1.tipoLegal, doc1.descripcion)}">
+                            <i class="fa fa-folder-open" style="font-size: 1.3em; margin-right: 4px; color: blue;"></i>
+                        </p:commandLink>
+                        <p:commandLink title="Descargar documento" actionListener="#{documentos.descargarDocumento(doc1.tipoLegal, doc1.descripcion)}">
+                            <i class="fa fa-download" style="font-size: 1.3em; margin-right: 4px; color: green;"></i>
+                        </p:commandLink>
+                        <p:commandLink title="Eliminar documento" actionListener="#{documentos.eliminar(doc1)}" update="dlgAdjDoc"
+                                       rendered="#{userSession.isAdmin}">
+                            <i class="fa fa-fw fa-trash-o" style="font-size: 1.3em; margin-right: 4px; color: red;"></i>
+                        </p:commandLink>
+                    </p:column>
+                </p:dataTable>
+            </h:form>
+        </p:dialog>
+        <p:dialog widgetVar="dlgFoto" header="Advertencia" id="dlgFoto"
+                  height="200" width="450" responsive="true" closable="true" closeOnEscape="true"
+                  modal="true"  >
+            <h:form id="frmFotos">
+                <p:inputTextarea rows="6" 
+                                 placeholder="OBSERVACION DEL DOCUMENTO A SUBIR"
+                                 value="#{inquilinato.documento.identDocum}"
+                                 cols="70">
+                    <p:ajax process="@this" />
+                </p:inputTextarea>
+                <br></br><br></br>
+                <p:fileUpload listener="#{inquilinato.handleFileDocumentBySaveFOTO}" dragDropSupport="false"
+                              multiple="false" mode="advanced"
+                              uploadLabel="Subir" cancelLabel="Cancelar"
+                              label="Seleccionar" skinSimple="true"
+                              sizeLimit="350000000" sequential="true"
+                              fileLimit="10" allowTypes="/(\.|\/)(pdf|xlsx|docx|xls|doc|jpg|png|jpeg)$/"  />
+                <p:dataGrid var="f" value="#{inquilinato.fotosPredios}" columns="3" layout="grid"
+                            rows="3" paginator="true" paginatorAlwaysVisible="false"
+                            paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                            rowsPerPageTemplate="3,6,9" >
+                    <p:panel header="#{f.nombre}" style="text-align:center; border: 0px">
+                        <h:panelGrid columns="1" style="width:100%">
+                            <p:graphicImage url="/FotosServlet?fotoId=#{f.id}" style="width: 250px; height: 250px" cache="false" />
+                            <h:outputText value=" Edificaion: #{f.edificacion.noEdificacion}" rendered="#{f.edificacion ne null}" />
+                            <h:outputText value="#{f.nombre}" />
+                            <p:commandLink update="frmFotos, dlgFoto" oncomplete="PF('dlgFoto').show();" title="Ver">
+                                <h:outputText styleClass="ui-icon ui-icon-search" style="margin:0 auto;" />
+                                <f:setPropertyActionListener value="#{f}" target="#{fichaPredial.foto}" />
+                            </p:commandLink>
+                        </h:panelGrid>
+                    </p:panel>
+                </p:dataGrid>
+            </h:form>
+        </p:dialog>
+        <p:dialog widgetVar="dlgObservacion" header="Advertencia" id="dlgObservacion"
+                  height="auto" width="200" responsive="true" closable="true" closeOnEscape="true"
+                  modal="true">
+            <h:form id="frmObservacion">
+                <p:inputTextarea 
+                    placeholder="Digte la observacion"
+                    rows="6" cols="30" value="#{inquilinato.observacionHistorico}"/>
+                <br/>
+                <center>
+                    <p:commandButton value="Guardar" 
+                                     actionListener="#{inquilinato.guardarEdicion()}"
+                                     oncomplete="PF('dlgObservacion').hide()" 
+                                     style=" margin-top: 5px"/>
+                    <p:commandButton value="Cancelar" 
+                                     oncomplete="PF('dlgObservacion').hide()"
+                                     style="margin-left: 20px; margin-top: 5px"/>
+                </center>
+            </h:form>
+        </p:dialog>
+        <p:dialog widgetVar="dlgObservacionEliminar" header="Advertencia" id="dlgObservacionEliminar"
+                  height="auto" width="200" responsive="true" closable="true" closeOnEscape="true"
+                  modal="true">
+            <h:form id="frmObservacionEliminar">
+                <p:inputTextarea 
+                    placeholder="Digte la observacion"
+                    rows="6" cols="30" value="#{inquilinato.observacionHistorico}"/>
+                <br/>
+                <center>
+                    <p:commandButton value="Guardar"  
+                                     actionListener="#{inquilinato.eliminarInquilino()}"
+                                     oncomplete="PF('dlgObservacionEliminar').hide()" 
+                                     style=" margin-top: 5px"/>
+                    <p:commandButton value="Cancelar" 
+                                     oncomplete="PF('dlgObservacionEliminar').hide()"
+                                     style="margin-left: 20px; margin-top: 5px"/>
+                </center>
+            </h:form>
+        </p:dialog>
+        <p:dialog widgetVar="dlgAnio" header="Digite el Anio" id="dlgAnio"
+                  height="auto" width="300" responsive="true" closable="true" closeOnEscape="true"
+                  modal="true">
+            <h:form id="frmFechas">
+                <p:outputLabel value="RANGO DE FECHAS" style="width: 98%; text-align: center;"/>
+                <h:panelGrid styleClass="ui-panelgrid-blank" columns="2" style="width: 98%">
+                    <p:outputLabel for="desd" value="DESDE: "/>
+                    <p:outputLabel for="hast" value="Hasta "/>
+                    <p:calendar id="desd" value="#{inquilinato.fecha}" pattern="dd/MM/yyyy">
+                        <p:ajax process="@this"/>
+                    </p:calendar> 
+                    <p:calendar id="hast" value="#{inquilinato.fechaHasta}" pattern="dd/MM/yyyy">
+                        <p:ajax process="@this"/>
+                    </p:calendar>
+                </h:panelGrid>
+                <br></br>
+                <br></br>
+                <p:outputLabel value="ESTADO INQUILINO"/>
+                <br></br>
+                <center>
+                    <p:selectOneMenu id="estado" value="#{inquilinato.estadoInquilino}">
+                        <f:selectItem itemLabel="TODOS" itemValue="#{0}"/>
+                        <f:selectItem itemLabel="ACTIVOS" itemValue="#{1}"/>
+                        <f:selectItem itemLabel="INACTIVOS" itemValue="#{2}"/>
+                        <p:ajax process="@this" />
+                    </p:selectOneMenu>
+                </center>
+                <br></br>
+                <br></br>
+                <p:commandButton value="Generar"
+                                 style="margin-bottom: 5px" process="@this, frmFechas"
+                                 actionListener="#{inquilinato.generarHistoricoAnio()}" oncomplete="PF('dlgAnio').hide()"/>
+                <p:commandButton  value="Cerrar" 
+                                  style="margin-bottom: 5px"
+                                  oncomplete="PF('dlgAnio').hide()"/>
+            </h:form>
+        </p:dialog> 
+    </ui:define>
+</ui:composition>
+

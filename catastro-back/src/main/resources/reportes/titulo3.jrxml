@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.21.1.final using JasperReports Library version 6.21.0-4f56c4f36cd19e17675219a9ac4692d5f0f13b06  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="titulo" pageWidth="475" pageHeight="802" whenNoDataType="AllSectionsNoDetail" columnWidth="475" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="43e74bb7-594e-42f5-92cc-06501dc81ee2">
+	<property name="ireport.zoom" value="1.5"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="src\DataAdapterLocal.jrdax"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<style name="bold" hTextAlign="Center" hImageAlign="Center" vTextAlign="Middle" vImageAlign="Middle" isItalic="false" pdfFontName="Helvetica-Bold">
+		<conditionalStyle>
+			<style/>
+		</conditionalStyle>
+	</style>
+	<parameter name="NOMBRE_REPORTE" class="java.lang.String"/>
+	<parameter name="HEADER_URL" class="java.lang.String"/>
+	<parameter name="CODIGO" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select id,descripcion,codigo,reporte,reporte_semaforo,cod_version,
+case
+when reporte_semaforo = 'ROJO' THEN 'tlp_rojo.PNG.png'
+when reporte_semaforo = 'AMBAR' THEN 'tlp_ambar.PNG.png'
+when reporte_semaforo = 'VERDE' THEN 'tlp_verde.PNG.png'
+when reporte_semaforo = 'BLANCO' THEN 'tlp_blanco.PNG.png'
+else 'tlp_verde.PNG.png' end as tlp
+
+ from adm_fin_public.reporte r where r.codigo_sistema =$P{CODIGO} order by cod_version desc limit 1]]>
+	</queryString>
+	<field name="id" class="java.lang.Long">
+		<property name="com.jaspersoft.studio.field.name" value="id"/>
+		<property name="com.jaspersoft.studio.field.label" value="id"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="descripcion" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="descripcion"/>
+		<property name="com.jaspersoft.studio.field.label" value="descripcion"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="codigo" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="codigo"/>
+		<property name="com.jaspersoft.studio.field.label" value="codigo"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="reporte" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="reporte"/>
+		<property name="com.jaspersoft.studio.field.label" value="reporte"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="reporte_semaforo" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="reporte_semaforo"/>
+		<property name="com.jaspersoft.studio.field.label" value="reporte_semaforo"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="cod_version" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="cod_version"/>
+		<property name="com.jaspersoft.studio.field.label" value="cod_version"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="tlp" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="tlp"/>
+		<property name="com.jaspersoft.studio.field.label" value="tlp"/>
+	</field>
+	<title>
+		<band height="60" splitType="Stretch">
+			<image scaleImage="FillFrame" hAlign="Center" vAlign="Middle" onErrorType="Blank" evaluationTime="Report">
+				<reportElement x="0" y="0" width="121" height="60" uuid="e3b70861-18e6-4129-b80c-2f7738312e5e"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+				</box>
+				<imageExpression><![CDATA[$P{HEADER_URL}]]></imageExpression>
+			</image>
+			<textField isBlankWhenNull="true">
+				<reportElement style="bold" x="373" y="0" width="101" height="30" uuid="a93e153d-9934-4ca7-aee8-bef6423b526b"/>
+				<box leftPadding="5">
+					<topPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{codigo}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement style="bold" x="373" y="30" width="101" height="30" uuid="7af27559-866a-4c38-a598-7b5cb46bd8c0"/>
+				<box leftPadding="5">
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{cod_version}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement style="bold" x="121" y="0" width="198" height="60" uuid="65ce911b-69de-4645-8237-05fdd09c489f"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{reporte}.toUpperCase()]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement style="bold" mode="Transparent" x="319" y="0" width="54" height="30" forecolor="#000000" backcolor="#FFFFFF" uuid="c01de8b9-1203-4c66-84dc-44b34ee018ba"/>
+				<box leftPadding="5">
+					<topPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="10" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Código:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="bold" mode="Transparent" x="319" y="30" width="54" height="30" forecolor="#000000" backcolor="#FFFFFF" uuid="8170c62f-b85c-42e2-a464-c3af66ab45b1"/>
+				<box leftPadding="5">
+					<bottomPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="10" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Versión:]]></text>
+			</staticText>
+		</band>
+	</title>
+	<noData>
+		<band height="60" splitType="Stretch">
+			<image scaleImage="FillFrame" hAlign="Center" vAlign="Middle" onErrorType="Blank" evaluationTime="Report">
+				<reportElement x="0" y="0" width="121" height="60" uuid="da0ac1ea-f7a3-4054-a09a-5601bbb95c15"/>
+				<imageExpression><![CDATA[$P{HEADER_URL}]]></imageExpression>
+			</image>
+			<textField isBlankWhenNull="true">
+				<reportElement style="bold" x="373" y="0" width="101" height="30" uuid="a80f51c0-c6b9-479d-9116-f6cbce927c4f"/>
+				<box leftPadding="5">
+					<topPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{codigo}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement style="bold" x="373" y="30" width="101" height="30" uuid="ec8eb0c8-9f86-4537-96f3-024661a5e7c5"/>
+				<box leftPadding="5">
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{cod_version}]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="true">
+				<reportElement style="bold" mode="Transparent" x="121" y="0" width="198" height="60" forecolor="#000000" backcolor="#FFFFFF" uuid="4c51482c-6db1-40d7-b7f6-71580a46acb9"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="10" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{reporte}.toUpperCase()]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement style="bold" mode="Transparent" x="319" y="0" width="54" height="30" forecolor="#000000" backcolor="#FFFFFF" uuid="5e5a09b9-7d0a-4a4a-af4f-fb04b645db51"/>
+				<box leftPadding="5">
+					<topPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="10" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Código:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="bold" mode="Transparent" x="319" y="30" width="54" height="30" forecolor="#000000" backcolor="#FFFFFF" uuid="ed22ffef-c670-44f5-a275-c28a6d169961"/>
+				<box leftPadding="5">
+					<bottomPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" rotation="None" markup="none">
+					<font fontName="SansSerif" size="10" isBold="true" isItalic="false" isUnderline="false" isStrikeThrough="false" pdfEncoding="Cp1252" isPdfEmbedded="false"/>
+					<paragraph lineSpacing="Single"/>
+				</textElement>
+				<text><![CDATA[Versión:]]></text>
+			</staticText>
+		</band>
+	</noData>
+</jasperReport>

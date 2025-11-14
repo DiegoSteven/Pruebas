@@ -1,0 +1,103 @@
+<!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 7.0.3-41034ca841d452f3305ba55b9042260aaa1ab5dd  -->
+<jasperReport name="tituloH1" language="java" columnCount="1" pageWidth="800" pageHeight="595" orientation="Landscape" columnWidth="800" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="dad8c85b-1d2a-4bea-b5f8-1451eec4d09b">
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="desarrollo_ds.jrdax"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="NOMBRE_REPORTE" class="java.lang.String"/>
+	<parameter name="HEADER_URL" class="java.lang.String"/>
+	<parameter name="CODIGO" class="java.lang.String"/>
+	<parameter name="SUB_TITULO" class="java.lang.String"/>
+	<parameter name="TLP" class="java.lang.String"/>
+	<query language="sql"><![CDATA[select id,descripcion,codigo,reporte,reporte_semaforo,cod_version,
+case
+when reporte_semaforo = 'ROJO' THEN 'tlp_rojo.PNG.png'
+when reporte_semaforo = 'AMBAR' THEN 'tlp_ambar.PNG.png'
+when reporte_semaforo = 'VERDE' THEN 'tlp_verde.PNG.png'
+when reporte_semaforo = 'BLANCO' THEN 'tlp_blanco.PNG.png'
+else 'tlp_verde.PNG.png' end as tlp
+
+ from adm_fin_public.reporte r where r.codigo_sistema =$P{CODIGO} order by cod_version desc limit 1]]></query>
+	<field name="id" class="java.lang.Long">
+		<property name="com.jaspersoft.studio.field.name" value="id"/>
+		<property name="com.jaspersoft.studio.field.label" value="id"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="descripcion" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="descripcion"/>
+		<property name="com.jaspersoft.studio.field.label" value="descripcion"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="codigo" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="codigo"/>
+		<property name="com.jaspersoft.studio.field.label" value="codigo"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="reporte" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="reporte"/>
+		<property name="com.jaspersoft.studio.field.label" value="reporte"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="reporte_semaforo" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="reporte_semaforo"/>
+		<property name="com.jaspersoft.studio.field.label" value="reporte_semaforo"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="cod_version" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="cod_version"/>
+		<property name="com.jaspersoft.studio.field.label" value="cod_version"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="tlp" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="tlp"/>
+		<property name="com.jaspersoft.studio.field.label" value="tlp"/>
+	</field>
+	<title height="60" splitType="Stretch">
+		<element kind="textField" uuid="ec9617e0-06c5-4272-a3e9-1e3e0985fbdd" mode="Transparent" x="76" y="0" width="503" height="60" forecolor="#000000" backcolor="#FFFFFF" rotation="None" markup="none" fontName="Calibri" fontSize="11.0" pdfEncoding="Cp1252" blankWhenNull="true" pdfEmbedded="false" italic="false" strikeThrough="false" bold="true" underline="false" hTextAlign="Center" vTextAlign="Middle">
+			<paragraph lineSpacing="Single"/>
+			<expression><![CDATA[$F{reporte}]]></expression>
+			<box topPadding="5" leftPadding="5" bottomPadding="5" rightPadding="5">
+				<topPen lineWidth="0.25"/>
+				<bottomPen lineWidth="0.25"/>
+			</box>
+		</element>
+		<element kind="textField" uuid="88309f09-8b63-4de4-bc61-afde50de0529" x="644" y="0" width="65" height="30" fontName="Calibri" fontSize="9.0" blankWhenNull="true" vTextAlign="Middle">
+			<expression><![CDATA["Código: "]]></expression>
+			<box leftPadding="5">
+				<topPen lineWidth="0.25"/>
+				<bottomPen lineWidth="0.25"/>
+				<rightPen lineWidth="0.25"/>
+			</box>
+		</element>
+		<element kind="textField" uuid="49db3010-09f2-4047-8f55-7f662c93ad20" x="709" y="0" width="90" height="30" fontName="Calibri" fontSize="9.0" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$F{codigo}]]></expression>
+			<box leftPadding="5">
+				<topPen lineWidth="0.25"/>
+				<bottomPen lineWidth="0.25"/>
+				<rightPen lineWidth="0.25"/>
+			</box>
+		</element>
+		<element kind="textField" uuid="57723f09-969e-4e14-9308-0388474bba12" x="709" y="30" width="90" height="30" fontName="Calibri" fontSize="9.0" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+			<expression><![CDATA[$F{cod_version}]]></expression>
+			<box leftPadding="5">
+				<bottomPen lineWidth="0.25"/>
+				<rightPen lineWidth="0.25"/>
+			</box>
+		</element>
+		<element kind="textField" uuid="732440a3-c70e-42f5-9840-3c6f46f562f8" x="644" y="30" width="65" height="30" fontName="Calibri" fontSize="9.0" vTextAlign="Middle">
+			<expression><![CDATA["Versión: "]]></expression>
+			<box leftPadding="5">
+				<topPen lineWidth="0.25"/>
+				<bottomPen lineWidth="0.25"/>
+				<rightPen lineWidth="0.25"/>
+			</box>
+		</element>
+	</title>
+</jasperReport>

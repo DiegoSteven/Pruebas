@@ -1,0 +1,73 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:cc="jakarta.faces.composite"
+      xmlns:p="primefaces"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets">
+
+<cc:interface>
+    <cc:attribute name="persona" type="java.lang.Object" required="false"/>
+    <cc:attribute name="correos" type="java.lang.Object" required="false"/>
+    <cc:attribute name="requerimiento" type="java.lang.String" required="false"/>
+</cc:interface>
+
+<cc:implementation>
+    <div style="display: flex; width: 100%; gap: 2rem; font-size: 13px;">
+        <div style="flex: 1;">
+            <p:fieldset id="fldObs"
+                        legend="Observación de la solicitud (Información ingresada por el usuario)"
+                        style="width: 100%">
+                <p:inputTextarea rows="8" style="width: 100%;"
+                                 value="#{empty cc.attrs.requerimiento ? 'Sin observaciones.' : cc.attrs.requerimiento}"
+                                 readonly="true"/> <br/>
+            </p:fieldset>
+        </div>
+
+        <div style="flex: 1;">
+            <p:fieldset id="fldSolicitante" legend="Información del solicitante" style="width: 95%"
+                        rendered="#{cc.attrs.persona ne null}">
+                <h:panelGrid columns="2" id="infoSolicitante" columnClasses="fifty-percent, fifty-percent"
+                             style="width: 100%">
+                    <h:panelGroup>
+                        <p:outputLabel for="nombresSolicitante" value="Nombres del solicitante:"
+                                       style="font-weight: bolder;"/><br/>
+                        <p:outputLabel id="nombresSolicitante"
+                                       value="#{cc.attrs.persona.nombre} #{cc.attrs.persona.apellido}"/>
+                    </h:panelGroup>
+
+                    <h:panelGroup>
+                        <p:outputLabel for="identificacionSolicitante" value="Número de identificación:"
+                                       style="font-weight: bolder;"/><br/>
+                        <p:outputLabel id="identificacionSolicitante"
+                                       value="#{cc.attrs.persona.numIdentificacion}"/>
+                    </h:panelGroup>
+
+                    <h:panelGroup>
+                        <p:outputLabel for="celularSolicitante" value="Número de teléfono/celular:"
+                                       style="font-weight: bolder;"/><br/>
+                        <p:outputLabel id="celularSolicitante"
+                                       value="#{cc.attrs.persona.telefono} / #{cc.attrs.persona.celular}"/>
+                    </h:panelGroup>
+
+                    <h:panelGroup>
+                        <p:outputLabel for="direccionSolicitante" value="Dirección solicitante:"
+                                       style="font-weight: bolder;"/><br/>
+                        <p:outputLabel id="direccionSolicitante"
+                                       value="#{cc.attrs.persona.domicilio}"/>
+                    </h:panelGroup>
+                    <h:panelGroup>
+                        <p:outputLabel value="Correos electrónicos: " style="font-weight: bolder;"/><br/>
+                        <ui:repeat value="#{cc.attrs.correos.result}" var="correo">
+                            <h:outputText
+                                    value="#{correo.get('destinatario')} (#{correo.get('correoModulo')})"/>
+                            <br/>
+                        </ui:repeat>
+                    </h:panelGroup>
+                    <h:outputText value=""/>
+                </h:panelGrid>
+            </p:fieldset>
+        </div>
+    </div>
+
+</cc:implementation>
+</html>

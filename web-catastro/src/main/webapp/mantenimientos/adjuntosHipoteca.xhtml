@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+     <f:metadata >
+        <f:event type="preRenderView" listener="#{newHipotecasView.initView()}"/>
+        <f:viewParam name="codigoPrestamo" value="#{newHipotecasView.codigoPrestamo}"/>
+       
+    </f:metadata>
+    <h:head>
+        <title>Archivos adjuntos</title>
+    </h:head>
+    
+    <h:body onload="cargarIframe(#{newHipotecasView.codigoPrestamo},#{newHipotecasView.usuario.nameUser});">
+        <iframe id="miIframe" src="https://sigm.ibarra.gob.ec/sigm8/form_finan_prestamo_adjunto?vgIdPrestamo=#{newHipotecasView.codigoPrestamo}-#{newHipotecasView.usuario.nameUser}"  height="600px" width="100%"></iframe>
+    </h:body>
+</html>
+

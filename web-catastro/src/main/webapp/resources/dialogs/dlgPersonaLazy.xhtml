@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces"
+>
+
+<h:head>
+    <ui:include src="./../app/_styles.xhtml"></ui:include>
+</h:head>
+
+<h:body styleClass="login-body">
+    <h:form id="frmPersonas" >
+        <div class="ui-fluid">
+            <div class="ui-g">
+                <div class="ui-g-12">
+                    <div class="card card-w-title">
+                        <p:dataTable id="personasLazy"
+                                     value="#{personaLazyMB.personaLazy}"
+                                     var="person"
+                                     lazy="true"
+                                     widgetVar="personasLazy"
+                                     paginator="true"
+                                     rows="10"
+                                     paginatorPosition="bottom"
+                                     rowsPerPageTemplate="10,20,50"
+                                     currentPageReportTemplate="Mostrando {startRecord}-{endRecord} de {totalRecords}"
+                                     paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                     emptyMessage="Sin elementos..."
+                                     responsiveLayout="scroll"
+                                     autoLayout="true"
+                                     filterDelay="400"
+                                     style="text-align:center">
+
+                            <f:facet name="header">Listado de Personas</f:facet>
+
+                            <p:column style="text-align:center"
+                                      headerText="Número Identificación"
+                                      filterBy="#{person.numIdentificacion}"
+                                      filterMatchMode="contains">
+                                <h:outputText value="#{person.numIdentificacion}"/>
+                            </p:column>
+
+                            <p:column style="text-align:center"
+                                      headerText="Nombre Completo"
+                                      filterBy="#{person.nombreCompleto}"
+                                      filterMatchMode="contains">
+                                <h:outputText value="#{person.nombreCompleto}"/>
+                            </p:column>
+
+                            <p:column style="text-align:center" headerText="Opciones">
+                                <p:commandLink actionListener="#{personaLazyMB.closePer(person)}"
+                                               title="Seleccionar"
+                                               update="@form">
+                                    <i class="pi pi-check" style="font-size:1.2rem;margin-right:8px;"></i>
+                                </p:commandLink>
+                            </p:column>
+                        </p:dataTable>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </h:form>
+</h:body>
+</html>

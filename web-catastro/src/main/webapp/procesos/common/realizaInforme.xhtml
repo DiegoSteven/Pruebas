@@ -1,0 +1,120 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="primefaces"
+                xmlns:dlg="jakarta.faces.composite/dialog"
+                xmlns:comp="jakarta.faces.composite/comp">
+    <head>
+
+        <ui:define name="title">Proceso #{procesosVentanillaMb.ht.tipoTramiteNombre}</ui:define>
+        <ui:param name="tittle" value="Proceso #{procesosVentanillaMb.ht.tipoTramiteNombre}"/>
+    </head>
+    <ui:define name="content">
+        <comp:titleTaskVentanilla task="#{procesosVentanillaMb.taskDataByTaskID}" tramite="#{procesosVentanillaMb.ht}"
+                                  nameTask="#{procesosVentanillaMb.tareaSeleccionada.name}"
+                                  usuario="#{procesosVentanillaMb.tareaSeleccionada.assignee}"/>
+
+        <h:panelGroup layout="block" class="Wid100 Responsive100">
+
+            <h:form id="registroPHForm" prependId="false" enctype="multipart/form-data">
+                <div class="ContainerIndent">
+                    <div class="ui-g">
+                        <div class="ui-g-6">
+                            <comp:predioInfo predio="#{procesosVentanillaMb.predio}"/>
+                        </div>
+                        <div class="ui-g-6">
+                            <p:outputPanel id="observaciones">
+                                <comp:obsListTask obs="#{procesosVentanillaMb.observacionesGenerales}"/>
+                            </p:outputPanel>
+                        </div>
+                    </div>
+                    <div class="ui-g-12 ui-md-12">
+                        <p:tabView id="tabs" style="width: 100%;" dynamic="false" cache="false">
+
+                            <p:tab title="Datos de la solicitud" id="tbDatosSolicitud">
+                                <br/>
+                                <comp:infoSolicitante persona="#{procesosVentanillaMb.solicitudServicio.persona}"
+                                                      correos="#{procesosVentanillaMb.correosSolicitante}"
+                                                      requerimiento="#{procesosVentanillaMb.solicitudServicio.descripcion}"/>
+                                <br/>
+                            </p:tab>
+
+                            <p:tab title="Requisitos" id="tbRequisitos">
+                                <br/>
+                                <comp:documentVentanilla/>
+                                <br/>
+                            </p:tab>
+
+                            <p:tab title="Comunicaciones" id="tbComunicaciones">
+                                <br/>
+                                <comp:comunicaciones editarComunicacion="true"/>
+                                <br/>
+                            </p:tab>
+
+                            <p:tab title="Anexos">
+                                <br/>
+                                <comp:anexos/>
+                                <br/>
+                            </p:tab>
+
+                            <p:tab title="Documentos pendientes de firma" id="tbFirmasPendientes">
+                                <br/>
+                                <comp:firmasPendientes/>
+                                <br/>
+                            </p:tab>
+
+                            <p:tab title="Documentos firmados" id="tbFirmasRealizadas">
+                                <br/>
+                                <comp:firmasRealizadas/>
+                                <br/>
+                            </p:tab>
+                        </p:tabView>
+                    </div>
+                    <div align="center">
+                        <br/>
+                        <br/>
+                        <p:commandButton icon="fa fa-file-pdf-o" title="Elaborar comunicación"
+                                         value="Elaborar comunicación"
+                                         process="@this"
+                                         styleClass="blue-grey-btn"
+                                         actionListener="#{procesosVentanillaMb.crearComunicado()}">
+                            <p:ajax event="dialogReturn" listener="#{procesosVentanillaMb.seleccionarComunicacion}"
+                                    update="tabs"/>
+                        </p:commandButton>
+                        <p:spacer width="5"/>
+                        <p:commandButton icon="fa fa-pause-circle-o" title="Mantener estado" value="Mantener estado"
+                                         process="@this"
+                                         styleClass="purple-btn"
+                                         oncomplete="PF('obs').show();"
+                                         update="dlgObservaciones:dlgObs"
+                                         actionListener="#{procesosVentanillaMb.openDlgObservaciones('MANTENER_ESTADO')}"/>
+                        <p:spacer width="5"/>
+                        <p:commandButton icon="fa fa-check-circle-o" title="Continuar tarea" value="Continuar tarea"
+                                         process="@this"
+                                         styleClass="teal-btn"
+                                         actionListener="#{procesosVentanillaMb.openDlgObservaciones('DEFAULT')}"
+                                         update="dlgObservaciones:dlgObs"/>
+                    </div>
+                    <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                        <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes"
+                                         icon="ui-icon-check"/>
+                        <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no"
+                                         icon="ui-icon-close"/>
+                    </p:confirmDialog>
+                </div>
+            </h:form>
+            <dlg:observaciones id="dlgObservaciones"
+                               observaciones="#{procesosVentanillaMb.observacion}"
+                               actionButton="#{procesosVentanillaMb.completar()}"
+                               confirm="true"
+                               confirmMessages="¿Está seguro de completar la tarea #{procesosVentanillaMb.taskDataByTaskID.name}?"
+                               titulo="Observaciones de #{procesosVentanillaMb.tareaSeleccionada.name}"
+                               escogerSubproceso="#{procesosVentanillaMb.escogerSubproceso}"
+                               subprocesoSeleccionado="#{procesosVentanillaMb.subprocesoSeleccionado}"/>
+        </h:panelGroup>
+
+    </ui:define>
+</ui:composition>

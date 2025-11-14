@@ -1,0 +1,163 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces">
+    <h:head>
+        <title>Datos del Cliente</title>
+        <ui:include src="./../_styles.xhtml" />
+    </h:head>
+    <h:body>
+        <h:form id="formNewEnte" prependId="false">
+            <p:messages globalOnly="true" showDetail="true" skipDetailIfEqualsSummary="true" showSummary="true" severity="true">
+                <p:autoUpdate />
+            </p:messages>
+            <p:panelGrid id="pnlNuevoEnte" columns="2" style="font-weight: bolder;" layout="grid" >
+                <h:panelGroup>
+                    <p:outputLabel value="Tipo Documento:" for="tipoDocumento" /><br></br>
+                    <p:selectOneMenu value="#{dlgPersonaMB.ente.tipoDoc}" id="tipoDocumento"  autoWidth="false" style="width: 100%"
+                                     converter="dtoConverter" filterMatchMode="contains" filter="true" >
+                        <f:selectItem itemLabel="Seleccione.." itemValue="#{null}"/>
+                        <f:selectItems value="#{dlgPersonaMB.tipoDocumentos}" var="tdi" itemLabel="#{tdi.texto}" itemValue="#{tdi}" />
+                        <p:ajax update="formNewEnte" process="pnlNuevoEnte" />
+                    </p:selectOneMenu>
+                </h:panelGroup>
+                <h:panelGroup style="block">
+                    <p:outputLabel for="identificacion" value="Identificación/Pasaporte *:" /><br></br>
+                    <p:inputText id="identificacion" value="#{dlgPersonaMB.ente.numIdentificacion}" disabled="#{dlgPersonaMB.ente.id ne null}"
+                                 maxlength="#{dlgPersonaMB.ente.tipoDoc.codigo eq 'C' ? 10: dlgPersonaMB.ente.tipoDoc.codigo eq 'P'? 50:13}" size="30">
+                        <!--<p:keyFilter regEx="#{dlgPersonaMB.regEx()}" preventPaste="false"/>-->
+                    </p:inputText>
+                    <p:spacer width="10" />
+                    <p:commandLink  title="Buscar" actionListener="#{dlgPersonaMB.buscarDatoSeguro()}"  update="pnlNuevoEnte" disabled="#{dlgPersonaMB.ente.id ne null}">
+                        <i class="fa fa-fw fa-search" style="font-size: 1.2em;"></i>
+                    </p:commandLink>
+                    <p:spacer width="10" />
+                    <p:commandLink  title="Actualizar Datos" actionListener="#{dlgPersonaMB.actualizarDatosDinardap()}"  update="pnlNuevoEnte" disabled="#{dlgPersonaMB.ente.id eq null}">
+                        <i class="fa fa-fw fa-rotate" style="font-size: 1.2em;"></i>
+                        <p:confirm header="Confirmación de Actualización" message="¿Esta seguro de actualizar los datos de la cédula #{dlgPersonaMB.ente.numIdentificacion}? (Se realizará la actualización por medio de la Dinardap)" icon="fa fa-exclamation-triangle" />
+                    </p:commandLink>
+                </h:panelGroup>
+                <h:panelGroup  rendered="#{dlgPersonaMB.ente.tipoDoc.codigo ne 'R'}">
+                    <p:outputLabel value="Nombres *:" /><br></br>
+                    <p:inputText value="#{dlgPersonaMB.ente.nombre}" onkeyup="toUpperCase(this)" 
+                                 disabled="#{dlgPersonaMB.enteDinardap.id ne null}"
+                                 style="text-transform: uppercase;width: 100%">
+                        <p:keyFilter regEx="/[a-zA-ZÀ-ú\\s\\ ]+/" preventPaste="false"/>
+                    </p:inputText>
+                </h:panelGroup>
+                <h:panelGroup rendered="#{dlgPersonaMB.ente.tipoDoc.codigo ne 'R'}">
+                    <p:outputLabel value="Apellidos *:" /><br></br>
+                    <p:inputText value="#{dlgPersonaMB.ente.apellido}" onkeyup="toUpperCase(this)"
+                                 disabled="#{dlgPersonaMB.enteDinardap.id ne null}"
+                                 style="text-transform: uppercase;width: 100%" >
+                        <p:keyFilter regEx="/[a-zA-ZÀ-ú\\s\\ ]+/" preventPaste="false"/>
+                    </p:inputText>
+                </h:panelGroup>
+                <h:panelGroup rendered="#{dlgPersonaMB.ente.tipoDoc.codigo eq 'R'}">
+                    <p:outputLabel value="Razón Social *:" /><br></br>
+                    <p:inputText value="#{dlgPersonaMB.ente.nombre}" onkeyup="toUpperCase(this)" 
+                                 disabled="#{dlgPersonaMB.enteDinardap eq null}"
+                                 style="text-transform: uppercase;width: 100%">
+                        <p:keyFilter regEx="/[a-zA-ZÀ-ú\\s\\ ]+/" preventPaste="false"/>
+                    </p:inputText>
+                </h:panelGroup>
+                <h:panelGroup rendered="#{dlgPersonaMB.ente.tipoDoc.codigo eq 'R'}">
+                    <p:outputLabel value="Nombre Comercial *:" /><br></br>
+                    <p:inputText value="#{dlgPersonaMB.ente.apellido}" disabled="#{dlgPersonaMB.enteDinardap eq null}"
+                                 style="text-transform: uppercase;width: 100%" onkeyup="toUpperCase(this)">
+                        <p:keyFilter regEx="/[a-zA-ZÀ-ú\\s\\ ]+/" preventPaste="false"/>
+                    </p:inputText>
+                </h:panelGroup>
+
+                <h:panelGroup >
+                    <p:outputLabel value="Naturaleza Jurídica:" /> <p:spacer width="10"/>
+                    <p:selectBooleanCheckbox value="#{dlgPersonaMB.ente.naturalezaJuridica}" />
+                </h:panelGroup>
+                <h:panelGroup>
+                    <p:outputLabel value="Dirección Cliente:" /><br></br>
+                    <p:inputText value="#{dlgPersonaMB.ente.domicilio}" style="text-transform: uppercase;width: 100%" onkeyup="toUpperCase(this)" >
+                        <p:ajax process="@this"/>
+                    </p:inputText>
+                </h:panelGroup>
+<!--                <h:panelGroup>
+                    <p:outputLabel value="Dirección Prest. Servicio:" /><br></br>
+                    <p:inputText value="# {dlgPersonaMB.ente.direccionPrestServ}" style="text-transform: uppercase;width: 100%" onkeyup="toUpperCase(this)" />
+                </h:panelGroup>-->
+                <h:panelGroup >
+                    <p:outputLabel value="Celular" /><br></br>
+                    <p:inputMask value="#{dlgPersonaMB.ente.celular}" mask="9999999999" style="width: 100%">
+                        <p:ajax process="@this"/>
+                    </p:inputMask>
+                </h:panelGroup>
+                <h:panelGroup>
+                    <p:outputLabel value="Teléfono:" /><br></br>
+                    <p:inputMask value="#{dlgPersonaMB.ente.telefono}" style="width: 100%" mask="(99) 999-9999" validateMask="true">
+                        <p:ajax process="@this"/>
+                    </p:inputMask>
+                </h:panelGroup>
+                <h:panelGroup>
+                    <p:outputLabel value="Correo *" /><br></br>
+                    <!--<div class="ui-inputgroup">-->
+                    <p:inputText id="intputcorreo" value="#{dlgPersonaMB.ente.correo}" >
+                        <!--<p:keyFilter for="intputcorreo" testFunction="return c != '@';"/>-->
+                        <p:ajax process="@this"/>
+                    </p:inputText>
+<!--                        <p:selectOneMenu id="hideNoselectionOption" value="#{dlgPersonaMB.dominio}" editable="true" filter="true" filterMatchMode="contains">
+                        <f:selectItems value="#{dlgPersonaMB.dominios}" var="d" itemLabel="#{d.descripcion}" itemValue="#{d.descripcion}"/>
+                    </p:selectOneMenu>
+                </div>-->
+                </h:panelGroup>
+                <h:panelGroup>
+                    <p:outputLabel value="Clasificación:" for="clasificacion" /><br></br>
+                    <p:selectOneMenu value="#{dlgPersonaMB.ente.clasificacion}" id="clasificacion" autoWidth="false" style="width: 100%" converter="dtoConverter" >
+                        <f:selectItems value="#{dlgPersonaMB.clasificacions}" var="cls" itemLabel="#{cls.texto}" itemValue="#{cls}" />
+                    </p:selectOneMenu>
+                </h:panelGroup>
+
+                <h:panelGroup>
+                    <p:outputLabel value="Provincia:" for="provincia" /><br></br>
+                    <p:selectOneMenu value="#{dlgPersonaMB.provincia}" id="provincia" autoWidth="false" style="width: 100%"
+                                     converter="dtoConverter" filterMatchMode="contains" filter="true" >
+                        <f:selectItem itemLabel="Seleccione.." itemValue="#{null}"/>
+                        <f:selectItems value="#{dlgPersonaMB.provincias}" var="prv" itemLabel="#{prv.provincia}" itemValue="#{prv}" />
+                        <p:ajax update="canton" process="provincia" listener="#{dlgPersonaMB.canton(dlgPersonaMB.provincia)}"/>
+                    </p:selectOneMenu>
+                </h:panelGroup>
+
+                <h:panelGroup>
+                    <p:outputLabel value="Cantón:" for="canton" /><br></br>
+                    <p:selectOneMenu value="#{dlgPersonaMB.ente.canton}" id="canton" autoWidth="false" style="width: 100%"
+                                     converter="dtoConverter" filterMatchMode="contains" filter="true" >
+                        <f:selectItem itemLabel="Seleccione.." itemValue="#{null}" />
+                        <f:selectItems value="#{dlgPersonaMB.cantones}" var="cn" itemLabel="#{cn.canton}" itemValue="#{cn}" />
+                    </p:selectOneMenu>
+                </h:panelGroup>
+
+                <h:panelGroup styleClass="block" >
+                    <p:outputLabel value="Sexo:" /><br></br>
+                    <p:selectOneMenu value="#{dlgPersonaMB.ente.sexo}" style="width: 100%">
+                        <f:selectItem itemLabel="Seleccione.." itemValue="#{null}"/>
+                        <f:selectItem itemLabel="Masculino" itemValue="#{true}"/>
+                        <f:selectItem itemLabel="Femenino" itemValue="#{false}"/>
+                    </p:selectOneMenu>
+                </h:panelGroup>
+
+            </p:panelGrid>
+            <br></br>
+            <div style="text-align: center;">
+                <p:commandButton value="Guardar" icon="fa fa-save" actionListener="#{dlgPersonaMB.saveEnte()}" process="@this, formNewEnte" style="margin-right: 10px" />
+                <p:commandButton value="Cancelar" icon="fa fa-close" actionListener="#{dlgPersonaMB.close()}" />
+            </div>
+            <p:growl globalOnly="true" severity="true" showDetail="true" showSummary="true">
+                <p:autoUpdate />
+            </p:growl>
+        </h:form>
+        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+            <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes GreenButton" icon="fa fa-check" />
+            <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no RedButton" icon="fa fa-times" />
+        </p:confirmDialog>
+    </h:body>
+</html>

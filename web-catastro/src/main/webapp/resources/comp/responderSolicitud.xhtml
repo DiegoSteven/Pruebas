@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:cc="jakarta.faces.composite"
+      xmlns:p="primefaces"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+
+<cc:implementation>
+    <h:panelGrid columns="2" columnClasses="ui-g-6, ui-g-6" style="width: 100%;">
+        <h:panelGroup>
+            <br/>
+            <p:outputLabel
+                    value="Responder solicitud (Una vez aprobada la solicitud se enviará un correo al solicitante con la respuesta del trámite y los adjuntos seleccionados)."
+                    style="font-size: 14px; font-weight: bolder;"/><br/>
+
+            <p:inputTextarea id="txtinforme"
+                             rows="8"
+                             style="margin-top: 6px; width: 100%; font-size: 14px;"
+                             value="#{procesosVentanillaMb.solicitudServicio.informe}"/>
+        </h:panelGroup>
+        <h:panelGroup>
+            <br/>
+            <p:outputLabel
+                    value="Adjuntar documentos (Aquí aparecerán todos los documentos generados en el proceso)."
+                    style="font-size: 14px; font-weight: bolder;"/><br/>
+            <p:outputLabel
+                    value="Es obligatorio seleccionar al menos un documento."
+                    style="font-size: 12px; font-weight: bolder" /><br/>
+            <p:selectCheckboxMenu id="documentossolicitud"
+                                  multiple="true"
+                                  emptyLabel="Seleccionar"
+                                  dynamic="true"
+                                  converter="dtoConverter"
+                                  updateLabel="true"
+                                  filter="true"
+                                  filterMatchMode="startsWith"
+                                  label="Adjuntos"
+                                  style="margin-top: 6px;  width: 100%; font-size: 14px;"
+                                  scrollHeight="250"
+                                  value="#{procesosVentanillaMb.documentosSeleccionados}">
+                <p:ajax update="@this"/>
+                <f:selectItems value="#{procesosVentanillaMb.documentosSolicitud}"
+                               var="det"
+                               itemLabel="(#{det.tipo}) #{det.descripcion}"
+                               itemValue="#{det}"/>
+
+            </p:selectCheckboxMenu>
+            <br/>
+            <br/>
+            <p:outputLabel
+                    value="Correo electrónico adicional (si se quiere responder a un correo electrónico adicional)."
+                    style="font-size: 14px; font-weight: bolder;"/>
+            <br/>
+            <p:inputText
+                    value="#{procesosVentanillaMb.correoAdicional}"
+                    style="margin-top: 6px; width: 100%; font-size: 14px">
+                <p:ajax listener="#{procesosVentanillaMb.agregarCorreoAdicional()}"/>
+            </p:inputText>
+        </h:panelGroup>
+    </h:panelGrid>
+</cc:implementation>
+</html>

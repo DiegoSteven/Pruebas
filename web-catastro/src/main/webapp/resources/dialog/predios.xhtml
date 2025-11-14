@@ -1,0 +1,70 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="primefaces"
+      xmlns:f="jakarta.faces.core">
+    <f:metadata>
+        <f:event type="preRenderView" listener="#{prediosDLG.initView()}"/>
+        <f:viewParam name="parroquia" value="#{prediosDLG.parroquia}"/>
+        <f:viewParam name="zona" value="#{prediosDLG.zona}"/>
+        <f:viewParam name="sector" value="#{prediosDLG.sector}"/>
+        <f:viewParam name="mz" value="#{prediosDLG.mz}"/>
+    </f:metadata>
+    <h:head>
+        <title>Listado de predios</title>
+        <h:outputScript name="js/layout.js" library="freya-layout"/>
+    <h:outputScript name="js/prism.js" library="freya-layout"/>
+    <h:outputScript name="app.js" library="app"/>
+	<h:outputStylesheet name="css/primeicons.css" library="freya-layout"/>
+    <h:outputStylesheet name="css/primeflex.min.css" library="freya-layout"/>
+    <h:outputStylesheet library="webjars" name="font-awesome/6.1.0/css/all-jsf.css"/>
+    <h:outputStylesheet name="css/#{guestPreferences.layout}.css" library="freya-layout"/>
+    <h:outputStylesheet name="css/app-#{guestPreferences.darkMode}.css" library="app"/>
+    <h:outputStylesheet name="css/app.css" library="app"/>
+    </h:head>
+    <h:body>
+        <h:form>
+            <p:dataTable id="dtPredios" value="#{prediosDLG.predios}" var="pt" paginator="true" paginatorPosition="top"
+                         emptyMessage="No se encontró ningun predio" rows="10" lazy="true" rowsPerPageTemplate="5, 10,15,20,50,100"
+                         paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         selection="#{prediosDLG.predioSelect}" rowKey="#{pt.id}" widgetVar="predios" >
+                <p:column selectionMode="multiple" style="width:15px; text-align:left; " />
+                <p:column headerText="# Predio" filterStyle="width: 90%" style="text-align: center;" filterBy="#{pt.numPredio}" filterMatchMode="contains" width="8%" >
+                    <p:outputLabel value="#{pt.numPredio}"/>
+                </p:column>
+                <p:column  id="coltipo"  filterBy="#{pt.ciudadela.nombre}" headerText="Urbanización"
+                           filterOptions="#{prediosDLG.lisUrbanizaciones}" filterMatchMode="exact" width="15%" >
+                    <p:outputLabel value="#{pt.ciudadela.nombre}" style="font-size: 10px; animation: cubic-bezier; animation-direction: alternate;"/>
+                </p:column>
+                <p:column width="18%" headerText="Clave Catastral" style="text-align: center;" filterBy="#{pt.claveCat}" 
+                          sortBy="#{pt.claveCat}" filterStyle="width: 80%" filterMatchMode="contains">
+                    <p:outputLabel value="#{pt.claveCat}"  />
+                </p:column>
+                <p:column width="15%" headerText="Clave Anterior" style="text-align: center;" filterBy="#{pt.predialant}" sortBy="#{pt.predialant}" filterStyle="width: 70%">
+                    <p:outputLabel value="#{pt.predialant}"  />
+                </p:column>
+                <p:column width="4%" headerText="Mz" style="text-align: center;" filterBy="#{pt.mz}" sortBy="#{pt.mz}" filterStyle="width: 50%">
+                    <p:outputLabel value="#{pt.mz}"/>
+                </p:column>
+                <p:column width="6%"  headerText="Lote" style="text-align: center;" filterBy="#{pt.solar}"  sortBy="#{pt.solar}" filterStyle="width: 50%">
+                    <p:outputLabel value="#{pt.solar}"/>
+                </p:column>
+                <p:column headerText="Bloque" width="8%" style="text-align: center;" filterBy="#{pt.bloque}"  sortBy="#{pt.bloque}" filterStyle="width: 50%">
+                    <p:outputLabel value="#{pt.bloque}"/>
+                </p:column>
+                <p:column headerText="Piso" style="text-align: center;" filterBy="#{pt.piso}"  sortBy="#{pt.piso}" filterStyle="width: 50%">
+                    <p:outputLabel value="#{pt.piso}"/>
+                </p:column>
+                <p:column headerText="Unidad" style="text-align: center;" filterBy="#{pt.unidad}"  sortBy="#{pt.unidad}" filterStyle="width: 50%">
+                    <p:outputLabel value="#{pt.unidad}"/>
+                </p:column>
+            </p:dataTable>
+            <center>
+                <br/>
+                <p:commandButton value="Seleccionar" actionListener="#{prediosDLG.seleccionarPredios()}" icon="fa fa-plus" styleClass="btnStyle"/>
+            </center>
+        </h:form>
+    </h:body>
+</html>
+

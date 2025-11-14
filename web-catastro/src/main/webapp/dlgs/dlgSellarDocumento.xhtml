@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="primefaces"
+      xmlns:ui="jakarta.faces.facelets">
+<h:head>
+    <title>Sellar documentos</title>
+    <ui:include src="../resources/dialog/styleTemplete.xhtml" />
+</h:head>
+<h:body>
+    <h:form id="frmSellarDocumento" style=" margin-left:  50px; margin-right: 50px" prependId="false">
+
+        <script>
+            function pdfBase64(base64String) {
+
+                base64String.then(base64 => {
+                    console.log("Base64 recibido. Tamaño:", base64.length, "caracteres");
+                    pdfSellado([{name: 'base64Data', value: base64}]);
+                }).catch(error => {
+                    console.error("Error al obtener el Base64:", error);
+                });
+
+            }
+        </script>
+
+        <p:remoteCommand  name="pdfSellado" actionListener="#{dlgSellarDocumentoMB.pdfSellado}"
+                          process="frmSellarDocumento"
+                          update="frmSellarDocumento"/>
+
+        <iframe id="iframe" src="#{dlgSellarDocumentoMB.url}"
+                style="width: 100%; height: 100vh; border: none; margin: 0; padding: 0; overflow: auto; z-index:999999;"
+                frameborder="none">
+        </iframe>
+
+
+    </h:form>
+</h:body>
+</html>

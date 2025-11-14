@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:cc="jakarta.faces.composite"
+      xmlns:p="primefaces"
+      xmlns:h="jakarta.faces.html">
+
+<cc:implementation>
+    <p:accordionPanel widgetVar="basic" scrollIntoView="center" activeIndex="null">
+        <p:tab title="Actualización de predio" titleStyle="font-size: 15px;">
+            <br/>
+            <div class="ui-g-11 ui-md-11">
+                <h:panelGroup class="Wid99 TaskProperty" layout="block" style="text-align: center;">
+                    <i class="fa fa-info-circle" style="color: #0a84ff; font-size: 18px;"/>
+                    <p:spacer width="7"/>
+                    <p:outputLabel value="Información: " class="FontBold Fs11"/>
+                    <p:outputLabel
+                            value="Solamente cambiar el predio en caso de que el ciudadano haya cometido alguna equivocación."
+                            class="Fs11"/>
+                </h:panelGroup>
+            </div>
+            <br/>
+            <p:panelGrid columns="3" style="width: 85% !important; margin: 0 auto;">
+                <p:outputLabel value="Clave catastral"/>
+
+                <p:inputText value="#{procesosVentanillaMb.claveCatastral}"
+                             style="width: 85% !important;"/>
+
+                <h:panelGroup layout="block" style="text-align: center;">
+                    <p:commandButton icon="fa fa-home"
+                                     value="Actualizar predio"
+                                     actionListener="#{procesosVentanillaMb.actualizarPredio()}"
+                                     update="registroPHForm" styleClass="deep-orange-btn">
+                        <p:confirm header="Confirmación"
+                                   message="¿Está seguro de actualizar el predio?"
+                                   icon="ui-icon-info"/>
+                    </p:commandButton>
+                </h:panelGroup>
+            </p:panelGrid>
+            <br/>
+        </p:tab>
+    </p:accordionPanel>
+</cc:implementation>
+</html>

@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="primefaces"
+                xmlns:f="jakarta.faces.core">
+    <ui:define name="title">Control de cambios</ui:define>
+    <ui:param name="tittle" value="Control de cambios"/>
+    <ui:define name="content">
+        <h:form id="frmControlPredio" prependId="false">
+            <div class="ui-g">
+                <div class="ui-g-7 ui-md-8">
+                    <p:fieldset legend="Busqueda parámetrizadas:" style="font-weight: bold">
+                        <p:panelGrid columns="4" layout="grid" styleClass="ui-panelgrid-blank form-group" id="pngBusqHis">
+                            <h:panelGroup layout="block" style="width: 100%;" class="panelInput">
+                                <p:outputLabel value="Usuario:" style="font-weight: bold"/>
+                                <p:inputText value="#{historicoConsulta.lazyData.filterss['usuario']}">
+                                </p:inputText>
+                            </h:panelGroup>
+                            <h:panelGroup layout="block" style="width: 100%;" class="panelInput">
+                                <p:outputLabel value="Fecha:" style="font-weight: bold"/>
+                                <p:calendar value="#{historicoConsulta.fechaDesde}" pattern="yyyy-MM-dd" navigator="true" locale="es">
+                                    <!--<p:ajax event="dateSelect" listener="#{historicoConsulta.buscarFechas()}" update="dtHistorico" process="@this"/>-->
+                                </p:calendar>
+                            </h:panelGroup>
+                            <h:panelGroup layout="block" style="width: 100%;" class="panelInput">
+                                <p:outputLabel value="Fecha:" style="font-weight: bold"/>
+                                <p:calendar value="#{historicoConsulta.fechaHasta}" pattern="yyyy-MM-dd" navigator="true" locale="es">
+                                    <!--<p:ajax event="dateSelect" listener="#{historicoConsulta.buscarFechas()}" update="dtHistorico" process="@this"/>-->
+                                </p:calendar>
+                            </h:panelGroup>
+                            <h:panelGroup layout="block" style="width: 100%;" class="panelInput">
+                                <p:commandButton id="btnConsulta" value="Buscar" style="height: 30px" update="dtHistorico" actionListener="#{historicoConsulta.buscarFechas()}" process="pngBusqHis"/>
+                                <p:spacer width="2"/>
+                                <h:commandLink>
+                                    <p:commandButton id="btnReporte" value="Exportar" icon="ui-icon-print" type="button" style="height: 30px" update="dtHistorico"/>
+                                    <p:dataExporter type="xls" target="dtHistorico" fileName="HistorialCambios"/>
+                                </h:commandLink>
+                            </h:panelGroup>
+                        </p:panelGrid>
+                    </p:fieldset>
+                </div>
+            </div>
+            <p:dataTable id="dtHistorico" value="#{historicoConsulta.lazyData}" var="p" lazy="true" paginator="true" rows="20" widgetVar="dtHistorico"
+                         paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         paginatorPosition="top" emptyMessage="No existen cambios registrados para este predio" rowsPerPageTemplate="10,20,50,100" >
+                <p:column headerText="Num. Predio" width="10%" style="text-align: center" filterBy="#{p.predio}">
+                    <p:outputLabel value="#{p.predio}"/>
+                </p:column>
+                <p:column headerText="Clave Catastral" width="12%" style="text-align: center" >
+                    <p:outputLabel value="#{p.catPredio.claveCat}"/>
+                </p:column>
+                <p:column headerText="Actualizacion" width="8%" style="text-align: center">
+                    <p:outputLabel value="#{p.fecAct}"/>
+                </p:column>
+                <p:column headerText="Avalúo Anterior" width="8%" style="text-align: center">
+                    <p:outputLabel value="#{p.catPredioAnt.avaluoMunicipal}"/>
+                </p:column>
+                <p:column headerText="Avalúo Actual" width="8%" style="text-align: center">
+                    <p:outputLabel value="#{p.catPredio.avaluoMunicipal}"/>
+                </p:column>
+                <p:column headerText="Observacion" width="20%" style="text-align: center">
+                    <p:outputLabel value="#{p.observacion}"/>
+                </p:column>
+                <p:column headerText="Usuario" width="8%" style="text-align: center">
+                    <p:outputLabel value="#{p.usuario}"/>
+                </p:column>
+                <p:column headerText="Cambios" style="text-align: center" exportable="true" styleClass="vd-hidden-column">
+                    <p:outputLabel value="#{p.cambios}" style="white-space: normal; word-wrap: break-word; word-break: break-all;"/>
+                </p:column>
+                <p:column headerText="Acc." style="text-align: center" width="5%" exportable="false">
+                    <p:commandLink id="btnVerHist" title="Ver Detalle" actionListener="#{historicoConsulta.verDetalle(p)}" oncomplete="PF('dlgHistorial').show()"
+                                   update='dlgHistorial, frmHistorico'>
+                        <i class="fa fa-folder-open" style="font-size: 20px; color: green"></i>
+                    </p:commandLink>
+                </p:column>
+
+            </p:dataTable>
+        </h:form>
+
+        <p:dialog id="dlgHistorial" widgetVar="dlgHistorial" header="Historial de cambios" width="80%" dynamic="true"
+                  appendTo="@(body)" modal="true" closable="true" closeOnEscape="true" responsive="true" >
+            <h:form id="frmHistorico">
+                <p:panelGrid columns="6" layout="grid">
+                    <p:outputLabel value="Fecha Actualización" class="FontBold" />
+                    <p:inputText value="#{historicoConsulta.historico.fecAct}" readonly="true" class="Wid100" />
+                    <p:outputLabel value="Usuario Actualización" class="FontBold" />
+                    <p:inputText value="#{historicoConsulta.historico.usuario}" readonly="true" class="Wid100" />
+                    <p:outputLabel value="Observación" class="FontBold" />
+                    <p:inputText value="#{historicoConsulta.historico.observacion}" readonly="true" class="Wid100" />
+                </p:panelGrid>
+                <br/>
+                <div class="card">
+                    <p:outputLabel value="Cambios Realizados" class="FontBold Fs15" />
+                    <p:inputTextarea value="#{historicoConsulta.historico.cambios}" readonly="true" autoResize="true" class="Wid100" rows="30" />
+                </div>
+                <br/>
+                <div class="TexAlCenter">
+                    <p:commandLink id="btnVerHist" title="Ver Detalle" oncomplete="PF('dlgHistorial').hide()"
+                                   update='frmHistorico'>
+                        <i class="fa fa-close" style="font-size: 20px; color: green"></i>
+                    </p:commandLink>
+                </div>
+            </h:form>
+        </p:dialog>
+
+    </ui:define>
+</ui:composition>

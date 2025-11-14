@@ -1,0 +1,228 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:p="primefaces"
+                xmlns:h="jakarta.faces.html" xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:f="jakarta.faces.core"
+                xmlns:dialog="jakarta.faces.composite/dialog">
+
+    <ui:define name="title">Consulta de Trámites</ui:define>
+    <ui:param name="tittle" value="Consulta de Trámites" />
+
+    <ui:define name="content">
+        <h:form id="frmP" styleClass="consulta-tramites">
+            <p:messages showDetail="true" closable="true" />
+
+            <!-- ===== Tarjeta de búsqueda ===== -->
+            <div class="card search-card">
+                <h2 class="section-title">Consulta de Trámites</h2>
+                <p class="subtitle">Elige el criterio y realiza la búsqueda.</p>
+
+                <div style="text-align:center">
+                    <p:selectOneRadio id="console"
+                                      value="#{consultas.tipoC}"
+                                      layout="responsive"
+                                      columns="3"
+                                      styleClass="nice-radios">
+                        <f:selectItem itemLabel="Por Cédula" itemValue="1"/>
+                        <f:selectItem itemLabel="Por Trámite" itemValue="2"/>
+                        <f:selectItem itemLabel="Por Predio" itemValue="3"/>
+                        <p:ajax listener="#{consultas.cambiarTipo1}" update="pnlDP1"/>
+                    </p:selectOneRadio>
+                </div>
+
+                <h:panelGroup id="pnlDP1">
+                    <div class="ui-inputgroup">
+                        <p:inputText required="true" id="ingresoC" style="width:100%;" value="#{consultas.cedula}"
+                                     rendered="#{consultas.tipoC eq 1}" placeholder="Número de Cédula">
+                            <f:validateRegex pattern="[0-9]+" />
+                        </p:inputText>
+
+                        <p:inputText required="true" id="ingresoT" style="width:100%;" value="#{consultas.numeroTramite}"
+                                     rendered="#{consultas.tipoC eq 2}" placeholder="Número de Trámite (Num. Seguimiento)">
+                            <f:validateRegex pattern="[0-9]+" />
+                        </p:inputText>
+
+                        <p:inputText required="true" id="ingresoPred" style="width:100%;" value="#{consultas.claveCat}"
+                                     rendered="#{consultas.tipoC eq 3}" placeholder="Clave catastral nueva">
+                            <f:validateRegex pattern="[0-9]+" />
+                        </p:inputText>
+
+                        <span class="search-btn">
+                            <p:commandButton icon="fa fa-search" iconPos="right"
+                                             disabled="#{!consultas.selected}"
+                                             actionListener="#{consultas.buscarTramite()}"
+                                             update="@form" />
+                        </span>
+                    </div>
+                </h:panelGroup>
+            </div>
+
+            <!-- ===== Resultados ===== -->
+            <div class="ui-g results-wrap">
+                <!-- Usuario -->
+                <div class="ui-g-12 ui-md-3">
+                    <div class="card">
+                        <div class="table-title">Usuario encontrado</div>
+                        <p:fieldset id="pnlBusqEnte" rendered="#{consultas.hayTramite}" legend="" style="border:none;padding:0;">
+                            <p:dataTable id="dtente"
+                                         value="#{consultas.enteList}" var="itemP"
+                                         emptyMessage="No tiene datos"
+                                         style="width:100%;"
+                                         styleClass="datatable-soft"
+                                         rowHover="true">
+                                <p:column headerText="# C.I. o R.U.C." style="width:40%;">
+                                    <h:outputText value="#{itemP.ciRuc}" style="text-transform: uppercase;"/>
+                                </p:column>
+                                <p:column headerText="Nombres">
+                                    <h:outputText value="#{itemP.nombreComercial}" rendered="#{!itemP.esPersona}" style="text-transform: uppercase;"/>
+                                    <h:outputText value="#{itemP.nombres} #{itemP.apellidos}" rendered="#{itemP.esPersona}" style="text-transform: uppercase;"/>
+                                </p:column>
+                            </p:dataTable>
+                        </p:fieldset>
+                    </div>
+                </div>
+
+                <!-- Trámites -->
+                <div class="ui-g-12 ui-md-9">
+                    <div class="card">
+                        <div class="table-title">Trámites</div>
+                        <p:fieldset id="pnlBusqC" rendered="#{consultas.hayTramite}" legend="" style="border:none;padding:0;">
+                            <p:dataTable value="#{consultas.hts}" var="instanciaProceso"
+                                         style="width:100%;"
+                                         styleClass="datatable-soft"
+                                         rowHover="true"
+                                         paginator="true" rows="5"
+                                         emptyMessage="No se han encontrados trámites asociados"
+                                         paginatorAlwaysVisible="true" paginatorPosition="bottom"
+                                         rowsPerPageTemplate="5,10,20"
+                                         currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}">
+                                <p:column headerText="Num. Seguimiento" style="text-align:center" width="60">
+                                    <p:outputLabel value="#{instanciaProceso.id}"/>
+                                </p:column>
+                                <p:column headerText="Num. Trámite" style="text-align:center" width="80">
+                                    <p:outputLabel value="#{instanciaProceso.carpetaRep}" style="text-transform: uppercase"/>
+                                </p:column>
+                                <p:column headerText="Nombre" style="text-align:center">
+                                    <p:outputLabel value="#{instanciaProceso.tipoTramiteNombre}" style="text-transform: uppercase"/>
+                                </p:column>
+                                <p:column headerText="Estado" style="text-align:center" width="90">
+                                    <span class="badge">
+                                        <h:outputText value="#{instanciaProceso.estado}" />
+                                    </span>
+                                </p:column>
+                                <p:column headerText="Acción" style="text-align:center" width="95">
+                                    <p:commandLink title="Información del trámite"
+                                                   actionListener="#{consultas.setearTareas(instanciaProceso)}"
+                                                   update="frmTareas"
+                                                   styleClass="btnStyle">
+                                        <i class="fa fa-info-circle" style="font-size:18px"></i>
+                                    </p:commandLink>
+                                    <p:spacer width="10"/>
+                                    <p:commandLink title="Trámites asociados"
+                                                   actionListener="#{consultas.verificarDoc(instanciaProceso)}">
+                                        <i class="fa fa-folder-open" style="font-size:18px"></i>
+                                    </p:commandLink>
+                                </p:column>
+                            </p:dataTable>
+                        </p:fieldset>
+                    </div>
+                </div>
+            </div>
+        </h:form>
+
+        <!-- ===== Diálogos ===== -->
+        <p:dialog id="dlgObs" widgetVar="obs" header="Observaciones" appendTo="@(body)"
+                  position="center" modal="true" width="80%" resizable="false" closable="true" closeOnEscape="true">
+            <h:form id="frmObs">
+                <p:panel header="Observaciones del proceso: #{consultas.htinst.description}">
+                    <br/>
+                    <center>
+                        <p:commandButton value="Cerrar" onclick="PF('obs').hide()" styleClass="btnStyle" icon="ui-icon-circle-plus" iconPos="right"/>
+                    </center>
+                </p:panel>
+            </h:form>
+        </p:dialog>
+
+        <p:dialog id="dlgTareas" widgetVar="tareas" header="Información del trámite #{consultas.hs.id}" position="center"
+                  appendTo="@(body)" modal="true" width="60%" resizable="false" closable="true" closeOnEscape="true" height="420">
+            <h:form id="frmTareas">
+                <p:tabView cache="false">
+                    <p:tab title="Detalle tarea">
+                        <br/>
+                        <p:dataTable value="#{consultas.tareas}" var="tarea"
+                                     style="width:100%;" paginator="true" rows="15"
+                                     rowHover="true"
+                                     emptyMessage="No se han encontrados tareas asociadas">
+                            <p:column headerText="Nombre de la Tarea">
+                                <p:outputLabel value="#{tarea.name}"/>
+                            </p:column>
+                            <p:column headerText="Trámite a la que pertenece">
+                                <p:outputLabel value="#{tarea.description}" style="text-transform: uppercase"/>
+                            </p:column>
+                            <p:column headerText="Asignado" width="120">
+                                <p:outputLabel value="#{tarea.assignee eq null ? consultas.usuariosCandidatos(tarea.id) : tarea.assignee}"/>
+                            </p:column>
+                            <p:column headerText="Fecha de Inicio" width="120">
+                                <p:outputLabel value="#{tarea.createTime}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss"/>
+                                </p:outputLabel>
+                            </p:column>
+                            <p:column headerText="Fecha de Fin" width="120">
+                                <p:outputLabel value="#{tarea.endTime}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss"/>
+                                </p:outputLabel>
+                            </p:column>
+                        </p:dataTable>
+                    </p:tab>
+
+                    <p:tab title="Predios asociados">
+                        <br/>
+                        <p:dataTable value="#{consultas.hs.historicoTramiteDetCollection}" var="hdt"
+                                     rows="15" rowHover="true" paginator="true" paginatorPosition="bottom">
+                            <p:column headerText="Código único">
+                                <p:outputLabel value="#{hdt.predio.numPredio}" />
+                            </p:column>
+                            <p:column headerText="Clave catastral">
+                                <p:outputLabel value="#{hdt.predio.claveCat}" />
+                            </p:column>
+                        </p:dataTable>
+                    </p:tab>
+
+                    <p:tab title="Observaciones">
+                        <br/>
+                        <p:dataTable value="#{consultas.obsList}" var="ob"
+                                     style="width:100%;" paginator="true" rows="15"
+                                     rowHover="true"
+                                     emptyMessage="No se han encontrados trámites asociados">
+                            <p:column headerText="Nombre de la Tarea">
+                                <p:outputLabel value="#{ob.tarea}"/>
+                            </p:column>
+                            <p:column headerText="Observación">
+                                <p:outputLabel value="#{ob.observacion}" />
+                            </p:column>
+                            <p:column headerText="Autor" width="110">
+                                <p:outputLabel value="#{ob.userCre}"/>
+                            </p:column>
+                            <p:column headerText="Fecha" width="140">
+                                <p:outputLabel value="#{ob.fecCre}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss"/>
+                                </p:outputLabel>
+                            </p:column>
+                        </p:dataTable>
+                    </p:tab>
+
+                    <p:tab title="Flujo">
+                        <p:graphicImage value="#{consultas.imageProcessInstance}" stream="false" />
+                    </p:tab>
+                </p:tabView>
+                <br/>
+                <center>
+                    <p:commandButton value="Cerrar" onclick="PF('dlgTareas').hide()" styleClass="btnStyle" icon="fa fa-close" />
+                </center>
+            </h:form>
+        </p:dialog>
+
+    </ui:define>
+</ui:composition>

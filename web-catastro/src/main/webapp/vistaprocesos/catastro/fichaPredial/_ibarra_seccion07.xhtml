@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:p="primefaces"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+
+    <h:form id="frmResponsables" >
+        <br/>
+        <div align="right">
+            <p:remoteCommand name="rc8" actionListener="#{fichaPredial.saveResponsable(fichaPredial.actualizadorPredio, fichaPredial.fiscalizadorPredio, null)}" rendered="#{fichaPredial.editable}" />
+            <p:commandButton id="btnS8" value="Guardar" rendered="#{fichaPredial.editable}"  icon="fa fa-hdd-o"
+                             actionListener="#{fichaPredial.openDialog}" action="#{fichaPredial.setRemotteCommand('rc8')}" update="frmSubirDocumentosDialog"/>
+        </div>
+        <div class="ui-g">
+            <div class="ui-g-4">
+                <p:fieldset legend="LEVANTADO POR" id="actPredial">
+                    <h:panelGroup id="pngObsVn">
+                        <div class="ui-inputgroup-addon">
+                            <span class="ui-inputgroup" >CI/RUC:</span>
+                            <p:inputText value="#{fichaPredial.predio.ciuActualizador}" readonly="false" class="Wid60" />
+                            <p:commandButton id="btnActualizadorResponsable" rendered="#{fichaPredial.editable}" actionListener="#{fichaPredial.buscarCiudadano}" icon="fa fa-search" />
+                        </div>
+                    </h:panelGroup>
+                    <div class="ui-inputgroup-addon" style="margin-top: 8px">
+                        <span class="ui-inputgroup" >Nombres Completos:</span>
+                        <p:inputText value="#{fichaPredial.predio.ciuNombresActualizador}" readonly="true" class="Wid65" />
+                    </div>
+                    <br/>
+                </p:fieldset>
+            </div>
+            <div class="ui-g-4">
+                <p:fieldset legend="REVISADO POR" id="actFisc">
+                    <div class="ui-inputgroup-addon">
+                        <span class="ui-inputgroup" >CI/RUC:</span>
+                        <p:inputText value="#{fichaPredial.predio.ciuFiscalizador}" readonly="false"  class="Wid60" />
+                        <p:commandButton id="btnFiscalizadorResponsable" rendered="#{fichaPredial.editable}" actionListener="#{fichaPredial.buscarCiudadano}" icon="fa fa-search" />
+                    </div>
+                    <div class="ui-inputgroup-addon" style="margin-top: 8px">
+                        <span class="ui-inputgroup" >Nombres Completos:</span>
+                        <p:inputText value="#{fichaPredial.predio.ciuNombresFiscalizador}" readonly="true" class="Wid65" />
+                    </div>
+                    <br/>
+                </p:fieldset>
+            </div>
+            <div class="ui-g-4">
+                <p:fieldset legend="Observaciones">
+                    <p:inputTextarea id="observaciones" cols="85" value="#{fichaPredial.predio.observaciones}" style="width: 95%"
+                                     disabled="#{!fichaPredial.editable}" placeholder="Observaciones" rows="5" />
+                    <br/><br/>
+                </p:fieldset>
+            </div>
+        </div>
+    </h:form>
+</html>

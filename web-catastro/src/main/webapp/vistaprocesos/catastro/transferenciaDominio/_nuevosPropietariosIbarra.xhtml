@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:p="primefaces"
+      xmlns:f="jakarta.faces.core">
+
+    <div class="ui-g-12">
+        <div class="ui-g-6">
+            <h2>% de Poseción total a transferir #{transferenciaView.porcentajePosecionPropietarios}%</h2>
+            <p:fieldset legend="Propietario(s) Anterior(es)" toggleable="false">
+                <p:dataTable value="#{transferenciaView.propietarios}" var="pp" reflow="true" paginator="true" rows="5" paginatorPosition="top" style="width: 100%"
+                             rowsPerPageTemplate="5,10,20,50,100" paginatorAlwaysVisible="false"
+                             paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                             selection="#{transferenciaView.propietariosSeleccionados}" rowHover="true" rowKey="#{pp.id}">
+                    <p:ajax event="rowSelectCheckbox" listener="#{transferenciaView.onRowSelectOldPropietario}" update="transferenciaDominio"/>
+                    <p:ajax event="rowUnselectCheckbox" listener="#{transferenciaView.onRowUnselectOldPropietario}" update="transferenciaDominio"/>
+                    <p:ajax event="toggleSelect" update="transferenciaDominio" listener="#{transferenciaView.actualizarPosecionATranferir()}"/>
+                    <f:facet name="header" >
+                        <h4> <p:outputLabel value="Seleccione el propietario que esta realizando la venta de acciones." 
+                                            />
+                        </h4>
+                    </f:facet>
+                    <p:column selectionMode="multiple" style="width:16px;text-align:center"/>
+                    <p:column headerText="Tipo" style="width: 10%">
+                        <p:outputLabel value="#{pp.tipo.valor}"/>
+                    </p:column>
+                    <p:column headerText="DNI" style="width: 14%">
+                        <p:outputLabel value="#{pp.ciuCedRuc}"/>
+                    </p:column>
+                    <p:column headerText="Descripcion">
+                        <p:outputLabel value="#{pp.extras.nombresCompletos}" style="text-transform: uppercase"/>
+                    </p:column>
+                    <p:column headerText="% posesión" style="width: 10%">
+                        <p:outputLabel value="#{pp.porcentajePosecion}">
+                        </p:outputLabel>
+                    </p:column>
+                    <p:column headerText="estado" style="text-align: center; width: 8%">
+                        <p:outputLabel value="#{appConfig.retornarValor(pp.estado)}" style="text-transform: uppercase; text-align: center; "/>
+                    </p:column>
+                </p:dataTable>
+                <br/>
+            </p:fieldset>
+        </div>
+        <div class="ui-g-6">
+            <h2>% de Poseción total a los nuevos propietarios #{transferenciaView.porcentajePosecionNuevosPropietarios}%</h2>
+            <p:fieldset legend="Propietario(s) Anterior(es)" toggleable="false">
+                <p:dataTable id="dtPropietarios"  value="#{transferenciaView.propietariosNuevos}" var="pp" reflow="true" 
+                             paginator="true" rows="5" paginatorPosition="top" style="width: 100%"
+                             rowsPerPageTemplate="5,10,20,50,100" paginatorAlwaysVisible="false"
+                             paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+                    <f:facet name="header" >
+                        <h4><p:outputLabel value="   " /></h4>
+                    </f:facet>
+                    <p:column headerText="Tipo" style="width: 10%">
+                        <p:outputLabel value="#{pp.tipo.valor}"/>
+                    </p:column>
+                    <p:column headerText="DNI" style="width: 14%">
+                        <p:outputLabel value="#{pp.ciuCedRuc}"/>
+                    </p:column>
+                    <p:column headerText="Descripción">
+                        <p:outputLabel value="#{pp.extras.nombresCompletos}" style="text-transform: uppercase"/>
+                    </p:column>
+                    <p:column headerText="% posesión" style="width: 10%" >
+                        <p:outputLabel value="#{pp.porcentajePosecion}"/>
+                    </p:column>
+                    <p:column headerText="estado" style="text-align: center; width: 9%" >
+                        <p:outputLabel value="#{appConfig.retornarValor(pp.estado)}" style="text-transform: uppercase; text-align: center; "/>
+                    </p:column>
+                    <p:column headerText="Acciones" style="text-align: center; width: 8%" rendered="#{acesosFicha.esCatastro}" >
+                        <p:commandLink actionListener="#{transferenciaView.eliminarPropietario(pp)}" update="transferenciaDominio" 
+                                       partialSubmitFilter="true" >
+                            <p:ajax update="transferenciaDominio"/>
+                            <i class="fa fa-fw fa-trash-o" style="font-size: 1.3em; margin-right: 4px; color: red;"></i>
+                        </p:commandLink>
+                        <p:commandLink actionListener="#{transferenciaView.onShowAddPropietario(pp)}">
+
+                            <i class="fa fa-fw fa-pencil" style="font-size: 1.3em; margin-right: 4px; "></i>
+                        </p:commandLink>
+                    </p:column>
+                </p:dataTable>
+                <br/>
+            </p:fieldset>
+        </div>
+    </div>
+</html>

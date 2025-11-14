@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html" xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="primefaces"
+                xmlns:f="jakarta.faces.core">
+	<ui:define name="title">Control de Clave catastrales</ui:define>
+	<ui:param name="tittle" value="Control de Clave catastrales"/>
+	<ui:define name="content">
+		<h:form id="frmControlPredio" prependId="false">
+			<p:tabView id="container" prependId="false">
+				<p:tab title="Poligonos sin Inf. Alfanumerica">
+					<p:dataTable id="dtPolSinInfAlf" paginator="true" lazy="true" rows="20" rowsPerPageTemplate="20,50,100" filterEvent="enter" widgetVar="dtPolSinInfAlf"
+					             paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+					             value="#{controlPredioView.poligonoSinAlfanumerico}" var="polsinAlf" emptyMessage="No se encontró ningún Item">
+						<p:column headerText="gid" style="text-align: center;width: 20%" filterBy="#{polsinAlf.gid}" filterStyle="width: 80%;">
+							<h:outputText value="#{polsinAlf.gid}" style="text-align: center; font-size: 12px"/>
+						</p:column>
+						<p:column headerText="Tipo Predio" style="text-align: center;width: 20%" filterBy="#{polsinAlf.tipo}" filterStyle="width: 80%;">
+							<h:outputText value="#{polsinAlf.tipo}" style="text-align: center; font-size: 12px"/>
+						</p:column>
+						<p:column headerText="Clave Catastral" style="text-align: center" filterBy="#{polsinAlf.codigo}" filterStyle="width: 80%;">
+							<h:outputText value="#{polsinAlf.codigo}"/>
+						</p:column>
+						<p:column headerText="Numeración Proceso Div" style="text-align: center" filterBy="#{polsinAlf.numeracion}" filterStyle="width: 80%;">
+							<h:outputText value="#{polsinAlf.numeracion}"/>
+						</p:column>
+						<p:column headerText="Área" style="text-align: center" filterStyle="width: 80%;">
+							<h:outputText value="#{polsinAlf.preArea}"/>
+						</p:column>
+						<p:column headerText="Opciones" style="text-align: center;width: 8%" exportable="false">
+							<p:commandLink title="Ver Infirmación" actionListener="#{controlPredioView.setPolsinAlf(polsinAlf)}" oncomplete="PF('dlgDetPol').show()"
+							               update="frmDetPol">
+								<i class="fa fa-folder" style="font-size: 20px"></i>
+							</p:commandLink>
+						</p:column>
+					</p:dataTable>
+					<br/>
+					<div align="center">
+						<h:commandLink>
+							<p:commandButton value="Exportar" icon="ui-icon-print" type="button" style="height: 30px" update=":frmControlPredio:dtPolSinInfAlf"/>
+							<p:dataExporter type="xls" target="dtPolSinInfAlf" fileName="PoligonoSinAlfn"/>
+						</h:commandLink>
+					</div>
+					<br/>
+				</p:tab>
+				<p:tab title="Predio Alf. sin Poligino">
+					<p:dataTable id="dtPredioSinPolg" paginator="true" lazy="true" rows="20" rowsPerPageTemplate="20,50,100" filterEvent="enter" widgetVar="dtPredioSinPolg"
+					             paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+					             value="#{controlPredioView.prediosSinGrafico}" var="predioSinPol" emptyMessage="No se encontró ningún Item">
+						<p:column headerText="Tipo Predio" style="text-align: center;width: 20%" filterBy="#{predioSinPol.tipoPredio}" filterStyle="width: 80%;">
+							<h:outputText id="tipoPrediopp" value="#{predioSinPol.tipoPredio}" style="text-align: center; font-size: 12px"/>
+						</p:column>
+						<p:column headerText="Clave Catastral" style="text-align: center;width: 20%" filterBy="#{predioSinPol.claveCat}" filterStyle="width: 80%;">
+							<h:outputText id="claveCat" value="#{predioSinPol.claveCat}" style="text-align: center; font-size: 12px"/>
+						</p:column>
+						<p:column headerText="Numero de predio" style="text-align: center" filterBy="#{predioSinPol.numPredio}" filterStyle="width: 80%;">
+							<h:outputText value="#{predioSinPol.numPredio}"/>
+						</p:column>
+						<p:column headerText="Area Solar" style="text-align: center" filterBy="#{predioSinPol.areaSolar}" filterStyle="width: 80%;">
+							<h:outputText value="#{predioSinPol.areaSolar}"/>
+						</p:column>
+						<p:column headerText="Zona" style="text-align: center" filterBy="#{predioSinPol.zona}" filterStyle="width: 80%;">
+							<h:outputText value="#{predioSinPol.zona}"/>
+						</p:column>
+						<p:column headerText="Sector" style="text-align: center" filterBy="#{predioSinPol.sector}" filterStyle="width: 80%;">
+							<h:outputText value="#{predioSinPol.sector}"/>
+						</p:column>
+						<p:column headerText="Manzana" style="text-align: center" filterBy="#{predioSinPol.mz}" filterStyle="width: 80%;">
+							<h:outputText value="#{predioSinPol.mz}"/>
+						</p:column>
+						<p:column headerText="Avaluo Solar" style="text-align: center" filterBy="#{predioSinPol.avaluoMunicipal}" filterStyle="width: 80%;">
+							<h:outputText value="#{predioSinPol.avaluoMunicipal}"/>
+						</p:column>
+						<p:column headerText="Opciones" style="text-align: center;width: 10%" exportable="false" >
+							<p:commandLink title="Ver Información" actionListener="#{controlPredioView.verInfPredioSinPolg(predioSinPol)}">
+								<i class="fa fa-folder" style="font-size: 20px"></i>
+							</p:commandLink>
+						</p:column>
+					</p:dataTable>
+					<br/>
+					<div align="center">
+						<h:commandLink>
+							<p:commandButton value="Exportar" icon="ui-icon-print" type="button" style="height: 30px" update=":frmControlPredio:dtPredioSinPolg"/>
+							<p:dataExporter type="xls" target="dtPredioSinPolg" fileName="PredioAlfSinPol"/>
+						</h:commandLink>
+					</div>
+					<br/>
+				</p:tab>
+				<p:tab title="Poligonos duplicado">
+					<p:dataTable id="dtPolDuplicados" paginator="true" lazy="true" rows="20" rowsPerPageTemplate="20,50,100" filterEvent="enter" widgetVar="dtPolDuplicados"
+					             paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+					             value="#{controlPredioView.poligonsoDuplicado}" var="polDupl" emptyMessage="No se encontró ningún Item">
+						<p:column headerText="gid" style="text-align: center;width: 20%" filterBy="#{polDupl.gid}" filterStyle="width: 80%;">
+							<h:outputText value="#{polDupl.gid}" style="text-align: center; font-size: 12px"/>
+						</p:column>
+						<p:column headerText="Tipo Predio" style="text-align: center;width: 20%" filterBy="#{polDupl.tipo}" filterStyle="width: 80%;">
+							<h:outputText value="#{polDupl.tipo}" style="text-align: center; font-size: 12px"/>
+						</p:column>
+						<p:column headerText="Clave Catastral" style="text-align: center" filterBy="#{polDupl.codigo}" filterStyle="width: 80%;">
+							<h:outputText value="#{polDupl.codigo}"/>
+						</p:column>
+						<p:column headerText="Numeración Proceso Div" style="text-align: center" filterBy="#{polDupl.numeracion}" filterStyle="width: 80%;">
+							<h:outputText value="#{polDupl.numeracion}"/>
+						</p:column>
+						<p:column headerText="Área" style="text-align: center" filterStyle="width: 80%;">
+							<h:outputText value="#{polDupl.preArea}"/>
+						</p:column>
+						<p:column headerText="Opciones" style="text-align: center;width: 8%" exportable="false">
+							<p:commandLink title="Ver Infirmación" actionListener="#{controlPredioView.setPolsinAlf(polDupl)}" oncomplete="PF('dlgDetPolDupl').show()"
+							               update="frmDetPolDupl">
+								<i class="fa fa-folder" style="font-size: 20px"></i>
+							</p:commandLink>
+						</p:column>
+					</p:dataTable>
+					<br/>
+					<div align="center">
+						<h:commandLink>
+							<p:commandButton value="Exportar" icon="ui-icon-print" type="button" style="height: 30px" update=":frmControlPredio:dtPolDuplicados"/>
+							<p:dataExporter type="xls" target="dtPolDuplicados" fileName="PoligonoDuplicado"/>
+						</h:commandLink>
+					</div>
+					<br/>
+				</p:tab>
+				<p:tab title="Predio Alf. Duplicados">
+					<p:dataTable id="dtPredioDupAlf" paginator="true" lazy="true" rows="20" rowsPerPageTemplate="20,50,100" filterEvent="enter" widgetVar="dtPredioDupAlf"
+					             paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+					             value="#{controlPredioView.prediosDuplicado}" var="predioDupAfl" emptyMessage="No se encontró ningún Item">
+						<p:column headerText="Tipo Predio" style="text-align: center;width: 20%" filterBy="#{predioDupAfl.tipoPredio}" filterStyle="width: 80%;">
+							<h:outputText id="tipoPredio" value="#{predioDupAfl.tipoPredio}" style="text-align: center; font-size: 12px"/>
+						</p:column>
+						<p:column headerText="Clave Catastral" style="text-align: center;width: 20%" filterBy="#{predioDupAfl.claveCat}" filterStyle="width: 80%;">
+							<h:outputText id="claveCat" value="#{predioDupAfl.claveCat}" style="text-align: center; font-size: 12px"/>
+						</p:column>
+						<p:column headerText="Numero de predio" style="text-align: center" filterBy="#{predioDupAfl.numPredio}" filterStyle="width: 80%;">
+							<h:outputText value="#{predioDupAfl.numPredio}"/>
+						</p:column>
+						<p:column headerText="Area Solar" style="text-align: center" filterBy="#{predioDupAfl.areaSolar}" filterStyle="width: 80%;">
+							<h:outputText value="#{predioDupAfl.areaSolar}"/>
+						</p:column>
+						<p:column headerText="Zona" style="text-align: center" filterBy="#{predioDupAfl.zona}" filterStyle="width: 80%;">
+							<h:outputText value="#{predioDupAfl.zona}"/>
+						</p:column>
+						<p:column headerText="Sector" style="text-align: center" filterBy="#{predioDupAfl.sector}" filterStyle="width: 80%;">
+							<h:outputText value="#{predioDupAfl.sector}"/>
+						</p:column>
+						<p:column headerText="Manzana" style="text-align: center" filterBy="#{predioDupAfl.mz}" filterStyle="width: 80%;">
+							<h:outputText value="#{predioDupAfl.mz}"/>
+						</p:column>
+						<p:column headerText="Avaluo Solar" style="text-align: center" filterBy="#{predioDupAfl.avaluoMunicipal}" filterStyle="width: 80%;">
+							<h:outputText value="#{predioDupAfl.avaluoMunicipal}"/>
+						</p:column>
+						<p:column headerText="Opciones" style="text-align: center;width: 10%" exportable="false">
+							<p:commandLink title="Ver Información" actionListener="#{controlPredioView.verInfpredioDupAflg(predioDupAfl)}">
+								<i class="fa fa-folder" style="font-size: 20px"></i>
+							</p:commandLink>
+						</p:column>
+					</p:dataTable>
+					<br/>
+					<div align="center">
+						<h:commandLink>
+							<p:commandButton value="Exportar" icon="ui-icon-print" type="button" style="height: 30px" update=":frmControlPredio:dtPredioDupAlf"/>
+							<p:dataExporter type="xls" target="dtPredioDupAlf" fileName="PredioAlfaDuplicado"/>
+						</h:commandLink>
+					</div>
+					<br/>
+				</p:tab>
+			</p:tabView>
+		</h:form>
+
+		<p:dialog widgetVar="dlgDetPol" header="Detalle de Poligono" height="400" width="60%" responsive="true"
+		          closable="true" closeOnEscape="true" modal="true" appendTo="@(body)">
+			<h:form id="frmDetPol">
+				<p:panelGrid id="pngDetPol" columns="4" layout="grid" style="width: 100%" class="ui-panelgrid-blank">
+					<h:outputText value="Identificador" style="font-weight: bolder"/>
+					<p:inputText value="#{controlPredioView.polsinAlf.gid}" readonly="true"/>
+					<h:outputText value="Tipo Predio" style="font-weight: bolder"/>
+					<p:inputText value="#{controlPredioView.polsinAlf.tipo}" readonly="true"/>
+					<h:outputText value="Clave Cat." style="font-weight: bolder"/>
+					<p:inputText value="#{controlPredioView.polsinAlf.codigo}" readonly="true"/>
+					<h:outputText value="Area Pol." style="font-weight: bolder"/>
+					<p:inputText value="#{controlPredioView.polsinAlf.preArea}" readonly="true"/>
+					<h:outputText value="Observaciones" style="font-weight: bolder"/>
+					<p:inputText value="#{controlPredioView.polsinAlf.observaciones}" readonly="true"/>
+				</p:panelGrid>
+				<div class="card card-title">
+					<center>
+						<p:graphicImage alt="No existe Gráfico del predio" value="#{appConfig.imagePredioCol}" width="768" id="colPredio1" cache="false"
+						                style="border-radius: 2px 2px 2px 2px; box-shadow: 6px 10px 10px -6px black; border: 1px solid #616161;">
+							<f:param id="a3" name="idPredioTxc" value="#{controlPredioView.polsinAlf.gid}"/>
+						</p:graphicImage>
+					</center>
+				</div>
+			</h:form>
+		</p:dialog>
+
+		<p:dialog widgetVar="dlgDetPolDupl" header="Detalle de Poligono Duplicado" height="400" width="60%" responsive="true"
+		          closable="true" closeOnEscape="true" modal="true" appendTo="@(body)">
+			<h:form id="frmDetPolDupl">
+				<p:panelGrid id="pngDetPol" columns="4" layout="grid" style="width: 100%" class="ui-panelgrid-blank">
+					<h:outputText value="Identificador" style="font-weight: bolder"/>
+					<p:inputText value="#{controlPredioView.polsinAlf.gid}" readonly="true"/>
+					<h:outputText value="Tipo Predio" style="font-weight: bolder"/>
+					<p:inputText value="#{controlPredioView.polsinAlf.tipo}" readonly="true"/>
+					<h:outputText value="Clave Cat." style="font-weight: bolder"/>
+					<p:inputText value="#{controlPredioView.polsinAlf.codigo}" readonly="true"/>
+					<h:outputText value="Area Pol." style="font-weight: bolder"/>
+					<p:inputText value="#{controlPredioView.polsinAlf.preArea}" readonly="true"/>
+					<h:outputText value="Observaciones" style="font-weight: bolder"/>
+					<h:outputText value="Observaciones" style="font-weight: bolder"/>
+					<p:inputText value="#{controlPredioView.polsinAlf.observaciones}" readonly="true"/>
+				</p:panelGrid>
+				<div class="card card-title">
+					<center>
+						<p:graphicImage alt="No existe Gráfico del predio" value="#{appConfig.imagePredio}" width="768" cache="false"
+						                style="border-radius: 2px 2px 2px 2px; box-shadow: 6px 10px 10px -6px black; border: 1px solid #616161;">
+							<f:param id="a3" name="idPredioTx" value="#{controlPredioView.polsinAlf.gid}"/>
+						</p:graphicImage>
+					</center>
+				</div>
+			</h:form>
+		</p:dialog>
+
+	</ui:define>
+
+</ui:composition>

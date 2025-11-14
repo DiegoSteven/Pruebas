@@ -1,0 +1,152 @@
+/*
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+package com.origami.sgm.managedbeans;
+
+import com.modulo.catastro.entities.CtlgItem;
+import com.modulo.catastro.utils.Utils;
+import com.origami.entitymanager.Entitymanager;
+import com.origami.sgm.database.Querys;
+import jakarta.annotation.PostConstruct;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.faces.model.SelectItem;
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
+
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * @author dfcalderio
+ */
+@Named(value = "compView")
+@ApplicationScoped
+public class ComponenteView implements Serializable {
+
+    @Inject
+    private Entitymanager manager;
+
+    private Integer itemBind;
+
+    /**
+     *
+     */
+    @PostConstruct
+    public void init() {
+
+    }
+
+    /**
+     * @param obj
+     * @return
+     */
+    public Integer valorItem(Object obj) {
+
+        if (obj instanceof CtlgItem) {
+            if (obj != null) {
+                return ((CtlgItem) obj).getOrden();
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * @param catalogo
+     * @return
+     */
+    public List<CtlgItem> valoresByCatalogo(String catalogo) {
+        String catag = catalogo.replace('-', '.');
+        List<CtlgItem> ctlgItem = (List<CtlgItem>) Utils.cloneClass(manager.findAllEntCopy(Querys.getCtlgItemaASC, new String[]{"catalogo"}, new Object[]{catag}));
+        return ctlgItem;
+    }
+
+    /**
+     * @param catalogo
+     * @return
+     */
+    public List<SelectItem> valoresItemSelect(String catalogo) {
+        List<SelectItem> items = new ArrayList<>();
+        List<CtlgItem> ctlgItems = valoresByCatalogo(catalogo);
+        ctlgItems.stream().map((v) -> new SelectItem("CtlgItem:" + v.getId() + ":java.lang.Long", v.getValor())).forEachOrdered((i) -> {
+            items.add(i);
+
+        });
+
+        return items;
+    }
+
+    /**
+     * @param catalogo
+     * @return
+     */
+    public String rangoOrdenes(String catalogo) {
+
+        String rango = "";
+        List<CtlgItem> items = valoresByCatalogo(catalogo);
+        if (Utils.isNotEmpty(items)) {
+            if (items.size() == 1) {
+                rango += items.get(0).getId() + ";" + items.get(0).getOrden();
+            } else {
+                for (int i = 0; i < items.size() - 1; i++) {
+                    rango += items.get(i).getId() + ";" + items.get(i).getOrden() + "-";
+                }
+                rango += items.get(items.size() - 1).getId() + ";" + items.get(items.size() - 1).getOrden();
+            }
+        }
+        return rango;
+    }
+
+    /**
+     * @param catalago
+     * @return
+     */
+    public List<Integer> ordenes(String catalago) {
+        List<Integer> ordenes = new ArrayList<>();
+        List<CtlgItem> items = valoresByCatalogo(catalago);
+        if (Utils.isNotEmpty(items)) {
+            ordenes.add(items.get(0).getOrden());
+        }
+        return ordenes;
+    }
+
+    /**
+     *
+     */
+    public void update() {
+
+    }
+
+    /**
+     * @return
+     */
+    public Entitymanager getManager() {
+        return manager;
+    }
+
+    /**
+     * @param manager
+     */
+    public void setManager(Entitymanager manager) {
+        this.manager = manager;
+    }
+
+    /**
+     * @return
+     */
+    public Integer getItemBind() {
+        itemBind = 0;
+        return itemBind;
+    }
+
+    /**
+     * @param itemBind
+     */
+    public void setItemBind(Integer itemBind) {
+        this.itemBind = itemBind;
+    }
+
+}

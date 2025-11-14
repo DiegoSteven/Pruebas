@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:p="primefaces"
+      xmlns:pe="primefaces.extensions"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+>
+
+<!--Dialogo de Confirmacion-->
+<p:dialog widgetVar="dlgConfirmarEliminacion" header="Advertencia"
+          height="200" width="450" responsive="true" closable="true" closeOnEscape="true"
+          modal="true" appendTo="@(body)">
+
+    <h:form id="frmConfirmarEliminacion">
+        <center>
+            <p:outputLabel value="Ingrese la observación del motivo de Eliminación"
+                           style="font-size: 18px; font-weight: bold;"/>
+        </center>
+        <p:inputTextarea value="#{fichaPredial.observacionEliminar}" style="width: 90%"/><br/><br/>
+        <center style="float: bottom; ">
+            <p:commandButton value="Guardar" actionListener="#{fichaPredial.eliminarObs()}">
+                <p:confirm icon="ui-icon-info" message="Esta seguro de continuar?"/>
+            </p:commandButton>
+
+        </center>
+    </h:form>
+</p:dialog>
+<!--Subida de Documento-->
+<p:dialog widgetVar="dlgSubirDocumento" header="Confirmación"
+          width="450" minHeight="450" responsive="true" closable="true" closeOnEscape="true"
+          modal="true" appendTo="@(body)">
+
+    <h:form id="frmSubirDocumentosDialog">
+        <p:panel style="height: 100%; border: 0px;">
+            <br/>
+            <p:outputLabel value="Esta seguro de guardar los cambios realizados?" style="font-size: 18px; font-weight: bold;"/>
+            <br/>
+            <br/>
+            <f:facet name="footer">
+                <center>
+                    <p:commandButton value="Aceptar" oncomplete="PF('dlgSubirDocumento').hide();"
+                                     actionListener="#{fichaPredial.processMethod()}" icon="ui-icon-check"/>
+                    <p:spacer width="5px"/>
+                    <p:commandButton value="Cancelar" oncomplete="PF('dlgSubirDocumento').hide();" icon="ui-icon-close"/>
+                </center>
+            </f:facet>
+        </p:panel>
+    </h:form>
+</p:dialog>
+<!-- Subida de Fotos al predio -->
+<p:dialog id="dlgSubida" widgetVar="dlgSubida" modal="true" header="Carga de fotos" width="65%" height="500" closable="true" closeOnEscape="true">
+    <h:form id="frmSubFotos">
+        <p:fileUpload id="uploadPhoto" listener="#{fichaPredial.handleFileUpload}"
+                      multiple="true" fileLimitMessage="Maximo 45 archivos"
+                      mode="advanced" update="#{fichaPredial.updateLinderos}"
+                      uploadLabel="Subir" invalidFileMessage="Archivo no permitido"
+                      cancelLabel="Cancelar" invalidSizeMessage="Archivo demasiado grande"
+                      label="Seleccionar"
+                      sizeLimit="5550000000" immediate="true"
+                      sequential="true" process="frmSubFotos:uploadPhoto"
+                      fileLimit="50" allowTypes="/(\.|\/)(gif|jpe?g|png)$/"/>
+    </h:form>
+</p:dialog>
+<!--Visualizador de Fotos-->
+<!--    <script>
+        function fixPFDialogToggleMaximize(dlg) {
+            if (undefined === PF(dlg).doToggleMaximize) {
+                PF(dlg).doToggleMaximize = PF(dlg).toggleMaximize;
+                PF(dlg).toggleMaximize = function () {
+                    this.doToggleMaximize();
+                    var marginsDiff = this.content.outerHeight() - this.content.height();
+                    var newHeight = this.jq.innerHeight() - this.titlebar.outerHeight() - marginsDiff;
+                    this.content.height(newHeight);
+                };
+            }
+            if (undefined === PF(dlg).toggleMinimize) {
+                PF(dlg).doToggleMinimize = PF(dlg).toggleMinimize;
+                PF(dlg).toggleMinimize = function () {
+                    this.doToggleMinimize();
+                    var marginsDiff = this.content.outerHeight() - this.content.height();
+                    var newHeight = this.jq.innerHeight() - this.titlebar.outerHeight() - marginsDiff;
+                    this.content.height(newHeight);
+                };
+            }
+        }
+    </script>-->
+<p:dialog id="dlgFoto" widgetVar="dlgFoto" appendTo="@(body)" modal="true" position="top"
+          width="60%" height="600" closable="true" closeOnEscape="true" blockScroll="false"
+          resizable="true" maximizable="true" header="Foto: #{fichaPredial.foto.nombre}">
+    <h:form id="frmFotos">
+        <div align="center">
+            <p:commandLink onclick="PF('rotateAndResizeWidget').rotateLeft(90); return false;">
+                <i class="fa fa-reply" style="font-size: 2.5em; margin-right: 4px; color: green;"/>
+            </p:commandLink>
+            <p:commandLink onclick="PF('rotateAndResizeWidget').rotateRight(90); return false;">
+                <i class="fa fa-share" style="font-size: 2.5em; margin-right: 4px; color: green;"/>
+            </p:commandLink>
+            <p:commandLink onclick="PF('rotateAndResizeWidget').scale(1.05); return false;">
+                <i class="fa fa-search-plus" style="font-size: 2.5em; margin-right: 4px; color: green;"/>
+            </p:commandLink>
+            <p:commandLink onclick="PF('rotateAndResizeWidget').scale(0.95); return false;">
+                <i class="fa fa-search-minus" style="font-size: 2.5em; margin-right: 4px; color: green;"/>
+            </p:commandLink>
+            <p:commandLink id="btnElimFoto" title="Eliminar foto" update="frmEdificaciones"
+                           actionListener="#{fichaPredial.eliminarFoto()}" oncomplete="PF('dlgFoto').hide()">
+                <i class="fa fa-fw fa-trash" style="font-size: 2.5em; margin-right: 4px; color: green;"/>
+            </p:commandLink>
+        </div>
+        <div align="center">
+            <p:graphicImage id="myImage" url="/FotosServlet?fotoId=#{fichaPredial.foto.id}" alt="Descripcion: #{fichaPredial.foto.descripcion}" title="#{fichaPredial.foto.nombre}"
+                            style="height: 75%"/>
+            <pe:imageRotateAndResize id="rotateAndResize" for="myImage" widgetVar="rotateAndResizeWidget"/>
+        </div>
+    </h:form>
+</p:dialog>
+
+<!--dialogo de subida de documento-->
+<p:dialog widgetVar="dlgAdjDoc" header="Advertencia"
+          height="200" width="450" responsive="true" closable="true" closeOnEscape="true"
+          modal="true" appendTo="@(body)">
+
+    <h:form id="frmAdjDocDialog">
+        <p:outputLabel value="Seleccione el Documento Tipo de Documento" style="font-size: 18px; font-weight: bold;"/> <br/>
+        <p:selectOneMenu value="#{fichaPredial.documento.identDocum}">
+            <f:selectItem itemLabel="Seleccione..." itemValue="#{null}"/>
+            <f:selectItem itemLabel="Planimetria" itemValue="Planimetria"/>
+            <f:selectItem itemLabel="Escritura" itemValue="Escritura"/>
+            <f:selectItem itemLabel="Documento" itemValue="Documento"/>
+            <f:selectItem itemLabel="Foto" itemValue="Foto"/>
+            <p:ajax process="@this"/>
+        </p:selectOneMenu> <br/> <br/>
+        <p:outputLabel value="Seleccione el Documento a Adjuntar.?" style="font-size: 18px; font-weight: bold;"/>
+        <p:fileUpload listener="#{fichaPredial.handleFileDocumentBySave}" dragDropSupport="false"
+                      multiple="false" mode="advanced"
+                      uploadLabel="Subir" cancelLabel="Cancelar"
+                      label="Seleccionar" skinSimple="true"
+                      sizeLimit="55500000000" sequential="true"
+                      fileLimit="10" allowTypes="/(\.|\/)(pdf|xlsx|docx|xls|doc|dwg)$/"/>
+        <center>
+            <p:commandButton value="Aceptar" oncomplete="PF('dlgAdjDoc').hide()" update="#{fichaPredial.updateTableDocumento}"
+                             actionListener="#{fichaPredial.setTipoDocumentoAdj('Documento Adjunto')}"/>
+        </center>
+    </h:form>
+</p:dialog>
+
+</html>

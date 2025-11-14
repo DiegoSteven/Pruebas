@@ -1,0 +1,67 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:cc="jakarta.faces.composite"
+      xmlns:p="primefaces"
+      xmlns:h="jakarta.faces.html" xmlns:f="jakarta.faces.core">
+
+<!-- INTERFACE -->
+<cc:interface>
+    <cc:attribute name="observaciones" required="true"/>
+    <cc:attribute name="titulo" default="Observaciones" required="false"/>
+    <cc:attribute name="confirm" default="false" type="java.lang.Boolean" required="false"/>
+    <cc:attribute name="confirmMessages" default="Confirmacion" type="java.lang.String" required="false"/>
+    <cc:attribute name="requerido" type="java.lang.Boolean" default="true" required="false"/>
+    <cc:attribute name="checkBox" type="java.lang.Boolean" default="false"/>
+    <cc:attribute name="valueCheckBox" type="java.lang.Boolean" default="false"/>
+    <cc:attribute name="textCheckBox" default="null"/>
+    <cc:attribute name="actionButton" method-signature="void listener()" required="true"/>
+    <cc:attribute name="placeHolder" default="Ingrese las observaciones"/>
+    <cc:attribute name="escogerSubproceso" type="java.lang.Boolean" default="false"/>
+    <cc:attribute name="subprocesoSeleccionado" type="java.lang.String" required="false"/>
+</cc:interface>
+
+<!-- IMPLEMENTATION -->
+<cc:implementation id="Obv">
+    <p:dialog id="dlgObs" widgetVar="obs" header="Ingreso de Observaciones." appendTo="@(body)" modal="true" width="550"
+              height="90%" resizable="false" closable="true" closeOnEscape="true">
+        <h:form id="frmObsCor" prependId="false">
+            <h2>#{cc.attrs.titulo}</h2>
+            <p:messages id="messagesObs" showDetail="true" closable="true"/>
+            <h:panelGrid columns="2" cellspacing="10" cellpadding="10" rendered="#{cc.attrs.checkBox}">
+                <h:outputText value="#{cc.attrs.textCheckBox}"
+                              style="font-size: 14px; font-weight: bold; margin-right: 15px;"/>
+                <p:selectBooleanCheckbox value="#{cc.attrs.valueCheckBox}"/>
+            </h:panelGrid>
+            <h:panelGroup rendered="#{cc.attrs.escogerSubproceso}">
+                <p:outputLabel value="Seleccione un subproceso para continuar con el trámite" style="font-weight: bold; font-size: 16px;"/>
+                <p:selectOneListbox
+                        id="subprocesoList"
+                        value="#{cc.attrs.subprocesoSeleccionado}"
+                        style="width: 95%; border-radius: 6px; font-size: 16px; background: #f8f8f8; padding: 4px; text-align: center;">
+                    <f:selectItem itemLabel="Actualización de datos" itemValue="AD"/>
+                    <f:selectItem itemLabel="Actualización de áreas y linderos" itemValue="AAL"/>
+                    <f:selectItem itemLabel="Creación de predio" itemValue="CP"/>
+                </p:selectOneListbox>
+                <br/>
+                <br/>
+            </h:panelGroup>
+            <div align="center">
+                <p:inputTextarea id="obsservacion21" value="#{cc.attrs.observaciones}" rows="4"
+                                 style="width: 98%; text-transform: uppercase" placeholder="#{cc.attrs.placeHolder}"
+                                 required="#{cc.attrs.requerido}" requiredMessage="Observaciones Requeridas"/>
+                <br/><br/>
+                <p:commandButton id="btnCompletar21" value="Completar Tarea" actionListener="#{cc.attrs.actionButton}"
+                                 icon="ui-icon-check" class="green-button" update="frmObsCor">
+                    <p:confirm header="Confirmación" message="#{cc.attrs.confirmMessages}" icon="ui-icon-info"
+                               rendered="#{cc.attrs.confirm}"/>
+                </p:commandButton>
+                <p:commandButton id="btnSubir21" value="Cancelar" onclick="PF('obs').hide()" icon="ui-icon-close"
+                                 class="red-button"/>
+                <br/><br/>
+            </div>
+        </h:form>
+    </p:dialog>
+</cc:implementation>
+</html>

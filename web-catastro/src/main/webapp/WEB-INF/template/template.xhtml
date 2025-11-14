@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="primefaces"
+      lang="en">
+
+<h:head>
+    <f:facet name="first">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"/>
+        <meta name="apple-mobile-web-app-capable" content="yes"/>
+        <link rel="icon" type="image/x-icon" href="#{request.contextPath}/resources/freya-layout/images/origami.ico"/>
+
+    </f:facet>
+    <title>
+        <ui:insert name="title">#{userSession.titlePage eq null? userSession.topPage : userSession.titlePage}</ui:insert>
+    </title>
+
+    <h:outputScript name="js/layout.js" library="freya-layout"/>
+    <h:outputScript name="js/prism.js" library="freya-layout"/>
+    <h:outputScript name="app.js" library="app"/>
+    <ui:insert name="head"/>
+</h:head>
+
+<h:body styleClass="#{guestPreferences.inputStyleClass}">
+    <div class="layout-wrapper layout-topbar-#{guestPreferences.topbarTheme} layout-menu-#{guestPreferences.menuTheme} #{guestPreferences.menuMode}">
+        <ui:include src="./topbar.xhtml"/>
+
+        <ui:include src="./rightpanel.xhtml"/>
+        <!--        <ui:include src="./config.xhtml"/>-->
+
+        <div class="layout-main">
+            <div class="layout-content">
+                <p:messages id="messages" showDetail="true" closable="true" globalOnly="true" skipDetailIfEqualsSummary="true">
+                    <p:autoUpdate/>
+                </p:messages>
+                <div class="ui-card ui-card-body" style="padding-bottom: 20px;">
+                    <ui:insert name="content"/>
+                </div>
+            </div>
+            <ui:include src="./footer.xhtml"/>
+        </div>
+
+        <p:ajaxStatus style="width:32px;height:32px;position:fixed;right:7px;bottom:7px">
+            <f:facet name="start">
+                <i class="pi pi-spin pi-spinner ajax-loader" aria-hidden="true"/>
+            </f:facet>
+
+            <f:facet name="complete">
+                <h:outputText value=""/>
+            </f:facet>
+        </p:ajaxStatus>
+        <div class="layout-mask modal-in"></div>
+
+        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+            <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes ui-button-success" icon="fa fa-check"/>
+            <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no ui-button-warning" icon="fa fa-times"/>
+        </p:confirmDialog>
+
+        <p:growl escape="false" globalOnly="true" severity="true" showDetail="true" skipDetailIfEqualsSummary="true"
+                 showSummary="true" life="6000" id="growlTemplate" widgetVar="growlTemplate">
+            <p:autoUpdate/>
+        </p:growl>
+        <!--        <p:blockUI animate="true" blocked="true" id="blochUITempl" trigger="" />-->
+
+    </div>
+    <h:outputStylesheet name="css/primeicons.css" library="freya-layout"/>
+    <h:outputStylesheet name="css/primeflex.min.css" library="freya-layout"/>
+    <h:outputStylesheet library="webjars" name="font-awesome/6.1.0/css/all-jsf.css"/>
+    <h:outputStylesheet name="css/#{guestPreferences.layout}.css" library="freya-layout"/>
+    <h:outputStylesheet name="css/app-#{guestPreferences.darkMode}.css" library="app"/>
+    <h:outputStylesheet name="css/app.css" library="app"/>
+
+    <script type="text/javascript">
+        (function () {
+            var alreadyHandled = false;
+
+            function getContextPath() {
+                var p = window.location.pathname || "/";
+                var i = p.indexOf("/", 1);
+                return i > 0 ? p.substring(0, i) : "";
+            }
+            function resolveLoginUrl() {
+                return getContextPath() + "/iniciarSesion";
+            }
+            function showGrowl(summary, detail, severity) {
+                try {
+                    // Usar el growl con widgetVar/id "growlTemplate"
+                    if (window.PF &amp;&amp; typeof window.PF === "function") {
+                        var w = PF("growlTemplate");
+                        if (w &amp;&amp; typeof w.renderMessage === "function") {
+                            w.renderMessage({
+                                summary: summary || "Sesión expirada",
+                                detail: detail || "Por favor, vuelva a iniciar sesión.",
+                                severity: severity || "warn"
+                            });
+                            return true;
+                        }
+                    }
+                } catch (e) { /* no-op */ }
+                return false;
+            }
+            function notifySessionExpired() {
+                var shown = showGrowl("Sesión expirada", "Por favor, vuelva a iniciar sesión.", "warn");
+                if (!shown) {
+                    try { console.warn("Sesión expirada. Redirigiendo al inicio de sesión..."); } catch (e) {}
+                    try { alert("Sesión expirada. Por favor, vuelva a iniciar sesión."); } catch (e) {}
+                }
+            }
+            function redirect(url) {
+                try { window.location.assign(url); } catch (e) { window.location.href = url; }
+            }
+            function handleSessionExpired() {
+                if (alreadyHandled) return;
+                alreadyHandled = true;
+                notifySessionExpired();
+                setTimeout(function () { redirect(resolveLoginUrl()); }, 800);
+            }
+
+            // Handler estándar de JSF para errores AJAX (responseCode disponible aquí)
+            function onAjaxError(data) {
+                if (!data) return;
+                if (data.responseCode === 401) {
+                    handleSessionExpired();
+                    // Opcional: devolver false para evitar manejo adicional
+                    return false;
+                }
+            }
+
+            if (window.jsf &amp;&amp; jsf.ajax &amp;&amp; typeof jsf.ajax.addOnError === "function") {
+                jsf.ajax.addOnError(onAjaxError);
+            } else {
+                // Fallback: intercepta XHR para detectar 401
+                (function (open, send) {
+                    if (!XMLHttpRequest) return;
+                    XMLHttpRequest.prototype.open = function () {
+                        this._isAjax = true;
+                        return open.apply(this, arguments);
+                    };
+                    XMLHttpRequest.prototype.send = function () {
+                        var self = this;
+                        this.addEventListener("load", function () {
+                            if (self.status === 401) {
+                                handleSessionExpired();
+                            }
+                        });
+                        return send.apply(this, arguments);
+                    };
+                })(XMLHttpRequest.prototype.open, XMLHttpRequest.prototype.send);
+            }
+        })();
+    </script>
+
+
+</h:body>
+
+</html>

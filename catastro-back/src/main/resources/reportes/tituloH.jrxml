@@ -1,0 +1,79 @@
+<!-- Created with Jaspersoft Studio version 7.0.3.final using JasperReports Library version 7.0.3-41034ca841d452f3305ba55b9042260aaa1ab5dd  -->
+<jasperReport name="tituloH1" language="java" columnCount="1" pageWidth="380" pageHeight="800" columnWidth="380" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="dad8c85b-1d2a-4bea-b5f8-1451eec4d09b">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="desarrollo_ds.jrdax"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="NOMBRE_REPORTE" class="java.lang.String"/>
+	<parameter name="HEADER_URL" class="java.lang.String"/>
+	<parameter name="CODIGO" class="java.lang.String"/>
+	<parameter name="SUB_TITULO" class="java.lang.String"/>
+	<parameter name="TLP" class="java.lang.String"/>
+	<query language="sql"><![CDATA[select id,descripcion,codigo,reporte,reporte_semaforo,cod_version,
+case
+when reporte_semaforo = 'ROJO' THEN 'tlp_rojo.PNG.png'
+when reporte_semaforo = 'AMBAR' THEN 'tlp_ambar.PNG.png'
+when reporte_semaforo = 'VERDE' THEN 'tlp_verde.PNG.png'
+when reporte_semaforo = 'BLANCO' THEN 'tlp_blanco.PNG.png'
+else 'tlp_verde.PNG.png' end as tlp
+
+ from adm_fin_public.reporte r where r.codigo_sistema =$P{CODIGO} order by cod_version desc limit 1]]></query>
+	<field name="id" class="java.lang.Long">
+		<property name="com.jaspersoft.studio.field.name" value="id"/>
+		<property name="com.jaspersoft.studio.field.label" value="id"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="descripcion" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="descripcion"/>
+		<property name="com.jaspersoft.studio.field.label" value="descripcion"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="codigo" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="codigo"/>
+		<property name="com.jaspersoft.studio.field.label" value="codigo"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="reporte" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="reporte"/>
+		<property name="com.jaspersoft.studio.field.label" value="reporte"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="reporte_semaforo" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="reporte_semaforo"/>
+		<property name="com.jaspersoft.studio.field.label" value="reporte_semaforo"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="cod_version" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="cod_version"/>
+		<property name="com.jaspersoft.studio.field.label" value="cod_version"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="tlp" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="tlp"/>
+		<property name="com.jaspersoft.studio.field.label" value="tlp"/>
+	</field>
+	<title height="60" splitType="Stretch">
+		<element kind="textField" uuid="d246b2c0-31ab-4491-ac3f-84ead4c9a200" stretchType="ContainerHeight" mode="Transparent" x="76" y="0" width="158" height="60" forecolor="#000000" backcolor="#FFFFFF" rotation="None" markup="none" fontName="Calibri" fontSize="10.0" pdfEncoding="Cp1252" pattern="" blankWhenNull="true" pdfEmbedded="false" strikeThrough="false" bold="true" italic="false" underline="false" hTextAlign="Center" vTextAlign="Middle">
+			<paragraph lineSpacing="Single"/>
+			<expression><![CDATA[$F{reporte}.toUpperCase()]]></expression>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<box>
+				<topPen lineWidth="0.25"/>
+				<bottomPen lineWidth="0.25"/>
+			</box>
+		</element>
+		<element kind="textField" uuid="62363eaf-02c2-471e-a9b5-50f8c9af9936" x="299" y="0" width="81" height="30" fontName="Calibri" fontSize="8.0" blankWhenNull="true" vTextAlign="Middle">
+			<expression><![CDATA["Código: "+ $F{codigo}]]></expression>
+			<box leftPadding="1">
+				<topPen lineWidth="0.25"/>
+				<bottomPen lineWidth="0.25"/>
+				<rightPen lineWidth="0.25"/>
+			</box>
+		</element>
+		<element kind="textField" uuid="36750597-b86b-44ce-8875-9b4efe7a2344" x="299" y="30" width="81" height="30" fontName="Calibri" fontSize="8.0" blankWhenNull="true" vTextAlign="Middle">
+			<expression><![CDATA["Versión: "+ $F{cod_version}]]></expression>
+			<box leftPadding="1">
+				<bottomPen lineWidth="0.25"/>
+				<rightPen lineWidth="0.25"/>
+			</box>
+		</element>
+	</title>
+</jasperReport>

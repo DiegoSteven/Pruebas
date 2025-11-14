@@ -1,0 +1,106 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:p="primefaces"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core">
+    <ui:define name="title">Firma de documentos</ui:define>
+
+    <ui:define name="content">
+        <div align="center">
+            <h3 style="font-weight: bolder; color: black">Firma de documentos</h3>
+        </div>
+        <h:form id="formMain" prependId="false">
+
+            <h:panelGroup>
+
+                <p:tabView prependId="false">
+                    <p:tab title="Documentos pendientes de firma">
+                        <br/>
+                        <p:dataTable id="dtActa" value="#{firmaDocumentoMB.lazy}"   var="firma" lazy="true"
+                                     rows="10" paginator="true" paginatorPosition="bottom" showGridlines="true"
+                                     paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                     rowsPerPageTemplate="10, 20, 30" filterEvent="enter"
+                                     emptyMessage="No existen documentos pendientes de firma.">
+                            <f:facet name="header">
+                                <p:outputLabel value="Firmas pendientes" styleClass="Fs15"/>
+                            </f:facet>
+                            <p:column headerText="Fecha documento"  width="120">
+                                <p:outputLabel value="#{firma.fecha}"  style="color: black">
+                                    <f:convertDateTime pattern="yyyy-MM-dd HH:mm:ss" />
+                                </p:outputLabel>
+                            </p:column>
+                            <p:column headerText="Tipo" width="120">
+                                <p:outputLabel value="#{firma.tipo.descripcion}"  style="color: black"/>
+                            </p:column>
+
+                            <p:column headerText="Motivo" filterMatchMode="contains" filterBy="#{firma.motivo}" width="120">
+                                <p:outputLabel value="#{firma.motivo}"  style="color: black"/>
+                            </p:column>
+
+                            <p:column headerText="Módulo" filterMatchMode="contains" filterBy="#{firma.motivo}" width="120">
+                                <p:outputLabel value="COMUNICACIONES"  style="color: black" rendered="#{firma.modulo eq 'NOTIFICACION'}"/>
+                            </p:column>
+
+                            <p:column headerText="***" width="40">
+                                <div align="center">
+                                    <p:commandLink actionListener="#{firmaDocumentoMB.verDocumento(firma)}" title="Ver documento"
+                                                   process="dtActa">
+                                        <i class="fa fa-file-pdf-o" style="font-size: 20px; color: blue"/>
+                                    </p:commandLink>
+                                    <p:spacer width="5"/>
+                                    <p:commandLink actionListener="#{firmaDocumentoMB.firmarDocumento(firma)}" title="Firmar documento"
+                                                   process="dtActa">
+                                        <i class="fa fa-edit" style="font-size: 20px; color: green"/>
+                                        <p:ajax listener="#{firmaDocumentoMB.archivoFirmado}" event="dialogReturn"/>
+                                    </p:commandLink>
+                                </div>
+                            </p:column>
+
+                        </p:dataTable>
+                        <br/>
+                    </p:tab>
+                    <p:tab title="Documentos firmados">
+                        <br/>
+                        <p:dataTable id="dtDocumentosFirmados" value="#{firmaDocumentoMB.lazyFirmados}"   var="firma" lazy="true" 
+                                     rowKey="#{firma.id}"  
+                                     rows="10" paginator="true" paginatorPosition="bottom" showGridlines="true"
+                                     paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                     rowsPerPageTemplate="10, 20, 30" filterEvent="enter"
+                                     emptyMessage="No existen documentos firmados.">
+                            <f:facet name="header">
+                                <p:outputLabel value="Firmas efectuadas" styleClass="Fs15"/>
+                            </f:facet>
+                            <p:column headerText="Fecha documento"  width="80">
+                                <p:outputLabel value="#{firma.fecha}"  style="color: black">
+                                    <f:convertDateTime pattern="yyyy-MM-dd HH:mm:ss" />
+                                </p:outputLabel>
+                            </p:column>
+                            <p:column headerText="Tipo" width="120">
+                                <p:outputLabel value="#{firma.tipo.descripcion}"  style="color: black"/>
+                            </p:column>
+
+                            <p:column headerText="Motivo" filterMatchMode="contains" filterBy="#{firma.motivo}" width="120" filterStyle="width: 95%">
+                                <p:outputLabel value="#{firma.motivo}"  style="color: black"/>
+                            </p:column>
+
+                            <p:column headerText="***" width="40"  >
+                                <div  align="center">
+                                    <p:commandLink actionListener="#{firmaDocumentoMB.verDocumento(firma)}" title="Ver documento"
+                                                   process="dtDocumentosFirmados">
+                                        <i class="fa fa-file-pdf-o" style="font-size: 20px; color: blue"/>
+                                    </p:commandLink>
+                                </div>
+                            </p:column>
+                        </p:dataTable>
+                        <br/>
+                    </p:tab>
+                </p:tabView>
+
+
+            </h:panelGroup>
+
+        </h:form>
+    </ui:define>
+</ui:composition>

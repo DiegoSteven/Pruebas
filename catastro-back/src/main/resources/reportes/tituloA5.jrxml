@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Created with Jaspersoft Studio version 6.21.1.final using JasperReports Library version 6.21.0-4f56c4f36cd19e17675219a9ac4692d5f0f13b06  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="tituloA5" language="groovy" pageWidth="381" pageHeight="555" columnWidth="381" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="9875aa74-0680-40a2-a0ac-694eaae386aa">
+	<property name="ireport.zoom" value="1.9487171000000019"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="src\DataAdapterLocal.jrdax"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<parameter name="CODIGO" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="HEADER_URL" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="NOMBRE_REPORTE" class="java.lang.String">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select id,descripcion,codigo,reporte,reporte_semaforo,cod_version,
+case
+when reporte_semaforo = 'ROJO' THEN 'tlp_rojo.PNG.png'
+when reporte_semaforo = 'AMBAR' THEN 'tlp_ambar.PNG.png'
+when reporte_semaforo = 'VERDE' THEN 'tlp_verde.PNG.png'
+when reporte_semaforo = 'BLANCO' THEN 'tlp_blanco.PNG.png'
+else 'tlp_verde.PNG.png' end as tlp
+
+ from adm_fin_public.reporte r where r.codigo_sistema =$P{CODIGO} order by cod_version desc limit 1]]>
+	</queryString>
+	<field name="id" class="java.lang.Long">
+		<property name="com.jaspersoft.studio.field.name" value="id"/>
+		<property name="com.jaspersoft.studio.field.label" value="id"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="descripcion" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="descripcion"/>
+		<property name="com.jaspersoft.studio.field.label" value="descripcion"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="codigo" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="codigo"/>
+		<property name="com.jaspersoft.studio.field.label" value="codigo"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="reporte" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="reporte"/>
+		<property name="com.jaspersoft.studio.field.label" value="reporte"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="reporte_semaforo" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="reporte_semaforo"/>
+		<property name="com.jaspersoft.studio.field.label" value="reporte_semaforo"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="cod_version" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="cod_version"/>
+		<property name="com.jaspersoft.studio.field.label" value="cod_version"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="reporte"/>
+	</field>
+	<field name="tlp" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="tlp"/>
+		<property name="com.jaspersoft.studio.field.label" value="tlp"/>
+	</field>
+	<detail>
+		<band height="50" splitType="Stretch">
+			<image scaleImage="FillFrame" hAlign="Center" vAlign="Middle" onErrorType="Blank" evaluationTime="Report">
+				<reportElement x="0" y="0" width="75" height="50" uuid="3ca8b8d3-d0d7-4864-96fc-12e9df54946a"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+				</box>
+				<imageExpression><![CDATA[$P{HEADER_URL}]]></imageExpression>
+			</image>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement x="75" y="0" width="156" height="50" uuid="a196d85d-7c47-48d2-8ad2-66ba4d87fc9f"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{reporte}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="231" y="0" width="75" height="25" uuid="18f91cbd-f0b4-40fb-b455-b7bfb1786615"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[Código:]]></text>
+			</staticText>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement x="306" y="0" width="75" height="25" uuid="be74c72f-b958-4fa9-8ff8-4fa151cf0642"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{codigo}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="231" y="25" width="75" height="25" uuid="12f12bd6-405e-4f96-bb2d-46ed901dacee"/>
+				<box>
+					<bottomPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[Versión:]]></text>
+			</staticText>
+			<textField textAdjust="StretchHeight" isBlankWhenNull="true">
+				<reportElement x="306" y="25" width="75" height="25" uuid="6adc2d2f-fc30-4074-a6e8-43c5d8b79ba7"/>
+				<box>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{cod_version}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

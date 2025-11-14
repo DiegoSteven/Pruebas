@@ -1,0 +1,12 @@
+[sistema] 
+rutaFirmasElectronicas = C:/archivos/firmasElectronicas/
+rutaRepositorioArchivo = C:/archivos/tramites/
+rutaRepositorioDocumental = C:/archivos/documentos/
+rutaRepositorioFirmado = C:/archivos/firmados/
+rutaRepositorioNotas = C:/archivos/notas/ 
+rutaRepositorioVentanilla = C:/archivos/ventanilla/
+
+ws = http://127.0.0.1:8713
+wsCatastro = http://192.168.21.16:8143/catastro/
+apiBoard = http://172.16.8.66:3000
+apiContext = ibarra/api/

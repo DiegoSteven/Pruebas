@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="primefaces"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+<h:head>
+    <title>Seleccionar persona</title>
+    <ui:include src="../resources/dialog/styleTemplete.xhtml"/>
+</h:head>
+<h:body>
+    <div class="ui-fluid">
+        <div class="ui-g">
+            <div class="ui-g-12">
+                <div class="car card-w-title">
+                    <h:form id="formDlgLazyServidor" prependId="false">
+                        <p:tabView>
+                            <p:tab title="Listado de servidores públicos">
+                                <br/>
+                                <p:dataTable id="dtServidor" widgetVar="dtServidor" var="ser"
+                                             value="#{dlgServidorLazyMB.lazy}"
+                                             rowsPerPageTemplate="10,20,30,50,100" filterEvent="enter"
+                                             lazy="true" paginator="true" scrollable="true"
+                                             paginatorPosition="bottom" selectionMode="single"
+                                             selection="#{dlgServidorLazyMB.select}"
+                                             paginatorTemplate="{CurrentPageReport} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                             currentPageReportTemplate="Mostrando {startRecord}-{endRecord} de {totalRecords}"
+                                             paginatorAlwaysVisible="true" rows="10"
+                                             rowKey="#{ser.id}"
+                                             emptyMessage="No existen servidores con el criterio de búsqueda especificado.">
+                                    <f:facet name="header">
+                                        Servidores públicos
+                                    </f:facet>
+                                    <p:column headerText="Identificación" style="width: 16%;text-align: center"
+                                              filterBy="#{ser.persona.numIdentificacion}" filterMatchMode="contains">
+                                        <h:outputText value="#{ser.persona.numIdentificacion}"/>
+                                    </p:column>
+                                    <p:column headerText="Nombre" style="width: 22%;"
+                                              filterBy="#{ser.persona.nombre}" filterMatchMode="contains">
+                                        <h:outputText value="#{ser.persona.nombre}"/>
+                                    </p:column>
+                                    <p:column headerText="Apellido" style="width: 22%;"
+                                              filterBy="#{ser.persona.apellido}" filterMatchMode="contains">
+                                        <h:outputText value="#{ser.persona.apellido}"/>
+                                    </p:column>
+                                    <p:column headerText="Cargo" style="width: 22%;">
+                                        <h:outputText value="#{ser.cargo}"/>
+                                    </p:column>
+                                    <p:column headerText="Tareas" style="width: 22%;"
+                                              rendered="#{dlgServidorLazyMB.consultarTareas}">
+                                        <h:outputText value="Asignadas: #{ser.tareaAsignada.tareasAsignadas}"/><br/>
+                                        <h:outputText value="Candidatas: #{ser.tareaAsignada.tareasCandidatas}"/>
+                                    </p:column>
+
+                                    <p:column headerText="Estado" style="width: 10%;text-align: center">
+                                        <h:outputText value="#{ser.estado}"/>
+                                    </p:column>
+                                    <p:column headerText="Acción" style="text-align: center; width: 10%;">
+                                        <p:commandLink actionListener="#{dlgServidorLazyMB.closeSer(ser)}"
+                                                       title="Seleccionar">
+                                            <i class="fa fa-plus-circle" style="font-size: 1.5em; margin-right: 8px;"/>
+                                        </p:commandLink>
+                                    </p:column>
+                                </p:dataTable>
+                                <br/>
+                            </p:tab>
+
+                            <p:tab title="Usuarios de mi unidad administrativa">
+                                <br/>
+                                <p:dataTable id="dtServidorDatos" widgetVar="dtServidorDatos" var="sd"
+                                             value="#{dlgServidorLazyMB.servidoresDatos}"
+                                             rowsPerPageTemplate="10,20,30,50,100" filterEvent="enter"
+                                             lazy="false" paginator="true" scrollable="true"
+                                             paginatorPosition="bottom" selectionMode="single"
+                                             paginatorTemplate="{CurrentPageReport} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                             currentPageReportTemplate="Mostrando {startRecord}-{endRecord} de {totalRecords}"
+                                             paginatorAlwaysVisible="true" rows="10"
+                                             rowKey="#{sd.id}" emptyMessage="No existen servidores en su dirección.">
+                                    <f:facet name="header">
+                                        Usuarios de mi unidad administrativa
+                                    </f:facet>
+                                    <p:column headerText="Identificación" style="width: 16%;text-align: center"
+                                              filterBy="#{sd.identificacion}" filterMatchMode="contains">
+                                        <h:outputText value="#{sd.identificacion}"/>
+                                    </p:column>
+                                    <p:column headerText="Nombre" style="width: 22%;"
+                                              filterBy="#{sd.nombres}" filterMatchMode="contains">
+                                        <h:outputText value="#{sd.nombres}"/>
+                                    </p:column>
+                                    <p:column headerText="Apellido" style="width: 22%;"
+                                              filterBy="#{sd.apellidos}" filterMatchMode="contains">
+                                        <h:outputText value="#{sd.apellidos}"/>
+                                    </p:column>
+                                    <p:column headerText="Cargo" style="width: 22%;">
+                                        <h:outputText value="#{sd.cargo}"/>
+                                    </p:column>
+                                    <p:column headerText="Tareas" style="width: 22%;"
+                                              rendered="#{dlgServidorLazyMB.consultarTareas}">
+                                        <h:outputText value="Asignadas: #{sd.tareaAsignada.tareasAsignadas}"/><br/>
+                                        <h:outputText value="Candidatas: #{sd.tareaAsignada.tareasCandidatas}"/>
+                                    </p:column>
+
+                                    <p:column headerText="Acción" style="text-align: center; width: 10%;">
+                                        <p:commandLink actionListener="#{dlgServidorLazyMB.closeServidorDatos(sd)}"
+                                                       title="Seleccionar">
+                                            <i class="fa fa-plus-circle" style="font-size: 1.5em; margin-right: 8px;"/>
+                                        </p:commandLink>
+                                    </p:column>
+                                </p:dataTable>
+                            </p:tab>
+
+                            <p:tab title="Listado de ciudadanos"
+                                   rendered="#{dlgServidorLazyMB.requiereCiudadanos eq 'SI'}">
+                                <br/>
+                                <p:dataTable id="dtentes"
+                                             widgetVar="dtentes"
+                                             var="user"
+                                             value="#{dlgServidorLazyMB.personas}"
+                                             paginator="true"
+                                             rows="10"
+                                             rowsPerPageTemplate="10,20,30,50,100"
+                                             rowKey="#{user.id}"
+                                             scrollable="true"
+                                             paginatorPosition="bottom"
+                                             currentPageReportTemplate="Mostrando {startRecord}-{endRecord} de {totalRecords}"
+                                             paginatorAlwaysVisible="true"
+                                             filterEvent="enter"
+                                             paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                             lazy="true"
+                                             editable="true"
+                                             emptyMessage="No existen datos con el criterio de búsqueda especificado">
+                                    <f:facet name="header">
+                                        Listado de ciudadanos
+                                    </f:facet>
+                                    <p:ajax event="rowEdit" listener="#{dlgServidorLazyMB.onRowEdit}" update="dtentes"/>
+                                    <p:ajax event="rowEditCancel" listener="#{dlgServidorLazyMB.onRowCancel}"
+                                            update="dtentes"/>
+                                    <p:column headerText="**" width="20">
+                                        <p:rowEditor editTitle="Editar" cancelTitle="Cancelar" saveTitle="Guardar"/>
+                                    </p:column>
+                                    <p:column headerText="C.I./R.U.C." filterBy="#{user.numIdentificacion}"
+                                              filterMatchMode="contains" filterStyle="width: 100%;" style="width: 30%">
+                                        <h:outputText value="#{user.numIdentificacion}"/>
+                                    </p:column>
+                                    <p:column headerText="Nombres" filterBy="#{user.nombre}" filterMatchMode="contains"
+                                              filterStyle="width: 100%;" style="width: 75%">
+                                        <h:outputText value="#{user.nombre}"/>
+                                    </p:column>
+                                    <p:column headerText="Apellidos" filterBy="#{user.apellido}"
+                                              filterMatchMode="contains" filterStyle="width: 100%;" style="width: 75%">
+                                        <h:outputText value="#{user.apellido}"/>
+                                    </p:column>
+                                    <p:column headerText="Prefijo" filterStyle="width: 100%;" style="width: 50%">
+
+                                        <p:cellEditor>
+                                            <f:facet name="output">
+                                                <h:outputText value="#{user.prefijoProfesion}"/>
+                                            </f:facet>
+                                            <f:facet name="input">
+                                                <p:inputText value="#{user.prefijoProfesion}" style="width: 100%"/>
+                                            </f:facet>
+                                        </p:cellEditor>
+                                    </p:column>
+                                    <p:column headerText="Acción" width="10%" style="text-align: center;width: 10%">
+                                        <p:commandLink actionListener="#{dlgServidorLazyMB.closePersona(user)}"
+                                                       title="Seleccionar" process="@this">
+                                            <i class="fa fa-plus-circle" style="font-size: 1.5em; margin-right: 8px;"/>
+                                        </p:commandLink>
+                                    </p:column>
+                                </p:dataTable>
+                            </p:tab>
+
+                            <p:tab id="registroCiudadano" title="Formulario de registro de ciudadanos"
+                                   rendered="#{dlgServidorLazyMB.requiereCiudadanos eq 'SI'}">
+                                <br/>
+                                <h:panelGroup id="panelIdentificacion" style="width: 100%;">
+                                    <p:outputLabel value="Identificación*"/> <br/>
+                                    <div class="ui-inputgroup">
+                                        <p:inputText value="#{dlgServidorLazyMB.solicitante.numIdentificacion}"
+                                                     placeholder="Ingrese la identificación" style="width: 100%"
+                                                     readonly="#{dlgServidorLazyMB.solicitante.id ne null}"/>
+                                        <p:commandButton icon="fa fa-search"
+                                                         styleClass="info-button" process="panelIdentificacion"
+                                                         actionListener="#{dlgServidorLazyMB.buscarSolicitante()}"
+                                                         update="panelSolicitante">
+                                        </p:commandButton>
+                                    </div>
+
+                                </h:panelGroup>
+
+                                <h:panelGroup  id="panelSolicitante" style="width: 100%;">
+                                    <p:outputLabel value="Nombres completos*" /> <br/>
+                                    <p:inputText value="#{dlgServidorLazyMB.solicitante.nombreCompleto}" style="text-transform: uppercase;width: 100%" readonly="true"/>
+                                </h:panelGroup>
+
+                                <h:panelGrid columns="2" style="width: 100%;">
+                                    <h:panelGroup>
+                                        <p:outputLabel value="Celular"/> <br/>
+                                        <p:inputText value="#{dlgServidorLazyMB.solicitante.celular}"
+                                                     style="text-transform: uppercase;width: 100%"/>
+                                    </h:panelGroup>
+                                    <h:panelGroup>
+                                        <p:outputLabel value="Teléfono"/> <br/>
+                                        <p:inputText value="#{dlgServidorLazyMB.solicitante.telefono}"
+                                                     style="text-transform: uppercase;width: 100%"/>
+                                    </h:panelGroup>
+                                </h:panelGrid>
+                                <h:panelGroup>
+                                    <p:outputLabel value="Correo*"/> <br/>
+                                    <p:inputText id="intputcorreoEdit" value="#{dlgServidorLazyMB.solicitante.correo}"
+                                                 style="width: 100%;"/>
+                                </h:panelGroup>
+                                <!--                                    <h:panelGroup>
+                                                                        <p:outputLabel value="Correo*" /> <br/>
+                                                                        <p:inputText id="intputcorreoEdit" value="# {dlgServidorLazyMB.solicitante.correo}"  style="width: 100%;"/>
+                                                                    </h:panelGroup>-->
+
+                                <br/><br/>
+                                <p:commandButton id="btnGuardarPersona" value="Guardar persona" update="dtentes"
+                                                 process="registroCiudadano"
+                                                 styleClass="brown-btn"
+                                                 actionListener="#{dlgServidorLazyMB.guardarSolicitante()}"
+                                                 icon="fa fa-save">
+                                    <p:confirm message="¿Está seguro de guardar la persona?"/>
+                                </p:commandButton>
+                                <br/>
+                            </p:tab>
+                        </p:tabView>
+                    </h:form>
+                </div>
+                <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                    <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes" icon="fa fa-check"/>
+                    <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no" icon="fa fa-times"/>
+                </p:confirmDialog>
+            </div>
+        </div>
+    </div>
+</h:body>
+</html>

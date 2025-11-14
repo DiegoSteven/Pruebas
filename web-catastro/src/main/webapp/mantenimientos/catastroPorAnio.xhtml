@@ -1,0 +1,87 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="./../WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="primefaces"
+>
+
+    <ui:define name="head">
+
+    </ui:define>
+
+    <ui:define name="content">
+        <h:form id="frmMain" enctype="multipart/form-data" prependId="false">
+            <p:panel class="Container100 Hei100 Wid100">
+                <div class="ui-g-5">
+                    <h:panelGrid columns="3">
+                        <p:inputText value="#{catastroPorAnio.claveCastastral}" size="35" placeholder="Clave Actual"/>
+                        <p:inputText value="#{catastroPorAnio.claveAnterior}" size="35" placeholder="Clave Anterior"/>
+                        <p:commandButton id="btnBuscar" value="Buscar Predio" actionListener="#{catastroPorAnio.buscarPredio()}" icon="fa fa-search"
+                                         update="dtCatastroPorAnio"/>
+                    </h:panelGrid>
+                </div>
+
+                <p:commandButton id="btnReportel" value="Exportar" icon="ui-icon-print" style="height: 30px; float: right" ajax="false"
+                                 actionListener="#{catastroPorAnio.prediosAnios.exportData('AvaluoPorAnio')}" process="@this"/>
+            </p:panel>
+
+            <br/>
+            <br/>
+            <br/>
+            <br/>
+            <p:panel>
+                <p:dataTable id="dtCatastroPorAnio" paginator="true" lazy="true" rows="50" rowsPerPageTemplate="10,20,50,100" filterEvent="enter" widgetVar="vmz"
+                             paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                             value="#{catastroPorAnio.prediosAnios}" var="vpa" emptyMessage="No se encontró ningún Item">
+
+                    <p:column headerText="Clave Catastral" style="width: 12%">
+                        <h:outputText value="#{vpa.codCatastralPredio}" style="font-size: 12px" title="#{vpa.codCatastralPredio}"/>
+                    </p:column>
+                    <p:column headerText="Clave Catastral Anterior" style="width: 10%">
+                        <h:outputText value="#{vpa.codAnteriorPredio}" style="font-size: 12px"/>
+                    </p:column>
+                    <p:column headerText="Año" style="text-align: center ;width: 4%" filterBy="#{vpa.anioInt}" filterStyle="width: 95%;" filterMatchMode="startWith"
+                              filterOptions="#{catastroPorAnio.aniosOptions}">
+                        <h:outputText value="#{vpa.anioInt}" style="text-align: center; font-size: 12px"/>
+                    </p:column>
+                    <p:column headerText="Nombres" style="text-align: center ;width: 13%" filterBy="#{vpa.apellidosCiudadano}" filterStyle="width: 95%;" filterMatchMode="contains">
+                        <h:outputText value="#{vpa.nombreCompleto}"/>
+                    </p:column>
+                    <p:column headerText="Cédula" style="text-align: center;width: 6%" filterBy="#{vpa.cedIdentProp}" filterStyle="width: 95%;" filterMatchMode="contains">
+                        <h:outputText value="#{vpa.cedIdentProp}"/>
+                    </p:column>
+                    <p:column headerText="Barrio" style="text-align: center; width: 9%" filterBy="#{vpa.barrioPredio}" filterStyle="width: 95%;" filterMatchMode="contains">
+                        <h:outputText value="#{vpa.barrioPredio}"/>
+                    </p:column>
+                    <p:column headerText="Calle" style="text-align: center; width: 10%">
+                        <h:outputText value="#{vpa.callePredio}"/>
+                    </p:column>
+                    <p:column headerText="Número de Predio" style="text-align: center; width: 4%" filterBy="#{vpa.numeroPredio}" filterStyle="width: 95%;">
+                        <h:outputText value="#{vpa.numeroPredio}"/>
+                    </p:column>
+                    <p:column headerText="Área del Predio" style="text-align: right">
+                        <h:outputText value="#{vpa.areaTotalPredio}"/>
+                    </p:column>
+                    <p:column headerText="Área de Construcción" style="text-align: right">
+                        <h:outputText value="#{vpa.areaConstPredio}"/>
+                    </p:column>
+                    <p:column headerText="Avalúo Solar" style="text-align: right">
+                        <h:outputText value="#{vpa.valorTerrenoPredio}"/>
+                    </p:column>
+                    <p:column headerText="Avalúo Construcción" style="text-align: right">
+                        <h:outputText value="#{vpa.valorEdificPredio}"/>
+                    </p:column>
+                    <p:column headerText="Valor Valorizable" style="text-align: right">
+                        <h:outputText value="#{vpa.valorElementoValorizable}"/>
+                    </p:column>
+                    <p:column headerText="Valor Comercial" style="text-align: right">
+                        <h:outputText value="#{vpa.valorComercialPredio}"/>
+                    </p:column>
+                </p:dataTable>
+            </p:panel>
+
+        </h:form>
+    </ui:define>
+
+</ui:composition>

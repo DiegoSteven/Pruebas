@@ -1,0 +1,70 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="primefaces"
+                xmlns:dialog="jakarta.faces.composite/dialog"
+                xmlns:comp="jakarta.faces.composite/comp">
+    <ui:param name="tittle" value="Proceso #{editarAlfaNumericoProcess.ht.tipoTramiteNombre}"/>
+    <ui:define name="content">
+        <comp:titleTask task="#{editarAlfaNumericoProcess.taskDataByTaskID}" tramite="#{editarAlfaNumericoProcess.ht}"/>
+        <h:form id="registroPHForm" prependId="false">
+            <p:panelGrid columns="4" layout="grid" id="pngAvaluos" style="padding-bottom: 20px; padding-top: 20px; ">
+                <dialog:customImputNumber label="Ávaluo de Terreno:" value="#{editarAlfaNumericoProcess.predioMatriz.avaluoSolar}"
+                                          readonly="true" decimalPlaces="2"/>
+                <dialog:customImputNumber label="Ávaluo Construcción:" value="#{editarAlfaNumericoProcess.predioMatriz.avaluoConstruccion}"
+                                          readonly="true" decimalPlaces="2"/>
+                <dialog:customImputNumber label="Ávaluo municipal:" value="#{editarAlfaNumericoProcess.predioMatriz.avaluoMunicipal}"
+                                          readonly="true" decimalPlaces="2"/>
+                <dialog:customImputNumber label="Base imponible:" value="#{editarAlfaNumericoProcess.predioMatriz.baseImponible}"
+                                          readonly="true" decimalPlaces="2"/>
+            </p:panelGrid>
+            <p:wizard id="wizardFlow" flowListener="#{editarAlfaNumericoProcess.onFlowProcess}"
+                      nextLabel="Siguiente"
+                      backLabel="Atrás">
+                <p:tab id="registro_bloques" title="Registrar Bloque en Ficha Matriz">
+                    <ui:include src="_phRegistroBloquesProceso.xhtml"/>
+                </p:tab>
+                <p:tab id="escritura_ficha_madre" title="Declaratoria Propiedad Horizontal">
+                    <ui:include src="_phDatosEscrituraProceso.xhtml"/>
+                </p:tab>
+                <p:tab id="predios_generados" title="Predios Generados">
+                    <ui:include src="_phPrediosGeneradosProcess.xhtml"/>
+                </p:tab>
+            </p:wizard>
+            <h:panelGroup id="pngBotones" style="margin-top: 25px;">
+                <div style="text-align: center;">
+                    <p:commandButton icon="fa fa-edit white" title="Completar tarea" value="Completar tarea" action="#{editarAlfaNumericoProcess.completar()}"
+                                     process="@this" rendered="#{editarAlfaNumericoProcess.habilitarCompletar}">
+                        <p:confirm header="Confirmación de terminación" message=" ¿Esta seguro de completar la tarea #{editarAlfaNumericoProcess.taskDataByTaskID.name} ? "
+                                   icon="ui-icon-info"/>
+                    </p:commandButton>
+                </div>
+            </h:panelGroup>
+
+            <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes" icon="ui-icon-check"/>
+                <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no" icon="ui-icon-close"/>
+            </p:confirmDialog>
+        </h:form>
+
+
+        <p:dialog widgetVar="dlgConfirmarEliminacion" header="Observaciones de Eliminación" id="dlgConfirmarEliminacion"
+                  height="200" width="450" responsive="true" closable="true" closeOnEscape="true"
+                  modal="true" appendTo="@(body)">
+
+            <h:form id="frmConfirmarEliminacion">
+                <div align="center">
+                    <p:outputLabel value="Ingrese la observación del motivo de Eliminación" style="font-size: 18px; font-weight: bold;"/>
+                    <p:inputTextarea value="#{editarAlfaNumericoProcess.observacionEliminacion}" style="width: 90%" onkeyup="toUpperCase(this)"/>
+                    <br/><br/><br/>
+                    <p:commandButton value="Guardar" actionListener="#{editarAlfaNumericoProcess.eliminarBloque()}" process="frmConfirmarEliminacion" update="dtBloques">
+                        <p:confirm icon="ui-icon-info" message="Esta seguro de continuar?"/>
+                    </p:commandButton>
+                </div>
+
+            </h:form>
+        </p:dialog>
+    </ui:define>
+</ui:composition>

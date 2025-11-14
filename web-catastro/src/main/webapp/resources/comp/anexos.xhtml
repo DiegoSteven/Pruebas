@@ -1,0 +1,167 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:cc="jakarta.faces.composite"
+      xmlns:p="primefaces"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+
+<cc:implementation>
+    <div class="ui-g">
+        <div class="ui-g-12">
+            <p:selectOneRadio value="#{procesosVentanillaMb.opcionArchivo}" layout="grid"
+                              columns="2"
+                              styleClass="radio-opciones"
+                              style="margin-top: 10px; font-size: 13px;">
+                <f:selectItem itemLabel="&#8682; Subir archivo nuevo" itemValue="nuevo"/>
+                <f:selectItem itemLabel="&#128194; Seleccionar archivo del trámite"
+                              itemValue="existente"/>
+                <p:ajax update="pnlAnexos"/>
+            </p:selectOneRadio>
+            <h:panelGroup id="pnlAnexos">
+                <h:panelGrid id="pnlExistente" columns="3"
+                             style="width: 100%; align-items: flex-start;"
+                             columnClasses="ui-g-4, ui-g-4, ui-g-4"
+                             rendered="#{procesosVentanillaMb.opcionArchivo eq 'existente'}">
+
+                    <h:panelGroup layout="block" style="padding: 0.5rem;">
+                        <br/>
+                        <p:outputLabel value="Adjuntos del trámite"
+                                       style="font-size: 14px; font-weight: bolder;"/>
+                        <br/>
+                        <p:selectOneMenu converter="dtoConverter"
+                                         filter="true"
+                                         filterMatchMode="startsWith"
+                                         label="Adjuntos"
+                                         style="margin-top: 6px; width: 100%; font-size: 14px;"
+                                         value="#{procesosVentanillaMb.anexoQR}">
+                            <p:ajax update="pnlAnexos"/>
+                            <f:selectItem itemLabel="Seleccione..."
+                                          itemValue="#{null}"
+                                          noSelectionOption="true"/>
+                            <f:selectItems value="#{procesosVentanillaMb.adjuntos}"
+                                           var="adjunto"
+                                           itemLabel=" #{adjunto.descripcion}"
+                                           itemValue="#{adjunto}"/>
+                        </p:selectOneMenu>
+                    </h:panelGroup>
+
+                    <h:panelGroup layout="block" style="padding: 0.5rem;">
+                        <br/>
+                        <p:outputLabel value="Descripción del adjunto"
+                                       style="font-size: 14px; font-weight: bolder;"/>
+                        <br/>
+                        <p:inputText value="#{procesosVentanillaMb.descripcionAdjunto}"
+                                     style="margin-top: 6px; width:100%; font-size: 14px;"/>
+                    </h:panelGroup>
+
+                    <h:panelGroup layout="block" style="padding: 0.5rem;">
+                        <br/>
+                        <p:commandButton value="Agregar archivo" styleClass="brown-btn"
+                                         style="margin-top: 10px; font-size: 14px;"
+                                         update="pnlAnexos, dtEvidencias"
+                                         actionListener="#{procesosVentanillaMb.agregarAdjunto()}"
+                                         process="pnlAnexos" icon="fa fa-upload"/>
+                    </h:panelGroup>
+                </h:panelGrid>
+                <h:panelGrid id="pnlNuevo" columns="2" style="width: 100%; align-items: flex-start;"
+                             rendered="#{procesosVentanillaMb.opcionArchivo eq 'nuevo'}" columnClasses="ui-g-4, ui-g-4">
+                    <h:panelGroup layout="block" style="padding: 0.5rem;">
+                        <br/>
+                        <p:outputLabel value="Descripción del adjunto"
+                                       style="font-size: 14px; font-weight: bolder;"/>
+                        <br/>
+                        <p:inputText value="#{procesosVentanillaMb.descripcionAdjunto}"
+                                     style="margin-top: 6px; width:100%; font-size: 14px;"
+                                     id="descripcionAdjunto">
+                            <p:ajax event="change" process="@this" update="@this"/>
+                        </p:inputText>
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" style="padding: 0.5rem;">
+                        <br/>
+                        <p:fileUpload mode="advanced"
+                                      skinSimple="true"
+                                      label="Escoger"
+                                      style="margin-top: 6px; width: 100%; font-size: 14px;"
+                                      listener="#{procesosVentanillaMb.handleFileUploadAnexo}"
+                                      accept="image/jpg, image/png, image/jpe, .pdf"
+                                      sizeLimit="512000000"
+                                      auto="true"
+                                      update="pnlAnexos, dtEvidencias"
+                                      process="@this"/>
+                    </h:panelGroup>
+                </h:panelGrid>
+            </h:panelGroup>
+
+            <br/>
+            <p:dataTable id="dtEvidencias"
+                         widgetVar="dtEvidencias"
+                         value="#{procesosVentanillaMb.anexos}"
+                         var="adjunto"
+                         lazy="false"
+                         rows="5"
+                         paginator="true"
+                         paginatorPosition="bottom"
+                         emptyMessage="No se han agregado adjuntos."
+                         style="font-size: 14px;">
+                <f:facet name="header">
+                    <p:outputLabel value="Adjuntos" styleClass="Fs15"/>
+                </f:facet>
+                <p:column headerText="Anexo">
+                    <p:outputLabel value="#{adjunto.anexo.descripcion}"
+                                   rendered="#{adjunto.anexo ne null}"
+                                   style="color: black"/>
+                    <p:outputLabel value="Sin anexo"
+                                   rendered="#{adjunto.anexo eq null and adjunto.servicioInformacion eq null}"
+                                   style="color: black"/>
+                    <p:outputLabel value="#{adjunto.servicioInformacion.descripcion}"
+                                   rendered="#{adjunto.anexo eq null and adjunto.servicioInformacion ne null}"
+                                   style="color: black"/>
+                </p:column>
+                <p:column headerText="Descripción">
+                    <p:outputLabel value="#{adjunto.descripcion}" style="color: black"/>
+                </p:column>
+
+                <p:column headerText="Fecha documento">
+                    <p:outputLabel value="#{adjunto.fechaRegistro}" style="color: black">
+                        <f:convertDateTime pattern="yyyy-MM-dd HH:mm:ss"/>
+                    </p:outputLabel>
+                </p:column>
+
+                <p:column headerText="Usuario">
+                    <p:outputLabel value="#{adjunto.usuarioRegistro}" style="color: black"/>
+                </p:column>
+
+                <p:column headerText="***">
+                    <div align="center">
+                        <p:commandLink
+                                actionListener="#{procesosVentanillaMb.visualizarDocumentoDetalle(adjunto)}"
+                                title="Ver documento"
+                                process="dtEvidencias"
+                                rendered="#{adjunto.id ne null}">
+                            <i class="fa fa-file-pdf-o" style="font-size: 20px; color: blue"/>
+                        </p:commandLink>
+                        <p:spacer width="5"/>
+                        <p:commandLink
+                                actionListener="#{procesosVentanillaMb.anexoPDF(adjunto)}"
+                                title="Generar código QR" process="dtEvidencias">
+                            <i class="fa fa-qrcode" style="font-size: 20px; color: darkorchid;"/>
+                            <p:ajax event="dialogReturn"
+                                    listener="#{procesosVentanillaMb.seleccionarPdfSellado}"
+                                    update="dtEvidencias"/>
+                        </p:commandLink>
+                        <p:spacer width="5"/>
+                        <p:commandLink
+                                actionListener="#{procesosVentanillaMb.eliminarAdjunto(adjunto)}"
+                                title="Eliminar documento" process="dtEvidencias"
+                                rendered="#{adjunto.id ne null}" update="dtEvidencias">
+                            <i class="fa fa-times" style="font-size: 20px; color: red;"/>
+                            <p:confirm header="Confirmación"
+                                       message="¿Está seguro de eliminar este anexo?"/>
+                        </p:commandLink>
+                    </div>
+                </p:column>
+            </p:dataTable>
+        </div>
+    </div>
+</cc:implementation>
+</html>

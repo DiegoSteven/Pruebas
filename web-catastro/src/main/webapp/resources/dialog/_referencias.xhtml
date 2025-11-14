@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+
+      xmlns:p="primefaces"
+>
+    <h:panelGroup>
+        <h3 style="font-weight: bolder; color: black">Referencias del documento</h3>
+    </h:panelGroup>
+    <h:panelGroup rendered="#{dlgComunicacionMB.entity.id ne null}">
+        <div align="right"> 
+            <p:commandButton value="Nueva comunicación" icon="fa fa-plus" 
+                             styleClass="success-button"
+                             process="formDlgComunicacion" actionListener="#{dlgComunicacionMB.nuevaComunicacion()}"
+                             style="width: 15%"/>
+        </div>
+    </h:panelGroup>
+    <br/>
+    <p:scrollPanel mode="native" style="width:75vw; height: 65vh; border: none" >
+        <p:outputLabel value="Nro. Documento:" style="font-weight: bolder;font-size: 16px;"/>
+        <p:spacer width="5px"/>
+        <p:outputLabel value="#{dlgComunicacionMB.entity.numeroDocumento}" 
+                       style="font-size: 16px;"/>
+        <br/>
+        <center>
+            <p:commandButton value="Buscar referencia" icon="fa fa-search" styleClass="info-button"
+                             rendered="#{dlgComunicacionMB.entity.estado ne 'ENVIADO'}"
+                             actionListener="#{dlgComunicacionMB.openDlg('dlgReferencias', 'formDlgLazy', 'SI')}"
+                             style="width: 15%;">
+                <p:ajax event="dialogReturn" listener="#{dlgComunicacionMB.agregarReferencia}" 
+                        update="dtReferencias" />
+            </p:commandButton>
+        </center><br/>
+        <p:dataTable id="dtReferencias" widgetVar="dtReferencias" value="#{dlgComunicacionMB.referencias}" 
+                     lazy="false" rows="10" paginator="true" paginatorPosition="bottom" showGridlines="true"
+                     emptyMessage="No se han agregado referencias" filterEvent="enter" rowIndexVar="indexRef" 
+                     paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                     rowsPerPageTemplate="10, 20, 30" var="refe"> 
+            <p:column headerText="Nombre" >
+                <p:outputLabel value="#{refe.nroDocumento}" style="color: black" />
+            </p:column>
+            <p:column headerText="***" width="40" style="text-align: center;" rendered="#{dlgComunicacionMB.entity.estado ne 'ENVIADO'}">
+                <p:commandLink actionListener="#{dlgComunicacionMB.removerReferencia(indexRef)}" title="Eliminar" update="dtReferencias">
+                    <i class="fa fa-trash" style="font-size: 1.5em; margin-right: 5px; color: red;"></i>
+                    <p:confirm header="Confirmación de eliminación" message="¿Está seguro de eliminar el registro?" icon="fa fa-exclamation-triangle" />
+                </p:commandLink>
+            </p:column>
+        </p:dataTable> 
+    </p:scrollPanel>
+    <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+        <p:commandButton value="Yes" type="button" styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
+        <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no" icon="pi pi-times" />
+    </p:confirmDialog>
+
+</html>

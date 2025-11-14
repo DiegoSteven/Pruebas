@@ -1,0 +1,495 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:p="primefaces"
+                xmlns:h="jakarta.faces.html" xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:f="jakarta.faces.core"
+                xmlns:cs="jakarta.faces.composite/dialog">
+    <ui:define name="title">Certificados</ui:define>
+    <ui:param name="tittle" value="Certificados"/>
+    <ui:define name="content">
+        <style type="text/css">
+            .grid-underline {
+                padding: 0;
+                margin: 0;
+            }
+
+            .grid-underline .ui-outputlabel {
+                border-bottom: 1px solid #ccc;
+                padding-bottom: 1px;
+                display: block;
+                vertical-align: bottom;
+            }
+        </style>
+
+        <h:form id="mainForm">
+            <div class="ui-g ui-fluid">
+                <div class="ui-g-12 ui-md-12 card card-w-title">
+                    <p:panelGrid layout="grid" columns="#{emisionCertificadoView.showCerts eq true? '3' : '2'}"
+                                 class="ui-panelgrid-blank" style="margin-top: 25px;">
+                        <h:panelGroup layout="block">
+                            <p:selectOneRadio id="select_tipo" value="#{emisionCertificadoView.nuevoCertificado.tipo}"
+                                              class="FontBold">
+                                <f:selectItem itemLabel="Titulo Crédito" itemValue="1"/>
+                                <p:ajax listener="#{emisionCertificadoView.setShowCerts(false)}" update="mainForm"/>
+                            </p:selectOneRadio>
+                        </h:panelGroup>
+                        <h:panelGroup layout="block">
+                            <p:outputLabel value="Titulo Crédito" class="DispBlock Wid100 FontBold"/>
+                            <p:inputText id="cod_input" value="#{emisionCertificadoView.nuevoCertificado.codigo}"
+                                         style="width: 50%; text-align: right">
+                                <p:ajax listener="#{emisionCertificadoView.verificarCodigo()}" update="mainForm"/>
+                            </p:inputText>
+                        </h:panelGroup>
+                        <h:panelGroup layout="block" rendered="#{emisionCertificadoView.showCerts}">
+                            <p:outputLabel value="Tipo de Certificado" class="DispBlock Wid100 FontBold"/>
+                            <p:selectOneMenu id="select_certs" value="#{emisionCertificadoView.nuevoCertificado.frep}"
+                                             converter="#{utilConverter}" autoWidth="false" style="width: auto">
+                                <f:selectItem itemLabel="Seleccionar..." itemValue="#{null}"/>
+                                <f:selectItems value="#{emisionCertificadoView.formatosReportes}" var="certificado1"
+                                               itemDisabled="#{certificado1.id == 5}"
+                                               itemLabel="#{certificado1.codigo}" itemValue="#{certificado1}"
+                                               rendered="#{!certificado1.ventanilla}"/>
+                                <p:ajax update="mainForm" process="mainForm"
+                                        listener="#{emisionCertificadoView.tipoCertificado}"/>
+                            </p:selectOneMenu>
+                        </h:panelGroup>
+                    </p:panelGrid>
+                </div>
+                <div style="clear: both;"/>
+                <div class="ui-g-12 ui-md-12">
+                    <h:panelGroup layout="block" class="MarRight10 MarLeft10 Wid99" id="frmCertificados"
+                                  rendered="#{emisionCertificadoView.nuevoCertificado.frep.id ne null}">
+                        <p:fieldset legend="DATOS CERTIFICADO">
+                            <div class="ui-md-12 ui-g-12">
+                                <div class="ui-g-6 ui-md-6 card card-w-title">
+                                    <h:panelGroup layout="block">
+                                        <p:outputLabel value="Tipo de Consulta por:" class="DispBlock Wid100 FontBold"/>
+                                        <br/>
+                                        <h:panelGroup id="pnlCertificadoBienes" rendered="#{emisionCertificadoView.nuevoCertificado.frep.id eq 2}">
+                                            <p:selectBooleanCheckbox itemLabel="Certificado de bienes municipales"
+                                                                     value="#{emisionCertificadoView.certificadoBienesMunicipal}"
+                                                                     style="width: 100%;">
+                                                <p:ajax update="@this, mainForm:sorTipoConsulta"
+                                                        listener="#{emisionCertificadoView.cambiarTipoBusqueda}"/>
+                                            </p:selectBooleanCheckbox>
+                                            <br/><br/>
+                                        </h:panelGroup>
+                                        <div class="ui-inputgroup">
+                                            <p:selectOneRadio
+                                                    value="#{emisionCertificadoView.nuevoCertificado.tipoConsulta}"
+                                                    id="sorTipoConsulta">
+                                                <f:selectItem itemLabel="Predios" itemValue="1" itemDisabled="#{emisionCertificadoView.nuevoCertificado.frep.id eq 2
+                                                              and !emisionCertificadoView.certificadoBienesMunicipal}"/>
+                                                <f:selectItem itemLabel="Ciudadanos" itemValue="2" itemDisabled="#{emisionCertificadoView.certificadoBienesMunicipal eq true}"/>
+                                                <p:ajax update="mainForm:frmCertificados"/>
+                                            </p:selectOneRadio>
+                                            <p:commandButton icon="fa fa-search"
+                                                             actionListener="#{emisionCertificadoView.abrirDialogo()}"
+                                                             class="right">
+                                                <p:ajax event="dialogReturn"
+                                                        listener="#{emisionCertificadoView.procesarPredios}"
+                                                        update="mainForm:frmCertificados"/>
+                                            </p:commandButton>
+                                        </div>
+                                    </h:panelGroup>
+                                </div>
+                                <div class="ui-g-6 ui-md-6 ">
+                                    <p:panelGrid columns="2" class="ui-panelgrid-blank Wid100"
+                                                 columnClasses="ui-grid-col-7, ui-grid-col-5">
+                                        <cs:decorateForm id="peticionario" label="Peticionario"
+                                                         bind="#{emisionCertificadoView.nuevoCertificado.petNombres}"
+                                                         style="width: 100%"/>
+                                        <h:panelGroup>
+                                            <div class="ui-inputgroup">
+                                                <cs:decorateForm id="peticionario_idnt" label="Identificación"
+                                                                 bind="#{emisionCertificadoView.nuevoCertificado.petIdentificacion}"
+                                                                 style="width: 80%"/>
+                                                <p:commandButton icon="fa fa-search"
+                                                                 actionListener="#{emisionCertificadoView.mostrarDialogo('/resources/dialog/Ciudadanos')}"
+                                                                 class="right" style="height: 30px">
+                                                    <p:ajax event="dialogReturn"
+                                                            listener="#{emisionCertificadoView.procesarPetidor}"
+                                                            update="mainForm:frmCertificados"/>
+                                                </p:commandButton>
+                                                <p:spacer width="5"/>
+                                                <p:commandButton icon="fa fa-plus-square"
+                                                                 actionListener="#{emisionCertificadoView.abrirOtros()}"
+                                                                 rendered="#{emisionCertificadoView.nuevoCertificado.mostrarAgregar()}"
+                                                                 style="height: 30px"/>
+                                            </div>
+                                        </h:panelGroup>
+                                    </p:panelGrid>
+                                </div>
+
+                            </div>
+                            <div style="clear: both;"/>
+
+                            <div class="ui-md-12 ui-g-12 ui-lg-12 ">
+                                <div dir="rtl">
+                                    <p:outputLabel value="Certificado de avaluo Individual"
+                                                   rendered="#{emisionCertificadoView.nuevoCertificado.certificadoAvaluo}"/>
+                                    <p:selectBooleanCheckbox
+                                            value="#{emisionCertificadoView.nuevoCertificado.certificadoAvaluoIndividual}"
+                                            rendered="#{emisionCertificadoView.nuevoCertificado.certificadoAvaluo}">
+                                        <p:ajax update="mainForm" listener="#{emisionCertificadoView.borrarDatos()}"/>
+                                    </p:selectBooleanCheckbox>
+                                </div>
+                            </div>
+                            <br/>
+                            <div class="ui-md-12 ui-g-12 ui-lg-12 ">
+                                <div class="ui-md-8 ui-g-7 ui-lg-8 card card-w-title">
+                                    <!--PARA CERTIFICADOS INDIVIDUALES-->
+                                    <p:dataTable id="dtPredios"
+                                                 value="#{emisionCertificadoView.nuevoCertificado.predios}" var="pd1"
+                                                 scrollable="true" scrollHeight="210" scrollWidth="98%"
+                                                 filterDelay="800"
+                                                 selection="#{emisionCertificadoView.nuevoCertificado.seleccion}"
+                                                 rowKey="#{pd1.id}"
+                                                 selectionMode="single"
+                                                 rendered="#{emisionCertificadoView.nuevoCertificado.certificadoAvaluoIndividual}"
+                                                 disabledSelection="#{emisionCertificadoView.nuevoCertificado.frep.id eq 2}">
+                                        <p:ajax process="@this" event="rowSelect"/>
+                                        <f:facet name="header">Listado de Predios (Certificado Individual)</f:facet>
+
+                                        <p:column headerText="# Clave Catastral" width="14%" filterBy="#{pd1.claveCat}"
+                                                  filterMatchMode="contains" filterStyle="width: 90%">
+                                            <p:outputLabel value="#{pd1.claveCat}" styleClass="label-bold"/><br/>
+                                            <p:outputLabel value="Número de Predio: #{pd1.numPredio}"/>
+                                        </p:column>
+                                        <p:column headerText="Información" filterBy="#{pd1.direccionPredio}"
+                                                  filterMatchMode="contains">
+                                            <p:panelGrid columns="2"
+                                                         styleClass="ui-panelgrid-blank grid-underline">
+                                                <p:outputLabel value="Parroquia: " styleClass="label-bold"/>
+                                                <p:outputLabel value="#{pd1.catParroquia.descripcion}" style="font-size: 10px"/>
+                                                <p:outputLabel value="Direccion: " styleClass="label-bold"/>
+                                                <p:outputLabel value="#{pd1.direccionPredio}" style="font-size: 10px"/>
+                                                <p:outputLabel value="Nombre Predio: " styleClass="label-bold"/>
+                                                <p:outputLabel value="#{pd1.nombreEdificio}" style="font-size: 10px"/>
+                                                <p:outputLabel value="Propiedad Horizontal: " styleClass="label-bold"/>
+                                                <p:outputLabel value="#{pd1.propiedadHorizontal eq true ? 'Si' : 'No'}"
+                                                               style="font-size: 10px"/>
+                                            </p:panelGrid>
+                                        </p:column>
+                                        <p:column headerText="Áreas" width="20%" style="text-align: right">
+                                            <p:panelGrid columns="2" styleClass="ui-panelgrid-blank grid-underline">
+                                                <p:outputLabel value="Área Solar: " styleClass="label-bold"/>
+                                                <p:outputLabel value="#{pd1.areaSolar}">
+                                                    <f:convertNumber pattern="###########.##"/>
+                                                </p:outputLabel>
+                                                <p:outputLabel value="Área Contrucción: " styleClass="label-bold"/>
+                                                <p:outputLabel value="#{pd1.areaDeclaradaConst}">
+                                                    <f:convertNumber pattern="###########.##"/>
+                                                </p:outputLabel>
+                                                <p:outputLabel value="Porcentaje Acciones: " styleClass="label-bold"
+                                                               rendered="#{pd1.avaluoMunicipalProporcional gt 0}"/>
+                                                <p:outputLabel value="#{pd1.amri}"
+                                                               rendered="#{pd1.avaluoMunicipalProporcional gt 0}">
+                                                    <f:convertNumber pattern="###.##"/>
+                                                </p:outputLabel>
+                                                <p:outputLabel value="Valor Propiedad Proporcional: "
+                                                               styleClass="label-bold"
+                                                               rendered="#{pd1.avaluoMunicipalProporcional gt 0}"/>
+                                                <p:outputLabel value="#{pd1.avaluoMunicipalProporcional}"
+                                                               rendered="#{pd1.avaluoMunicipalProporcional gt 0}">
+                                                    <f:convertNumber pattern="###########.##"/>
+                                                </p:outputLabel>
+                                            </p:panelGrid>
+
+                                        </p:column>
+                                        <p:column headerText="Avalúos" width="20%" style="text-align: right">
+                                            <p:panelGrid columns="2" styleClass="ui-panelgrid-blank grid-underline">
+                                                <p:outputLabel value="Avalúo Solar: " styleClass="label-bold"/>
+                                                <p:outputLabel value="#{pd1.avaluoSolar}">
+                                                    <f:convertNumber pattern="###########.##"/>
+                                                </p:outputLabel>
+                                                <p:outputLabel value="Avalúo Contrucción: " styleClass="label-bold"/>
+                                                <p:outputLabel value="#{pd1.avaluoConstruccion}">
+                                                    <f:convertNumber pattern="###########.##"/>
+                                                </p:outputLabel>
+                                                <p:outputLabel value="Avalúo Municipal: " styleClass="label-bold"/>
+                                                <p:outputLabel value="#{pd1.avaluoMunicipal}">
+                                                    <f:convertNumber pattern="###########.##"/>
+                                                </p:outputLabel>
+                                                <p:outputLabel value="Avalúo Propiedad: " styleClass="label-bold"/>
+                                                <p:outputLabel value="#{pd1.avaluoMunicipal}">
+                                                    <f:convertNumber pattern="###########.##"/>
+                                                </p:outputLabel>
+                                            </p:panelGrid>
+
+                                        </p:column>
+                                        <!--                                        <p:column headerText="Opciones" width="5%" style="text-align: center">-->
+                                        <!--                                            <p:commandLink title="Quitar de Lista" update="mainForm:dtPredios"-->
+                                        <!--                                                           actionListener="#{emisionCertificadoView.eliminar(pd1)}">-->
+                                        <!--                                                <i class="fa fa-trash newi" style="font-size: 20px"></i>-->
+                                        <!--                                            </p:commandLink>-->
+                                        <!--                                        </p:column>-->
+                                    </p:dataTable>
+                                    <!--PARA CERTIFICADOS DE AVALUOS MASIVOS-->
+                                    <p:dataTable id="dtPredios1"
+                                                 value="#{emisionCertificadoView.nuevoCertificado.predios}" var="pd2"
+                                                 scrollable="true" scrollHeight="210" scrollWidth="98%"
+                                                 filterDelay="800"
+                                                 selection="#{emisionCertificadoView.nuevoCertificado.seleccionados}"
+                                                 rowKey="#{pd2.id}"
+                                                 rendered="#{!emisionCertificadoView.nuevoCertificado.certificadoAvaluoIndividual}">
+                                        <p:column selectionMode="multiple" style="width:16px;text-align:center"/>
+                                        <f:facet
+                                                name="header">Listado de Predios (Certificado Multiple Avaluo )</f:facet>
+                                        <p:ajax event="rowSelectCheckbox"
+                                                listener="#{emisionCertificadoView.onRowSelectPredios}"
+                                                update="mainForm:frmCertificados, mainForm:dtPredios1"/>
+
+                                        <p:column headerText="# Clave Catastral" width="14%" filterBy="#{pd2.claveCat}"
+                                                  filterMatchMode="contains" filterStyle="width: 90%">
+                                            <p:outputLabel value="#{pd2.claveCat}" styleClass="label-bold"/><br/>
+                                            <p:outputLabel value="Número de Predio: #{pd2.numPredio}"/>
+                                        </p:column>
+                                        <p:column headerText="Información" filterBy="#{pd2.direccionPredio}"
+                                                  filterMatchMode="contains">
+                                            <p:panelGrid columns="2" styleClass="ui-panelgrid-blank grid-underline">
+                                                <p:outputLabel value="Parroquia: " styleClass="label-bold"/>
+                                                <p:outputLabel value="#{pd2.catParroquia.descripcion}" style="font-size: 10px"/>
+                                                <p:outputLabel value="Direccion: " styleClass="label-bold"/>
+                                                <p:outputLabel value="#{pd2.direccionPredio}" style="font-size: 10px"/>
+                                                <p:outputLabel value="Nombre Predio: " styleClass="label-bold"/>
+                                                <p:outputLabel value="#{pd2.nombreEdificio}" style="font-size: 10px"/>
+                                                <p:outputLabel value="Propiedad Horizontal: " styleClass="label-bold"/>
+                                                <p:outputLabel value="#{pd2.propiedadHorizontal eq true ? 'Si' : 'No'}"
+                                                               style="font-size: 10px"/>
+                                            </p:panelGrid>
+                                        </p:column>
+                                        <p:column headerText="Áreas" width="20%" style="text-align: right">
+                                            <p:panelGrid columns="2" styleClass="ui-panelgrid-blank grid-underline">
+                                                <p:outputLabel value="Área Solar: " styleClass="label-bold"/>
+                                                <p:outputLabel value="#{pd2.areaSolar}">
+                                                    <f:convertNumber pattern="###########.##"/>
+                                                </p:outputLabel>
+                                                <p:outputLabel value="Área Contrucción: " styleClass="label-bold"/>
+                                                <p:outputLabel value="#{pd2.areaDeclaradaConst}">
+                                                    <f:convertNumber pattern="###########.##"/>
+                                                </p:outputLabel>
+                                                <p:outputLabel value="Porcentaje Acciones: " styleClass="label-bold"
+                                                               rendered="#{pd2.avaluoMunicipalProporcional gt 0}"/>
+                                                <p:outputLabel value="#{pd2.amri}"
+                                                               rendered="#{pd2.avaluoMunicipalProporcional gt 0}">
+                                                    <f:convertNumber pattern="###.##"/>
+                                                </p:outputLabel>
+                                                <p:outputLabel value="Valor Propiedad Proporcional: "
+                                                               styleClass="label-bold"
+                                                               rendered="#{pd2.avaluoMunicipalProporcional gt 0}"/>
+                                                <p:outputLabel value="#{pd2.avaluoMunicipalProporcional}"
+                                                               rendered="#{pd2.avaluoMunicipalProporcional gt 0}">
+                                                    <f:convertNumber pattern="###########.##"/>
+                                                </p:outputLabel>
+                                            </p:panelGrid>
+
+                                        </p:column>
+                                        <p:column headerText="Avalúos" width="20%" style="text-align: right">
+                                            <p:panelGrid columns="2" styleClass="ui-panelgrid-blank grid-underline">
+                                                <p:outputLabel value="Avalúo Solar: " styleClass="label-bold"/>
+                                                <p:outputLabel value="#{pd2.avaluoSolar}">
+                                                    <f:convertNumber pattern="###########.##"/>
+                                                </p:outputLabel>
+                                                <p:outputLabel value="Avalúo Contrucción: " styleClass="label-bold"/>
+                                                <p:outputLabel value="#{pd2.avaluoConstruccion}">
+                                                    <f:convertNumber pattern="###########.##"/>
+                                                </p:outputLabel>
+                                                <p:outputLabel value="Avalúo Municipal: " styleClass="label-bold"/>
+                                                <p:outputLabel value="#{pd2.avaluoMunicipal}">
+                                                    <f:convertNumber pattern="###########.##"/>
+                                                </p:outputLabel>
+                                                <p:outputLabel value="Avalúo Propiedad: " styleClass="label-bold"/>
+                                                <p:outputLabel value="#{pd2.avaluoMunicipal}">
+                                                    <f:convertNumber pattern="###########.##"/>
+                                                </p:outputLabel>
+                                            </p:panelGrid>
+
+                                        </p:column>
+                                        <!--                                        <p:column headerText="Opciones" width="5%" style="text-align: center">-->
+                                        <!--                                            <p:commandLink title="Quitar de Lista" update="mainForm:dtPredios"-->
+                                        <!--                                                           actionListener="#{emisionCertificadoView.eliminar(pd2)}">-->
+                                        <!--                                                <i class="fa fa-trash newi" style="font-size: 20px"></i>-->
+                                        <!--                                            </p:commandLink>-->
+                                        <!--                                        </p:column>-->
+                                    </p:dataTable>
+
+                                </div>
+                                <div class="ui-md-4 ui-g-4 ui-lg-4">
+                                    <p:dataTable id="dtCiu"
+                                                 value="#{emisionCertificadoView.nuevoCertificado.predioPropietarios}"
+                                                 var="pps1"
+                                                 selectionMode="single"
+                                                 selection="#{emisionCertificadoView.nuevoCertificado.cpp}"
+                                                 rowKey="#{pps1.id}"
+                                                 scrollable="true" scrollHeight="90" style="padding-left: 20px;"
+                                                 class="Wid95"
+                                                 disabledSelection="#{emisionCertificadoView.nuevoCertificado.frep.id eq 2}">
+                                        <f:facet name="header">Listado de Ciudadanos</f:facet>
+                                        <p:ajax event="rowSelect" listener="#{emisionCertificadoView.onRowSelect}"
+                                                update="mainForm:frmCertificados"/>
+                                        <p:column headerText="# Identificación" width="15%">
+                                            #{pps1.ciuCedRuc}
+                                        </p:column>
+                                        <p:column headerText="Nombres">
+                                            #{pps1.extras.nombresCompletos}
+                                        </p:column>
+                                        <p:column headerText="% Posec." width="15%">
+                                            #{pps1.porcentajePosecion}
+                                        </p:column>
+                                        <!--                                        <p:column headerText="Acciones" width="8%" style="text-align: center">-->
+                                        <!--                                            <p:commandLink title="Quitar"-->
+                                        <!--                                                           actionListener="#{emisionCertificadoView.removerPropietario(pps1)}">-->
+                                        <!--                                                <i class="fa fa-trash" style="font-size: 20px; color: red;"></i>-->
+                                        <!--                                            </p:commandLink>-->
+                                        <!--                                        </p:column>-->
+                                    </p:dataTable>
+                                </div>
+                            </div>
+
+                            <div align="center" style="width: 100%; margin-top: 35px; align-content: center;">
+                                <div class="card card-w-title">
+                                    <p:outputLabel id="pnlDetalle"
+                                                   value="#{emisionCertificadoView.nuevoCertificado.detalle}"
+                                                   style="font-size: 18px;"/>
+                                </div>
+                            </div>
+
+                            <center>
+                                <br/>
+                                <p:commandButton id="btnGenerar" value="Generar"
+                                                 disabled="#{emisionCertificadoView.btnDisabled}" style="width: 100px;"
+                                                 actionListener="#{emisionCertificadoView.imprimirCertificado()}"
+                                                 class="right">
+                                    <p:ajax event="dialogReturn" listener="#{emisionCertificadoView.returnDlg}"
+                                            rendered="#{emisionCertificadoView.firmaElectronica}"/>
+                                </p:commandButton>
+                                <p:spacer width="10"/>
+                                <p:commandButton value="Nuevo" actionListener="#{emisionCertificadoView.nuevo()}" update="mainForm" process="@this"
+                                                 class="right" rendered="#{emisionCertificadoView.generado}" style="width: 100px;"/>
+                            </center>
+                        </p:fieldset>
+                    </h:panelGroup>
+                </div>
+            </div>
+        </h:form>
+
+        <p:dialog id="dlgpls" header="Datos Nuevo Avaluo" widgetVar="dlgPlusvalia" resizable="false" modal="true"
+                  height="230" width="50%" appendTo="@(body)">
+            <h:form id="frmplusvalia">
+                <p:panel>
+                    <p:panelGrid columns="2" layout="grid">
+
+
+                        <p:outputLabel value="Avaluo Terreno :" style="font-weight: bolder"/>
+                        <p:inputNumber value="#{emisionCertificadoView.nuevoCertificado.avaluoPlussolar}"
+                                       decimalPlaces="2">
+                            <p:ajax listener="#{emisionCertificadoView.sumarPlusvalias()}"/>
+                        </p:inputNumber>
+                        <p:outputLabel value="Avaluo Construcción :" style="font-weight: bolder"/>
+                        <p:inputNumber value="#{emisionCertificadoView.nuevoCertificado.avaluoPlusconstruccion}"
+                                       decimalPlaces="2">
+                            <p:ajax listener="#{emisionCertificadoView.sumarPlusvalias()}"/>
+                        </p:inputNumber>
+                        <p:outputLabel value="Avaluo Obras Complementarias :" style="font-weight: bolder"/>
+                        <p:inputNumber value="#{emisionCertificadoView.nuevoCertificado.avaluoPluObraComplement}"
+                                       decimalPlaces="2">
+                            <p:ajax listener="#{emisionCertificadoView.sumarPlusvalias()}"/>
+                        </p:inputNumber>
+                        <p:outputLabel value="Avaluo de la Propiedad :" style="font-weight: bolder"/>
+                        <p:inputNumber id="tot_plusvalia"
+                                       value="#{emisionCertificadoView.nuevoCertificado.avaluoPlusmunicipal}"
+                                       decimalPlaces="2">
+                        </p:inputNumber>
+                    </p:panelGrid>
+                    <f:facet name="footer">
+                        <div align="center">
+                            <p:commandButton value="Guardar"
+                                             actionListener="#{emisionCertificadoView.guardarPlusvalia()}"/>
+                            <p:commandButton value="Cerrar" onclick="PF('dlgPlusvalia').hide()"
+                                             update="mainForm:frmCertificados"/>
+                        </div>
+                    </f:facet>
+                </p:panel>
+            </h:form>
+        </p:dialog>
+
+        <p:dialog id="dlgprop" header="Agregar Otros" widgetVar="dlgprop" resizable="false" modal="true" height="260"
+                  width="50%" appendTo="@(body)">
+            <h:form id="frmprop">
+                <p:panel>
+                    <p:panelGrid columns="2" layout="grid">
+
+                        <p:outputLabel value=""/>
+                        <p:commandButton value="Buscar"
+                                         actionListener="#{emisionCertificadoView.mostrarDialogo('/resources/dialog/Ciudadanos')}"
+                                         class="right"
+                            <p:ajax event="dialogReturn" listener="#{emisionCertificadoView.procesarOtros}"
+                                    update="frmprop"/>
+                        </p:commandButton>
+
+                        <p:outputLabel value="Tipo Identificación:" style="font-weight: bolder"
+                                       class="DispBlock Wid100"/>
+                        <p:selectOneMenu value="#{emisionCertificadoView.nuevoCertificado.otroTipo}" effect="fade"
+                                         style="width: 70%">
+                            <f:selectItem itemLabel="Seleccionar..." itemValue="#{null}"/>
+                            <f:selectItems value="#{serviceLists.getListado('cliente.identificacion')}" var="ci1"
+                                           itemLabel="#{ci1.valor}" itemValue="#{ci1.codename}"/>
+                            <p:ajax event="change" update="@this"/>
+                        </p:selectOneMenu>
+
+                        <p:outputLabel value="Identificación :" style="font-weight: bolder"/>
+                        <p:inputText id="ident_input" value="#{emisionCertificadoView.nuevoCertificado.otroCedRUc}"
+                                     style="width: 80%">
+                            <p:ajax listener="#{emisionCertificadoView.verificarCiudadano()}"/>
+                        </p:inputText>
+
+                        <p:outputLabel value="Nombres:" style="font-weight: bolder"/>
+                        <p:inputText id="nombre_input" value="#{emisionCertificadoView.nuevoCertificado.otroNombres}"
+                                     style="width: 80%">
+                        </p:inputText>
+
+                        <p:outputLabel value="Observación: " style="font-weight: bolder" class="DispBlock Wid100"/>
+                        <p:selectOneMenu value="#{emisionCertificadoView.nuevoCertificado.otroObservaciones}"
+                                         effect="fade" style="width: 70%">
+                            <f:selectItem itemLabel="Seleccionar..." itemValue="#{null}"/>
+                            <f:selectItems value="#{serviceLists.getListado('certificados.otrosprops')}" var="oprops"
+                                           itemLabel="#{oprops.valor}" itemValue="#{oprops.valor}"/>
+                        </p:selectOneMenu>
+
+
+                    </p:panelGrid>
+                    <f:facet name="footer">
+                        <div align="center">
+                            <p:commandButton value="Guardar" actionListener="#{emisionCertificadoView.agregarOtros()}"/>
+                            <p:commandButton value="Cerrar" onclick="PF('dlgProp').hide()"
+                                             update="mainForm:frmCertificados"/>
+                        </div>
+                    </f:facet>
+                </p:panel>
+            </h:form>
+        </p:dialog>
+
+        <p:dialog id="dlgBloques" header="Listado de Bloques" widgetVar="dlgBloques" resizable="false"
+                  modal="true" height="260" width="50%" appendTo="@(body)">
+            <h:form id="frmBloques">
+                <p:dataTable value="#{emisionCertificadoView.nuevoCertificado.seleccion.catPredioEdificacionCollection}"
+                             var="bloq1"
+                             selection="#{emisionCertificadoView.nuevoCertificado.bloqueSeleccionado}"
+                             selectionMode="single">
+                    <p:column headerText="Num. Bloque">
+                        #{bloq1.noEdificacion}
+                    </p:column>
+                    <p:column headerText="Área Bloque">
+                        #{bloq1.areaBloque}
+                    </p:column>
+                </p:dataTable>
+            </h:form>
+            <f:facet name="footer">
+                <p:commandButton value="Todos los Bloques"/>
+                <p:commandButton value="Generar Seleccionado"/>
+            </f:facet>
+        </p:dialog>
+    </ui:define>
+</ui:composition>

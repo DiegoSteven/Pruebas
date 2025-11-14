@@ -1,0 +1,188 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="primefaces"
+                xmlns:f="jakarta.faces.core"
+                xmlns:dlg="jakarta.faces.composite/dialog"
+                xmlns:comp="jakarta.faces.composite/comp">
+
+    <ui:define name="title">Proceso #{updateLinderoAreaFlowSubproceso.ht.tipoTramiteNombre}</ui:define>
+    <ui:param name="tittle" value="Proceso #{updateLinderoAreaFlowSubproceso.ht.tipoTramiteNombre}"/>
+
+    <ui:define name="content">
+        <comp:titleTaskVentanilla task="#{updateDataFlowSubproceso.taskDataByTaskID}"
+                                  tramite="#{updateDataFlowSubproceso.ht}"
+                                  subproceso="Actualización de áreas y linderos"/>
+        <h:panelGroup layout="block" class="Wid100 Responsive100">
+
+            <h:form id="registroPHForm" prependId="false">
+                <div class="ui-g">
+                    <div class="ui-g-6">
+                        <br/>
+                        <p:dataTable var="p" value="#{updateLinderoAreaFlowSubproceso.predios}" rows="10"
+                                     emptyMessage="No existe un predio asociado a este trámite.">
+                            <f:facet name="header">
+                                <p:outputLabel value="Detalle del predio a revisar" styleClass="Fs15"/>
+                            </f:facet>
+                            <p:column style="width:16px">
+                                <p:rowToggler/>
+                            </p:column>
+                            <p:column headerText="#PREDIO" style="text-align: center; width: 5%;">
+                                <p:outputLabel value="#{p.numPredio}"/>
+                            </p:column>
+                            <p:column headerText="PARROQUIA" style="text-align: center; width: 6%">
+                                <p:outputLabel value="#{p.parroquia}"/>
+                            </p:column>
+                            <p:column headerText="ZONA." style="text-align: center; width: 3%">
+                                <p:outputLabel value="#{p.zona}"/>
+                            </p:column>
+                            <p:column headerText="SECTOR" style="text-align: center; width:4%">
+                                <p:outputLabel value="#{p.sector}"/>
+                            </p:column>
+                            <p:column headerText="MZ" style="text-align: center; width: 3%">
+                                <p:outputLabel value="#{p.mz}"/>
+                            </p:column>
+                            <p:column headerText="LOTE" style="text-align: center; width: 3%">
+                                <p:outputLabel value="#{p.solar}"/>
+                            </p:column>
+                            <p:column headerText="BLOQUE" style="text-align: center; width: 4%">
+                                <p:outputLabel value="#{p.bloque}"/>
+                            </p:column>
+                            <p:column headerText="PISO" style="text-align: center; width: 3%">
+                                <p:outputLabel value="#{p.piso}"/>
+                            </p:column>
+                            <p:column headerText="UNIDAD" style="text-align: center; width: 4%">
+                                <p:outputLabel value="#{p.unidad}"/>
+                            </p:column>
+                            <p:column headerText="CLAVE CATASTRAL" style="text-align: center;">
+                                <p:outputLabel value="#{p.claveCat}"/>
+                            </p:column>
+                            <p:column headerText="ÁREA SOLAR" style="text-align: center; width: 10%;">
+                                <p:outputLabel value="#{p.areaSolar}" rendered="#{p.tipoPredio eq 'U'}"><f:convertNumber
+                                        pattern="#0.00"/></p:outputLabel>
+                                <p:outputLabel value="#{p.areaSolar}" rendered="#{p.tipoPredio eq 'R'}"><f:convertNumber
+                                        pattern="#0.000000"/></p:outputLabel>
+                            </p:column>
+                            <p:column style="text-align: center;  width: 8%" headerText="ACCIONES">
+                                <p:commandLink title="Revisar información alfanumérica"
+                                               action="#{updateLinderoAreaFlowSubproceso.revisarPredio(p)}"
+                                               process="@this">
+                                    <i class="fa fa-external-link"
+                                       style="font-size: 1.3em; margin-right: 4px; color: green;"/>
+                                </p:commandLink>
+                            </p:column>
+                            <p:rowExpansion>
+                                <div class="card ui-g">
+                                    <div class="card ui-g-12">
+                                        <p:panelGrid id="pngTablaExcd" columns="2"
+                                                     columnClasses="ui-g-12 ui-md-6 ui-lg-5, ui-g-12 ui-md-6 ui-lg-7"
+                                                     layout="grid">
+                                            <p:outputLabel for="@next" value="Área de escritura" class="FontBold"/>
+                                            <p:inputText value="#{p.catPredioS6.areaSolar}" class="Wid95 TexAlRight"
+                                                         readonly="true"/>
+                                            <p:outputLabel for="@next" value="Área vivienda o desmenbrada"
+                                                           class="FontBold"/>
+                                            <p:inputText value="#{p.catPredioS6.areaCons}" class="Wid95 TexAlRight"
+                                                         id="areaVivDes" readonly="true"/>
+                                            <p:outputLabel for="@next" value="Área levantamiento planimétrico"
+                                                           class="FontBold"/>
+                                            <p:inputText value="#{p.catPredioS4.areaGraficaLote}"
+                                                         class="Wid95 TexAlRight" id="areaLevPla" readonly="true"/>
+                                            <p:outputLabel for="@next" value="Área sobrante excedente"
+                                                           class="FontBold"/>
+                                            <p:inputText value="#{p.catPredioS4.areaMejora}"
+                                                         class="Wid95 TexAlRight FontBold" readonly="true"/>
+                                            <p:outputLabel for="@next" value="Porcentaje de excedente"
+                                                           class="FontBold"/>
+                                            <p:inputText value="#{p.catPredioS4.superfice}"
+                                                         class="Wid95 TexAlRight FontBold" readonly="true"/>
+                                            <p:outputLabel for="@next" value="Avalúo solar" class="FontBold"/>
+                                            <p:inputText value="#{p.avaluoSolar}" class="Wid95 TexAlRight FontBold"
+                                                         id="avalTerrePred" readonly="true"/>
+                                            <p:outputLabel for="@next" value="Avalúo construcción" class="FontBold"/>
+                                            <p:inputText value="#{p.avaluoConstruccion}"
+                                                         class="Wid95 TexAlRight FontBold" id="AvalConsPred"
+                                                         readonly="true"/>
+                                            <p:outputLabel for="@next" value="Avalúo obras" class="FontBold"/>
+                                            <p:inputText value="#{p.avaluoObraComplement}"
+                                                         class="Wid95 TexAlRight FontBold" id="AvalObraPred"
+                                                         readonly="true"/>
+                                            <p:outputLabel for="@next" value="Avalúo municipal" class="FontBold"/>
+                                            <p:inputText value="#{p.avaluoMunicipal}" class="Wid95 TexAlRight FontBold"
+                                                         id="AvalMuniPred" readonly="true"/>
+                                            <p:outputLabel for="@next" value="Valor m2" class="FontBold"/>
+                                            <p:inputText value="#{p.catPredioS6.lindEscNorteCon}"
+                                                         class="Wid95 TexAlRight" id="valorM2" readonly="true"/>
+                                            <p:outputLabel for="@next" value="Avalúo terreno" class="FontBold"/>
+                                            <p:inputText value="#{p.avaluoSolar}" class="Wid95 TexAlRight FontBold"
+                                                         id="AvalTerr" readonly="true"/>
+                                            <p:outputLabel for="@next" value="Avalúo total del excedente"
+                                                           class="FontBold"/>
+                                            <p:inputText value="#{p.catPredioS6.lindEscEsteCon}"
+                                                         class="Wid95 TexAlRight FontBold" id="AvalTotlExd"
+                                                         readonly="true"/>
+                                        </p:panelGrid>
+                                    </div>
+                                </div>
+                            </p:rowExpansion>
+                        </p:dataTable>
+                    </div>
+
+                    <div class="ui-g-6">
+                        <p:outputPanel id="observaciones">
+                            <comp:obsListTask obs="#{updateLinderoAreaFlowSubproceso.observacionesGenerales}"/>
+                        </p:outputPanel>
+                    </div>
+                </div>
+                <div align="center">
+                    <br/>
+                    <p:outputLabel
+                            value="Estado: #{updateLinderoAreaFlowSubproceso.solicitudServicio.caracteristica eq null ? 'PENDIENTE DE REVISIÓN' : ''}"
+                            style="font-size: 18px; font-weight: bolder;"/>
+                    <p:outputLabel
+                            rendered="#{updateLinderoAreaFlowSubproceso.solicitudServicio.caracteristica eq 'EDICIÓN RECHAZADA'}"
+                            value="#{updateLinderoAreaFlowSubproceso.solicitudServicio.caracteristica}"
+                            style="font-size: 18px; font-weight: bolder; color: red;"/>
+                    <p:outputLabel
+                            rendered="#{updateLinderoAreaFlowSubproceso.solicitudServicio.caracteristica eq 'EDICIÓN APROBADA'}"
+                            value="#{updateLinderoAreaFlowSubproceso.solicitudServicio.caracteristica}"
+                            style="font-size: 18px; font-weight: bolder; color: green;"/>
+                    <br/>
+                    <br/>
+
+                    <p:commandButton icon="fa fa-check-circle-o" title="Continuar tarea" value="Continuar tarea"
+                                     process="@this" oncomplete="PF('obs').show();" styleClass="teal-btn"
+                                     disabled="#{!updateLinderoAreaFlowSubproceso.renderCompletar}"/>
+
+                    <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                        <h:panelGroup layout="block" class="Wid100">
+                            <p:outputLabel value="¿Está seguro de completar la revisión del predio?"
+                                           style="display:block; text-align: center; padding-bottom: 5px;"
+                                           styleClass="FontBold"/>
+                            <hr/>
+                            <p:outputLabel value="Código del LOTE: #{updateLinderoAreaFlowSubproceso.predio.claveCat}"
+                                           style="display:block; text-align: center; padding-bottom: 3px;"/>
+                            <hr/>
+                            <p:outputLabel value="#{updateLinderoAreaFlowSubproceso.mensajeConfirmarRevision()}"
+                                           style="display:block; padding-bottom: 10px;" styleClass="FontBold"/>
+                        </h:panelGroup>
+                        <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes"
+                                         icon="ui-icon-check"/>
+                        <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no"
+                                         icon="ui-icon-close"/>
+                    </p:confirmDialog>
+                </div>
+            </h:form>
+            <dlg:observaciones observaciones="#{updateLinderoAreaFlowSubproceso.observacion}"
+                               actionButton="#{updateLinderoAreaFlowSubproceso.completarRevision()}"
+                               confirm="true"
+                               confirmMessages="Confirmación de revisión "
+                               titulo="Observaciones en la revision"
+            />
+
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

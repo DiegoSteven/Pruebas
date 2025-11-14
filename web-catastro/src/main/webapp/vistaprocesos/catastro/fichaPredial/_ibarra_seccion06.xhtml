@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+	  xmlns:p="primefaces"
+	  xmlns:h="jakarta.faces.html"
+	  xmlns:cs="jakarta.faces.composite/dialog">
+
+<h:form id="frmViviendaCensal">
+    <h:panelGroup layout="block" class="Container Wid100">
+        <br/>
+        <div align="right" id="div1">
+            <p:commandButton id="btnS10" value="Guardar" rendered="#{fichaPredial.editable}" icon="fa fa-hdd-o" actionListener="#{fichaPredial.openDialog}"
+                             action="#{fichaPredial.setRemotteCommand('rc10')}" update="frmSubirDocumentosDialog" disabled="#{!fichaPredial.estaEdificado()}"/>
+        </div>
+        <br/>
+        <div class="ui-g">
+            <div class="ui-g-4">
+                <p:fieldset legend="Datos Descriptivos" id="field1">
+                    <p:panelGrid columns="2" layout="grid" style="width: 100%" class="ui-panelgrid-blank">
+
+                        <cs:compInputSelect id="clasfViv" bind="#{fichaPredial.predio.clasificacionVivienda}" catalogo="clasificacion-vivienda"
+                                            disabled="#{!fichaPredial.estaEdificado()|| !fichaPredial.editable}"
+                                            label="(*) Clasificacion Vivienda :" defaultValue="#{2}" next="frmViviendaCensal:tipoViv:tipo-vivienda-input"/>
+
+                        <cs:compInputSelect id="tipoViv" bind="#{fichaPredial.predio.tipoVivienda}" catalogo="tipo-vivienda"
+                                            disabled="#{!fichaPredial.estaEdificado()|| !fichaPredial.editable}"
+                                            label="(*) Tipo Vivienda :" defaultValue="#{2}" next="frmViviendaCensal:condViv:condicion-vivienda-input"/>
+                        <cs:compInputSelect id="condViv" bind="#{fichaPredial.predio.condicionVivienda}" catalogo="condicion-vivienda"
+                                            disabled="#{!fichaPredial.estaEdificado() || !fichaPredial.editable}"
+                                            label="(*) Condicion Vivienda :" defaultValue="#{2}" next="frmViviendaCensal:acabPiso:predio-bloque-revestpiso-input"/>
+                    </p:panelGrid>
+                    <br/>
+                </p:fieldset>
+            </div>
+            <div class="ui-g-4">
+                <p:fieldset legend="JEFE DEL HOGAR" style="font-size: 13px;" id="fieldJH">
+                    <h:panelGroup id="pngJefeHogar">
+                        <div class="ui-inputgroup-addon">
+                            <span class="ui-inputgroup">CI/RUC:</span>
+                            <p:inputText value="#{fichaPredial.predio.ciuHorizontal}" readonly="#{!fichaPredial.editable}" class="Wid60"/>
+                            <p:commandButton id="btnEnteHorizontal" disabled="#{!fichaPredial.estaEdificado()}" actionListener="#{fichaPredial.buscarCiudadano}"
+                                             rendered="#{fichaPredial.editable}" icon="fa fa-search"/>
+                            <p:commandButton id="btnEliminar" disabled="#{!fichaPredial.estaEdificado()}" actionListener="#{fichaPredial.limpiarJefeHogar()}"
+                                             rendered="#{fichaPredial.editable}" update="frmViviendaCensal:pngJefeHogar" icon="fa fa-trash"/>
+                        </div>
+                        <br/>
+                        <div class="ui-inputgroup-addon">
+                            <span class="ui-inputgroup">Nombres Completos:</span>
+                            <p:inputText value="#{fichaPredial.predio.ciuNombresHorizontal}" readonly="true" class="Wid75"/>
+                        </div>
+                        <br/>
+                    </h:panelGroup>
+                </p:fieldset>
+            </div>
+            <div class="ui-g-4">
+                <p:fieldset legend="INFORMANTE" styleClass="ui-panelgrid-blank" id="pngObsVn" style="padding-right: 10px; ">
+                    <h:panelGrid id="informante" columns="2" styleClass="ui-panelgrid-blank Wid100">
+                        <h:outputText value="CI/RUC"/>
+                        <p:inputText value="#{fichaPredial.predio.ciRucInformante}" disabled="#{!fichaPredial.estaEdificado() || !fichaPredial.editable}"
+                                     onkeypress="return isNumber(event)" readonly="false"/>
+                        <p:outputLabel value="Nombres:"/>
+                        <p:inputText value="#{fichaPredial.predio.nombreInformante}" disabled="#{!fichaPredial.estaEdificado() || !fichaPredial.editable}" readonly="false"
+                                     class="Wid80"/>
+                        <p:outputLabel value="Apellidos:"/>
+                        <p:inputText value="#{fichaPredial.predio.apellidosInformante}" disabled="#{!fichaPredial.estaEdificado() || !fichaPredial.editable}" readonly="false"
+                                     class="Wid80"/>
+                    </h:panelGrid>
+                    <br/>
+                </p:fieldset>
+            </div>
+        </div>
+        <br/>
+        <p:fieldset legend="Instalaciones Nivel Vivienda" toggleable="true" id="fieldNV">
+            <p:panelGrid columns="4" layout="grid" style="width: 100%" class="ui-panelgrid-blank">
+
+                <cs:compInputSelect id="acabPiso" bind="#{fichaPredial.predio.vivCencalAcabadoPiso}" catalogo="predio-bloque-revestpiso"
+                                    disabled="#{!fichaPredial.estaEdificado()|| !fichaPredial.editable}"
+                                    label="Acabado Piso - Pisos:" defaultValue="#{1}" next="frmViviendaCensal:estadoAcbPiso:predio-bloque-estadoconservaci-input"/>
+                <cs:compInputSelect id="estadoAcbPiso" bind="#{fichaPredial.predio.vivCencalEstadoAcabadoPiso}" catalogo="predio-bloque-estadoconservaci"
+                                    disabled="#{!fichaPredial.estaEdificado()|| !fichaPredial.editable}"
+                                    label="Estado Acabado Piso:" defaultValue="#{2}" next="frmViviendaCensal:aguaProv:predio-abastecimiento_agua-input"/>
+                <cs:decorateForm id="num_habitaciones" label="(*) Numero de Habitaciones:" bind="#{fichaPredial.predio.numHabitaciones}" integerValidate="true"
+                                 next="frmViviendaCensal:numDormitorios:numDormitorios-form" readonly="#{!fichaPredial.estaEdificado()|| !fichaPredial.editable}"/>
+                <cs:decorateForm id="numDormitorios" label="(*) Numero de Dormitorios:" bind="#{fichaPredial.predio.numDormitorios}" integerValidate="true"
+                                 next="frmViviendaCensal:numEspaciosDuchas:numEspaciosDuchas-form" readonly="#{!fichaPredial.estaEdificado()|| !fichaPredial.editable}"/>
+
+                <cs:compInputSelect id="aguaProv" bind="#{fichaPredial.servicios.abastAgua}" catalogo="predio-abastecimiento_agua"
+                                    disabled="#{!fichaPredial.estaEdificado()|| !fichaPredial.editable}"
+                                    label="(*) Agua Proviene:" defaultValue="#{6}" next="frmViviendaCensal:aguarecb:predio-agua_recibe-input"/>
+                <cs:compInputSelect id="aguarecb" bind="#{fichaPredial.servicios.abastAguaRecibe}" catalogo="predio-agua_recibe"
+                                    disabled="#{!fichaPredial.estaEdificado()|| !fichaPredial.editable}"
+                                    label="(*) Agua Recibe:" defaultValue="#{2}" next="frmViviendaCensal:elimiexcrt:predio-evac_aguas_serv-input"/>
+                <cs:decorateForm id="numEspaciosDuchas" label="(*) Espacios Para Bañarse o Duchas:" bind="#{fichaPredial.predio.numEspaciosBanios}" integerValidate="true"
+                                 next="frmViviendaCensal:numHabitantes:numHabitantes-form" readonly="#{!fichaPredial.estaEdificado()|| !fichaPredial.editable}"/>
+                <cs:decorateForm id="numHabitantes" label="(*) Numero de Habitantes:" bind="#{fichaPredial.predio.habitantes}" integerValidate="true"
+                                 next="frmViviendaCensal:numHogares:numHogares-form" readonly="#{!fichaPredial.estaEdificado()|| !fichaPredial.editable}"/>
+
+                <cs:compInputSelect id="elimiexcrt" bind="#{fichaPredial.servicios.evacAguasServ}" catalogo="predio-evac_aguas_serv"
+                                    disabled="#{!fichaPredial.estaEdificado()|| !fichaPredial.editable}"
+                                    label="(*) Eliminacion Excretas:" defaultValue="#{4}" next="frmViviendaCensal:engprov:energia-electrica-proviene-input"/>
+                <cs:compInputSelect id="engprov" bind="#{fichaPredial.servicios.abasteElectrico}" catalogo="energia-electrica-proviene"
+                                    disabled="#{!fichaPredial.estaEdificado()|| !fichaPredial.editable}"
+                                    label="Energia Elecrtica Proviene:" defaultValue="#{5}" next="frmViviendaCensal:elimBas:predio-recol_basura_medio-input"/>
+                <cs:decorateForm id="numHogares" label="(*) Numero de Hogares :" bind="#{fichaPredial.predio.numHogares}" integerValidate="true"
+                                 next="frmViviendaCensal:numCelus:numCelus-form" readonly="#{!fichaPredial.estaEdificado()|| !fichaPredial.editable}"/>
+                <cs:decorateForm id="numCelus" label="(*) Numero de Telefonos Celulares :" bind="#{fichaPredial.predio.numCelulares}" integerValidate="true"
+                                 next="frmViviendaCensal:poseeTalfConv_input" readonly="#{!fichaPredial.estaEdificado()|| !fichaPredial.editable}"/>
+
+                <cs:compInputSelect id="elimBas" bind="#{fichaPredial.servicios.recolBasura}" catalogo="predio-recol_basura_medio"
+                                    disabled="#{!fichaPredial.estaEdificado()|| !fichaPredial.editable}"
+                                    label="Eliminacion de basura:" defaultValue="#{7}" next="frmViviendaCensal:tenecvivi:predio-tenencia_vivienda-input"/>
+                <cs:compInputSelect id="tenecvivi" bind="#{fichaPredial.predio.tenenciaVivienda}" catalogo="predio-tenencia_vivienda"
+                                    disabled="#{!fichaPredial.estaEdificado()|| !fichaPredial.editable}"
+                                    label="(*) Tenencia de Vivienda:" defaultValue="#{7}" next="frmViviendaCensal:num_habitaciones:num_habitaciones-form"/>
+                <p:selectBooleanCheckbox id="poseeTalfConv" value="#{fichaPredial.predio.vivCencalPoseeTelfConvencional}"
+                                         disabled="#{!fichaPredial.estaEdificado() || !fichaPredial.editable}">
+                    <h:outputText value="(*) Posee Telefono Convencional:" style="font-weight: bolder"/>
+                </p:selectBooleanCheckbox>
+                <p:selectBooleanCheckbox value="#{fichaPredial.predio.vivCencalServInternet}" disabled="#{!fichaPredial.estaEdificado() || !fichaPredial.editable}">
+                    <h:outputText value="(*) Servicio de Internet:" style="font-weight: bolder"/>
+                </p:selectBooleanCheckbox>
+            </p:panelGrid>
+        </p:fieldset>
+    </h:panelGroup>
+</h:form>
+</html>

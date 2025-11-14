@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces"
+>
+
+<h:head>
+    <ui:include src="./../app/_styles.xhtml"></ui:include>
+</h:head>
+
+<h:body styleClass="login-body">
+    <h:form id="formDlgLazyServidor" prependId="false">
+        <center>
+            <p:dataTable id="dtServidor" widgetVar="dtServidor" var="ser" value="#{dlgServidorLazyMB.lazy}"
+                         lazy="true" style="width: 90%" filterEvent="enter"
+                         rows="10" paginator="true" paginatorPosition="bottom"
+                         paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         rowsPerPageTemplate="10, 20, 30"
+                         rowKey="#{ser.id}"
+                         emptyMessage="No existen servidores con el criterio de búsqueda especificado">
+                <f:facet name="header">
+                    Listado de servidores públicos
+                </f:facet>
+                <p:column headerText="Identificación" style="width: 16%;text-align: center"
+                          filterBy="#{ser.persona.numIdentificacion}" filterMatchMode="contains">
+                    <h:outputText value="#{ser.persona.numIdentificacion}"/>
+                </p:column>
+                <p:column headerText="Nombre" filterMatchMode="contains" style="width: 22%;"
+                          filterBy="#{ser.persona.nombreCompleto}">
+                    <h:outputText value="#{ser.persona.nombreCompleto}"/>
+                </p:column>
+                <p:column headerText="Cargo" style="width: 22%;"
+                >
+                    <h:outputText value="#{ser.cargo}"/>
+                </p:column>
+                <p:column headerText="Ingreso" style="width: 10%; ">
+                    <h:outputText value="#{ser.ingreso}">
+                        <f:convertDateTime pattern="yyyy-MM-dd"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Salida" style="width: 10%;">
+                    <h:outputText value="#{ser.salida}">
+                        <f:convertDateTime pattern="yyyy-MM-dd"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Estado" style="width: 10%;text-align: center" filterBy="#{ser.estado}">
+                    <h:outputText value="#{ser.estado}"/>
+                </p:column>
+                <p:column headerText="Acción" style="text-align: center; width: 10%;">
+                    <p:commandLink actionListener="#{dlgServidorLazyMB.closeSer(ser)}"
+                                   title="Seleccionar">
+                        <i class="fa fa-plus-circle" style="font-size: 1.5em; margin-right: 8px;"></i>
+                    </p:commandLink>
+                </p:column>
+            </p:dataTable>
+        </center>
+    </h:form>
+</h:body>
+</html>

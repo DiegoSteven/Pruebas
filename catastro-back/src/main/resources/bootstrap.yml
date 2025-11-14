@@ -1,0 +1,19 @@
+spring:
+  application:
+    name: modulo-catastro
+  profiles:
+    active: dev
+    config:
+      uri: ${SPRING_CLOUD_CONFIG_URI:http://localhost:8888}
+
+  jackson:
+    default-property-inclusion: non_null
+
+config:
+  security:
+    oauth:
+      jwt:
+        key: yeq74MX9ZS6dp2kvR44ZQW6T8xGC66527pKszyb9Kp2EeC6wRaR25G6j28nvJCqn
+        client: wsIbarra
+        secret: ibarra-origamigt
+        expiration: 86400000

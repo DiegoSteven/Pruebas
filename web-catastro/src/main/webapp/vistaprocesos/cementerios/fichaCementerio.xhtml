@@ -1,0 +1,274 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="primefaces"
+                xmlns:f="jakarta.faces.core"
+                xmlns:pe="primefaces.extensions"
+                xmlns:dialog="jakarta.faces.composite/dialog">
+    <ui:define name="title">
+        Ficha de Cementerio
+    </ui:define>
+    <ui:param name="tittle" value="#{fichaCementerio.titulo}" />
+    <ui:define name="content">
+        <h:form id="formMain" prependId="false">
+            <p:growl id="message" showDetail="true"/>
+            <h:panelGrid columns="1">
+                <p:panel header="Datos del Predio" toggleable="true">
+                    <p:panelGrid columns="4" layout="grid" styleClass="ui-panelgrid-blank form-group" 
+                                 style="font-weight: bolder;font-size: 16px;margin: 0 auto;">
+                        <p:outputLabel value="Nro Predio:" />
+                        <p:inputText value="#{fichaCementerio.cementerio.predio.numPredio}" readonly="true" />
+                        <p:outputLabel value="Clave Catastral:" />
+                        <p:inputText value="#{fichaCementerio.cementerio.predio.claveCat}" readonly="true" 
+                                     style="width: 250px;"/>
+                        <!--<p:commandButton value="Seleccionar Predio" icon="fa fa-search" style="width:  200px;" />-->
+                    </p:panelGrid>
+                    <p:panelGrid columns="10" >
+                        <dialog:customImputText label="Provincia:" readonly="true"
+                                                value="#{fichaCementerio.completarCeros(fichaCementerio.cementerio.predio.provincia, 2)}"/>
+                        <dialog:customImputText label="Cantón:" readonly="true"
+                                                value="#{fichaCementerio.completarCeros(fichaCementerio.cementerio.predio.canton, 2)}"/>
+                        <dialog:customImputText label="Parroquia:" readonly="true"
+                                                value="#{fichaCementerio.completarCeros(fichaCementerio.cementerio.predio.parroquia, 2)}"/>
+                        <dialog:customImputText label="Zona:" readonly="true"
+                                                value="#{fichaCementerio.completarCeros(fichaCementerio.cementerio.predio.zona, 1)}"/>
+                        <dialog:customImputText label="Sector:" readonly="true"
+                                                value="#{fichaCementerio.completarCeros(fichaCementerio.cementerio.predio.sector, 1)}"/>
+                        <dialog:customImputText label="Mz.:" readonly="true"
+                                                value="#{fichaCementerio.completarCeros(fichaCementerio.cementerio.predio.mz, 3)}"/>
+                        <dialog:customImputText label="Lote:" readonly="true"
+                                                value="#{fichaCementerio.completarCeros(fichaCementerio.cementerio.predio.lote, 3)}"/>
+                        <dialog:customImputText label="Bloque:" readonly="true"
+                                                value="#{fichaCementerio.completarCeros(fichaCementerio.cementerio.predio.bloque, 3)}"/>
+                        <dialog:customImputText label="Piso:" readonly="true"
+                                                value="#{fichaCementerio.completarCeros(fichaCementerio.cementerio.predio.piso, 3)}"/>
+                        <dialog:customImputText label="Unidad:" readonly="true"
+                                                value="#{fichaCementerio.completarCeros(fichaCementerio.cementerio.predio.unidad, 3)}"/>
+                    </p:panelGrid><br/><br/>
+                    <p:fieldset legend="Ubicación Grafica del predio o lote" toggleable="true" collapsed="true">
+                        <center>
+                            <p:commandLink type="text/html" immediate="true" 
+                                           actionListener="#{fichaCementerio.redirecGeoportal(fichaCementerio.cementerio.predio.claveCat)}">
+                                <p:graphicImage alt="Ubicación Gráfica" value="#{appConfig.imagePredio}" width="900" cache="false" 
+                                                style="border-radius: 2px 2px 2px 2px; box-shadow: 6px 10px 10px -6px black;border: 1px solid #6161614d;">
+                                    <f:param id="a" name="codigoCat" value="#{fichaCementerio.cementerio.predio.claveCat}"/>
+                                    <!--<f:param id="a1" name="idPredioTx" value="# {fichaPredial.predioGraficoServ.predio.gid}" />-->
+                                    <f:param id="b" name="esPh" value="#{fichaCementerio.cementerio.predio.propiedadHorizontal}"/>
+                                </p:graphicImage>
+                            </p:commandLink>
+                        </center>
+                    </p:fieldset>
+                </p:panel>
+                <p:panel header="Datos de la Bóveda, Nicho o Piso" >
+                    <h:panelGrid columns="8" style="font-weight: bolder;font-size: 16px; width: 100%;">
+                        <p:outputLabel value="Lugar:" />
+                        <p:selectOneMenu value="#{fichaCementerio.cementerio.cemLugar}" 
+                                         style="width: 90%;" converter="#{utilConverter}" >
+                            <f:selectItem itemLabel="Seleccionar..." itemValue="#{null}"/>
+                            <f:selectItems value="#{fichaCementerio.lugares}" var="cemlug" 
+                                           itemLabel="#{cemlug.descripcion}" itemValue="#{cemlug}" />
+                            <p:ajax process="@this" />
+                        </p:selectOneMenu>
+                        <p:outputLabel value="Sector:" />
+                        <p:selectOneMenu value="#{fichaCementerio.cementerio.cemSector}" 
+                                         style="width: 90%;" converter="#{utilConverter}" >
+                            <f:selectItem itemLabel="Seleccionar..." itemValue="#{null}"/>
+                            <f:selectItems value="#{fichaCementerio.sectores}" var="cemsec" 
+                                           itemLabel="#{cemsec.descripcion}" itemValue="#{cemsec}" />
+                            <p:ajax process="@this" />
+                        </p:selectOneMenu>
+                        <p:outputLabel value="Tipo:" />
+                        <p:selectOneMenu value="#{fichaCementerio.cementerio.cemTipo}" 
+                                         style="width: 90%;" converter="#{utilConverter}" >
+                            <f:selectItem itemLabel="Seleccionar..." itemValue="#{null}"/>
+                            <f:selectItems value="#{fichaCementerio.tipos}" var="cemtip" 
+                                           itemLabel="#{cemtip.descripcion}" itemValue="#{cemtip}" />
+                            <p:ajax process="@this" />
+                        </p:selectOneMenu>
+                        <p:outputLabel value="Ocupado:" />
+                        <p:selectOneMenu value="#{fichaCementerio.cementerio.ocupado}" style="width: 90%;">
+                            <f:selectItem itemLabel="SI" itemValue="#{true}"/>
+                            <f:selectItem itemLabel="NO" itemValue="#{false}"/>
+                            <p:ajax process="@this" />
+                        </p:selectOneMenu>
+                        <p:outputLabel value="Código:" />
+                        <p:inputText value="#{fichaCementerio.cementerio.codigo}" style="width: 90%;"/>
+                        <p:outputLabel value="Fecha Compra:" />
+                        <p:calendar value="#{fichaCementerio.cementerio.fechaCompra}" pattern="dd-MM-yyyy" 
+                                    style="width: 90%;" />
+                        <p:outputLabel value="Manzana:" />
+                        <p:inputText value="#{fichaCementerio.cementerio.cem_manzana}" style="width: 90%;" />
+                        <p:outputLabel value="Calle:" />
+                        <p:inputText value="#{fichaCementerio.cementerio.cem_calle}" style="width: 90%;"/>
+                        <p:outputLabel value="Número:" />
+                        <p:inputText value="#{fichaCementerio.cementerio.cem_numero}" style="width: 90%;"/>
+                        <p:outputLabel value="Dimensiones:" />
+                        <p:inputText value="#{fichaCementerio.cementerio.cem_dimensiones}" style="width: 90%;"/>
+                        <p:outputLabel value="Superficie:" />
+                        <p:inputText value="#{fichaCementerio.cementerio.cem_superficie}" style="width: 90%;"/>
+                        <p:outputLabel value="Estado:" />
+                        <p:selectOneMenu value="#{fichaCementerio.cementerio.estado}" style="width: 90%;">
+                            <f:selectItem itemLabel="ACTIVO" itemValue="#{true}"/>
+                            <f:selectItem itemLabel="DE BAJA" itemValue="#{false}"/>
+                            <p:ajax process="@this" />
+                        </p:selectOneMenu>
+                    </h:panelGrid><br/><br/>
+                    <p:fieldset legend="Ubicación Grafica" toggleable="true" collapsed="true">
+                        <center>
+                            <p:commandLink type="text/html" immediate="true" 
+                                           actionListener="#{fichaCementerio.redirecGeoportal(fichaCementerio.cementerio.predio.claveCat)}" >
+                                <p:graphicImage alt="Ubicación Gráfica" value="#{appConfig.imagePredio}" width="900" cache="false" 
+                                                style="border-radius: 2px 2px 2px 2px; box-shadow: 6px 10px 10px -6px black;border: 1px solid #6161614d;">
+                                    <f:param id="c" name="codigoCat" value="#{fichaCementerio.cementerio.predio.claveCat}"/>
+                                    <!--<f:param id="c1" name="idPredioTx" value="# {fichaPredial.predioGraficoServ.predio.gid}" />-->
+                                    <f:param id="d" name="esPh" value="#{fichaCementerio.cementerio.predio.propiedadHorizontal}"/>
+                                </p:graphicImage>
+                            </p:commandLink>
+                        </center>
+                    </p:fieldset>
+                </p:panel>
+                <p:panel header="Fotos del Nicho o Bóveda" id="panelFotos" toggleable="true">
+                    <center>
+                        <p:commandButton value="Agregar Foto" icon="ui-icon-plus" update="panelFotos" 
+                                         actionListener="#{fichaCementerio.showDlgFoto()}" />
+                    </center><br/>
+                    <p:dataGrid var="photo" value="#{fichaCementerio.fotos}" columns="3" layout="grid" 
+                                rows="3" paginator="true" paginatorAlwaysVisible="false" rowsPerPageTemplate="3,6,9" 
+                                paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+                        <p:panel header="#{photo.nombre}" style="text-align:center; border: 0px;">
+                            <h:panelGrid columns="1" style="width:100%">
+                                <p:graphicImage url="#{photo.url}" style="width: 250px; height: 250px" cache="false" />
+                                <h:outputText value="#{photo.nombre}" />
+                                <p:commandLink update="frmFotos, dlgFoto" oncomplete="PF('dlgFoto').show();" title="Ver">
+                                    <h:outputText styleClass="ui-icon ui-icon-search" style="margin:0 auto;" />
+                                    <f:setPropertyActionListener value="#{photo}" target="#{fichaCementerio.foto}" />
+                                </p:commandLink>
+                            </h:panelGrid>
+                        </p:panel>
+                    </p:dataGrid>
+                </p:panel>
+                <p:panel header="Documentos Adjuntos" id="panelDocs" toggleable="true" >
+                    <center>
+                        <p:commandButton value="Agregar Documento" icon="ui-icon-plus" update="panelDocs" 
+                                         actionListener="#{fichaCementerio.showDlgDocumento()}"/>
+                    </center><br/>
+                    <center>
+                        <p:dataTable value="#{fichaCementerio.documentos}" var="doc1" reflow="true" paginator="true"
+                                     rows="5" paginatorPosition="top" lazy="true" id="dtDocumentos" 
+                                     style="width: 60%" paginatorAlwaysVisible="false" 
+                                     rowsPerPageTemplate="5,10,15" emptyMessage="No se encontraron registros">
+                            <p:column headerText="Descripcion">
+                                <h:outputText value="#{doc1.descripcion}" />
+                            </p:column>
+                            <p:column headerText="Tipo de Documento">
+                                <h:outputText value="#{doc1.contentType}" />
+                            </p:column>
+                            <p:column headerText="Nombre del Documento">
+                                <h:outputText value="#{doc1.nombre}"/>
+                            </p:column>
+                            <p:column headerText="Fecha Ingreso" style="width: 20%">
+                                <h:outputText value="#{doc1.fechaCarga}">
+                                    <f:convertDateTime pattern="dd/MM/YYYY HH:mm"/>
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="Opciones." style="text-align: center; width: 12%">
+                                <p:commandLink title="Mostrar documento" actionListener="#{documentos.showDocumento(doc1.fileOid, doc1.contentType)}">
+                                    <i class="fa fa-folder-open" style="font-size: 1.3em; margin-right: 4px; color: blue;"></i>
+                                </p:commandLink>
+                                <p:spacer width="10" />
+                                <p:commandLink title="Descargar documento" actionListener="#{documentos.downloadDoc(doc1.fileOid, doc1.contentType)}">
+                                    <i class="fa fa-download" style="font-size: 1.3em; margin-right: 4px; color: green;"></i>
+                                </p:commandLink>
+                                <p:spacer width="10" />
+                                <p:commandLink title="Eliminar documento" actionListener="#{fichaCementerio.inactivarDoc(doc1)}"
+                                               update="dtDocumentos" rendered="#{userSession.isAdmin}">
+                                    <i class="fa fa-fw fa-trash-o" style="font-size: 1.3em; margin-right: 4px; color: red;"></i>
+                                </p:commandLink>
+                            </p:column>
+                        </p:dataTable>
+                    </center>
+                </p:panel><br/><br/>
+                <p:panel rendered="#{fichaCementerio.editar}">
+                    <center>
+                        <p:commandButton value="GUARDAR CAMBIOS" icon="fa fa-save" process="@this" 
+                                         actionListener="#{fichaCementerio.guardarCambios()}"
+                                         update="formMain" style="margin: 0 auto;width: 200px;">
+                            <p:confirm header="Confirmación" message="¿Está usted seguro de guardar los cambios?" 
+                                       icon="pi pi-exclamation-triangle"/>
+                        </p:commandButton>
+                    </center>
+                </p:panel>
+            </h:panelGrid>
+        </h:form>
+
+        <p:dialog id="dlgSubida" widgetVar="dlgSubida" modal="true" header="Carga de Fotos" 
+                  width="50%" height="300" closable="true" closeOnEscape="true" >
+            <h:form id="frmSubFotos">
+                <p:fileUpload id="uploadPhoto" listener="#{fichaCementerio.handleFileUpload}"
+                              multiple="true" fileLimitMessage="Maximo 20 archivos"
+                              mode="advanced" update=":formMain:panelFotos"
+                              uploadLabel="Subir" invalidFileMessage="Archivo no permitido"
+                              cancelLabel="Cancelar" invalidSizeMessage="Archivo demasiado grande"
+                              label="Seleccionar" sizeLimit="550000000" immediate="true"
+                              sequential="true" process="@this" 
+                              fileLimit="20" allowTypes="/(\.|\/)(gif|jpe?g|png)$/" />
+            </h:form>
+        </p:dialog>
+
+        <p:dialog id="dlgFoto" widgetVar="dlgFoto" appendTo="@(body)" modal="true" position="top"
+                  width="60%" height="600" closable="true" closeOnEscape="true" blockScroll="false"
+                  resizable="true"  maximizable="true" header="Foto: #{fichaCementerio.foto.nombre}" >
+            <h:form id="frmFotos">
+                <div align="center">
+                    <p:commandLink onclick="PF('rotateAndResizeWidget').rotateLeft(90); return false;">
+                        <i class="fa fa-reply" style="font-size: 2.5em; margin-right: 4px; color: green;"/>
+                    </p:commandLink>
+                    <p:commandLink onclick="PF('rotateAndResizeWidget').rotateRight(90); return false;">
+                        <i class="fa fa-share" style="font-size: 2.5em; margin-right: 4px; color: green;"/>
+                    </p:commandLink>
+                    <p:commandLink onclick="PF('rotateAndResizeWidget').scale(1.05); return false;">
+                        <i class="fa fa-search-plus" style="font-size: 2.5em; margin-right: 4px; color: green;"/>
+                    </p:commandLink>
+                    <p:commandLink onclick="PF('rotateAndResizeWidget').scale(0.95); return false;">
+                        <i class="fa fa-search-minus" style="font-size: 2.5em; margin-right: 4px; color: green;"/>
+                    </p:commandLink>
+                    <p:commandLink title="Eliminar foto" update=":formMain:panelFotos" 
+                                   actionListener="#{fichaCementerio.inactivarFoto()}" oncomplete="PF('dlgFoto').hide()">
+                        <i class="fa fa-fw fa-trash" style="font-size: 2.5em; margin-right: 4px; color: green;"/>
+                    </p:commandLink>
+                </div>
+                <div align="center">
+                    <p:graphicImage id="myImage" url="#{fichaCementerio.foto.url}" 
+                                    alt="Descripcion: #{fichaCementerio.foto.descripcion}" 
+                                    title="#{fichaCementerio.foto.nombre}" style="height: 75%"/>
+                    <pe:imageRotateAndResize id="rotateAndResize" for="myImage" widgetVar="rotateAndResizeWidget"/>
+                </div>
+            </h:form>
+        </p:dialog>
+
+        <p:dialog id="dlgSubirDoc" widgetVar="dlgSubirDoc" header="Carga de Documentos" appendTo="@(body)" 
+                  height="200" width="450" responsive="true" closable="true" closeOnEscape="true" modal="true" >
+            <h:form id="frmSubirDoc">
+                <p:outputLabel value="Seleccione el Tipo de Documento:" style="font-size: 18px; font-weight: bold;" /> <br/>
+                <p:selectOneMenu value="#{fichaCementerio.documento.descripcion}">
+                    <f:selectItem itemLabel="Seleccione..." itemValue="#{null}" />
+                    <f:selectItem itemLabel="Planimetria" itemValue="Planimetria" />
+                    <f:selectItem itemLabel="Escritura" itemValue="Escritura" />
+                    <f:selectItem itemLabel="Documento" itemValue="Documento" />
+                    <f:selectItem itemLabel="Foto" itemValue="Foto" />
+                    <p:ajax process="@this" />
+                </p:selectOneMenu> <br/> <br/>
+                <p:outputLabel value="Seleccione el Documento a Adjuntar:" style="font-size: 18px; font-weight: bold;" />
+                <p:fileUpload listener="#{fichaCementerio.handleFileUploadDoc}" dragDropSupport="false" 
+                              multiple="false" mode="advanced" update=":formMain:panelDocs" 
+                              uploadLabel="Subir" cancelLabel="Cancelar"
+                              label="Seleccionar" skinSimple="true"
+                              sizeLimit="350000000" sequential="true"
+                              fileLimit="10" allowTypes="/(\.|\/)(pdf|xlsx|docx|xls|doc|dwg)$/" />
+            </h:form>
+        </p:dialog>
+
+    </ui:define>
+</ui:composition>

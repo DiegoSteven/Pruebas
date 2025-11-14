@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:p="primefaces"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+
+<h:form id="frmEdificaciones">
+    <style type="text/css">
+        .colored {
+            background-color: orange !important;
+        }
+    </style>
+    <p:tabView id="tvEdificaciones" prependId="false">
+        <p:tab id="edif" title="Caracteristicas de la construccion/Bloques">
+            <div align="right">
+                <!--rendered="false" disabled="#{(fichaPredial.esPh() and !fichaPredial.predio.extras.tieneAumentoph) and not empty fichaPredial.bloqueGis}"-->
+                <p:commandButton id="btnAgregarBloque" value="Agregar Bloque" actionListener="#{fichaPredial.bloque(null)}"
+                                 rendered="false" disabled="#{(fichaPredial.esPh() and !fichaPredial.predio.extras.tieneAumentoph) and not empty fichaPredial.bloqueGis}">
+                    <p:ajax event="dialogReturn" listener="#{fichaPredial.procesarBloque}"
+                            update="frmEdificaciones:dtBloques, frmDatosPredio:tvUbicacion:fdsAreas, frmDatosPredio:tvUbicacion:fdsAvaluos"/>
+                </p:commandButton>
+                <!-- INGRESO DE BLOQUENUEVO-->
+                <p:commandButton id="btnAgregarBloque1" value="Agregar Bloque" actionListener="#{fichaPredial.bloque(null)}"
+                                 rendered="#{fichaPredial.esTarea}" disabled="#{fichaPredial.esPh() and !fichaPredial.predio.extras.tieneAumentoph}">
+                    <p:ajax event="dialogReturn" listener="#{fichaPredial.procesarBloque}"
+                            update="frmEdificaciones:dtBloques, frmEdificaciones:geoBloques, frmDatosPredio:tvUbicacion:fdsAreas, frmDatosPredio:tvUbicacion:pgAvaluos"/>
+                </p:commandButton>
+            </div>
+
+            <p:dataTable value="#{fichaPredial.bloqueGis}" var="geob" paginator="true"
+                         rendered="#{not empty fichaPredial.bloqueGis}" class="Wid40"
+                         paginatorAlwaysVisible="false" paginatorPosition="top" rows="5"
+                         rowsPerPageTemplate="5, 10, 20, 30" id="geoBloques" emptyMessage="No se encontraron registros"
+                         selectionMode="single" selection="#{fichaPredial.geoBloqueSeleccionado}" rowKey="#{geob.gid}">
+                <f:facet name="header">Bloque Nuevos</f:facet>
+                <p:column headerText="Ident">
+                    #{geob.gid}
+                </p:column>
+                <p:column headerText="Num. bloque">
+                    #{geob.numBloq}
+                </p:column>
+                <p:column headerText="Num. pisos">
+                    #{geob.orderNiveles.size()}
+                </p:column>
+                <p:column headerText="Área bloque." width="25%">
+                    <h:outputLabel value="#{geob.areaBloque}">
+                        <f:convertNumber minFractionDigits="2" maxFractionDigits="2"/>
+                    </h:outputLabel>
+                </p:column>
+            </p:dataTable>
+            <br/>
+            <p:dataTable value="#{fichaPredial.bloques}" var="bq1" paginator="true"
+                         paginatorAlwaysVisible="false" paginatorPosition="top" rows="10"
+                         rowsPerPageTemplate="5, 10, 20, 30" id="dtBloques" emptyMessage="No se encontraron registros"
+                         rowStyleClass="#{bq1.edicionGrafica? 'colored' : 'white'}">
+                <p:column headerText="Num. bloque">
+                    <p:outputLabel value="#{bq1.noEdificacion}"/>
+                </p:column>
+                <p:column headerText="Num. pisos">
+                    <p:outputLabel value="#{bq1.numPisos}"/>
+                </p:column>
+                <p:column headerText="Condición fisica">
+                    <p:outputLabel value="#{bq1.condicionFisica.valor}"/>
+                </p:column>
+                <p:column headerText="Valor Cultural">
+                    <p:outputLabel value="#{bq1.valorCultural.valor}"/>
+                </p:column>
+                <p:column headerText="Estado Conservación">
+                    <p:outputLabel value="#{bq1.estadoConservacion.valor}"/>
+                </p:column>
+                <p:column headerText="Uso Construc.">
+                    <p:outputLabel value="#{bq1.usoConstructivoPiso.valor}"/>
+                </p:column>
+                <p:column headerText="Área bloque.">
+                    <p:outputLabel value="#{bq1.areaBloque}">
+                        <f:convertNumber minFractionDigits="2" maxFractionDigits="2"/>
+                    </p:outputLabel>
+                </p:column>
+                <p:column headerText="Avaluo.">
+                    <p:outputLabel value="#{bq1.extras.avaluo}"/>
+                </p:column>
+                <p:column headerText="Opciones" style="text-align: center">
+                    <p:commandLink title="Editar bloque" actionListener="#{fichaPredial.bloque(bq1)}" rendered="#{fichaPredial.editable}">
+                        <i class="fa fa-fw fa-pencil" style="font-size: 20px; margin-right: 4px; color: green"></i>
+                        <p:ajax event="dialogReturn" listener="#{fichaPredial.procesarBloque}"
+                                update="frmEdificaciones:dtBloques, frmDatosPredio:tvUbicacion:fdsAvaluos, frmDatosPredio:tvUbicacion:pgAvaluos, frmEdificaciones:dtBloques"/>
+                    </p:commandLink>
+                    <p:commandLink title="Ver bloque" action="#{fichaPredial.bloque(bq1)}" actionListener="#{fichaPredial.setVer(true)}">
+                        <i class="fa fa-folder " style="font-size: 20px;color:#0288d1 "></i>
+                    </p:commandLink>
+                    <p:spacer width="5"/>
+                    <p:commandLink title="Eliminar bloque" action="#{fichaPredial.setObjectoEliminar(bq1)}" rendered="#{fichaPredial.editable}"
+                                   update="frmEdificaciones:dtBloques,frmCaracSolar:fieldCaract, frmDatosPredio:tvUbicacion:fdsAvaluos, frmDatosPredio:tvUbicacion:pgAvaluos"
+                                   actionListener="#{fichaPredial.observacionesEliminar(4)}">
+                        <i class="fa fa-trash " style="font-size: 20px; color: red"></i>
+                    </p:commandLink>
+                </p:column>
+            </p:dataTable> <br/>
+        </p:tab>
+        <p:tab title="Tipo de Obra o Inst. Especiales (Obras internas o complementarias)">
+            <br/>
+            <div dir="rtl">
+                <p:commandButton value="Agregar Obras" icon="ui-icon-plus" actionListener="#{fichaPredial.obraInterna(null)}" style="margin-top: 5px; margin-right: 5px;"
+                                 rendered="#{fichaPredial.esTarea}">
+                    <p:ajax event="dialogReturn" listener="#{fichaPredial.procesarObraInterna}"
+                            update="frmEdificaciones:dtObrasInternas, frmDatosPredio:tvUbicacion:fdsAreas, frmDatosPredio:tvUbicacion:fdsAvaluos"/>
+                </p:commandButton>
+            </div>
+            <br/>
+            <div class="card">
+                #{fichaPredial.predioGraficoServ.obrasInternasModels}
+                <p:dataTable value="#{fichaPredial.predioGraficoServ.obrasInternasModels}" var="geoob1" paginator="true"
+                             paginatorAlwaysVisible="false" paginatorPosition="top" rows="5" lazy="false"
+                             rowsPerPageTemplate="5, 10, 20, 30" id="geoObraInter" emptyMessage="No se encontraron registros"
+                             selectionMode="single" selection="#{fichaPredial.geoObraInterna}" rowKey="#{geoob1.gid}">
+                    <f:facet name="header">Obras Internas Nuevas</f:facet>
+                    <p:column headerText="Ident">
+                        #{geoob1.gid}
+                    </p:column>
+                    <p:column headerText="Codigo Obra">
+                        #{geoob1.codigoObra}
+                    </p:column>
+                    <p:column headerText="Nombre Obra">
+                        #{geoob1.nombre}
+                    </p:column>
+                    <p:column headerText="Área bloque." width="25%">
+                        <h:outputLabel value="#{geoob1.area}">
+                            <f:convertNumber minFractionDigits="2" maxFractionDigits="2"/>
+                        </h:outputLabel>
+                    </p:column>
+                </p:dataTable>
+            </div>
+            <p:dataTable id="dtObrasInternas" value="#{fichaPredial.obrasInternas}" var="obin" reflow="true" paginator="true" rows="5" paginatorPosition="bottom"
+                         style="width: 100%" emptyMessage="No se encontraron registros">
+                <p:column headerText="Tipo Obra">
+                    <h:outputText value="#{obin.tipo.valor}"/>
+                </p:column>
+                <p:column headerText="Material">
+                    <h:outputText value="#{obin.material.valor}"/>
+                </p:column>
+                <p:column headerText="Cantidad">
+                    <h:outputText value="#{obin.cantidad}"/>
+                </p:column>
+                <p:column headerText="Estado Conservación">
+                    <h:outputText value="#{obin.conservacion.valor}"/>
+                </p:column>
+                <p:column headerText="Edad">
+                    <h:outputText value="#{obin.edad.valor}"/>
+                </p:column>
+                <p:column headerText="Avaluo.">
+                    <p:outputLabel value="#{obin.avaluo}"/>
+                </p:column>
+                <p:column headerText="Acción" style="text-align: center">
+                    <p:commandLink actionListener="#{fichaPredial.obraInterna(obin)}" rendered="#{fichaPredial.editable}">
+                        <i class="fa fa-fw fa-pencil" style="font-size: 1.3em; margin-right: 4px; color: green;"></i>
+                        <p:ajax event="dialogReturn" listener="#{fichaPredial.procesarObraInterna}"
+                                update="frmEdificaciones:dtObrasInternas, frmDatosPredio:tvUbicacion"/>
+                    </p:commandLink>
+                    <p:spacer width="10"/>
+                    <p:commandLink action="#{fichaPredial.setObjectoEliminar(obin)}" rendered="#{fichaPredial.editable}"
+                                   update="frmEdificaciones:dtObrasInternas, frmDatosPredio:tvUbicacion"
+                                   actionListener="#{fichaPredial.observacionesEliminar(5)}">
+                        <i class="fa fa-trash" style="font-size: 20px; color: #0288d1"></i>
+                    </p:commandLink>
+                </p:column>
+            </p:dataTable><br/>
+        </p:tab> </p:tabView>
+
+</h:form>
+</html>

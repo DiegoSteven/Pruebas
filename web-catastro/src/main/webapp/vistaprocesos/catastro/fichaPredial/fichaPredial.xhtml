@@ -1,0 +1,113 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html" xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="primefaces"
+                xmlns:dlg="jakarta.faces.composite/dialog">
+
+    <ui:define name="title">Ficha Predial</ui:define>
+    <ui:param name="tittle" value="Ficha Predial"/>
+
+    <ui:define name="content">
+        <div>
+            <h:panelGroup rendered="#{not empty fichaPredial.observacionRestricciones}" style="border: 0 !important">
+                <ui:repeat value="#{fichaPredial.observacionRestricciones}" var="d1" rendered="#{fichaPredial.observacionRestricciones ne null}">
+                    <i class="fa fa-lock" style="color: darkred; font-size: 1.5em"/>
+                    <p:outputLabel value="#{d1}" class="Fs18 FontBold" style="color: darkred; text-transform: uppercase" escape="false"/><br/>
+                </ui:repeat>
+            </h:panelGroup>
+        </div>
+        <div align="left">
+            <p:panelGrid id="datosGenerales" layout="grid" columns="3" style="width: 100%">
+                <h:outputText value="No. Predio/Código Único : #{fichaPredial.predio.numPredio}" style="font-weight: bolder"/>
+                <h:outputText id="labelClavaCat" value="Clave Catastral: #{fichaPredial.claveCatastralCompleta()}" style="font-weight: bolder; font-size: 18px; "/>
+                <h:panelGroup>
+                    <p:commandButton value="Completar edición" action="#{fichaPredial.showDialogObservaciones(3)}" rendered="#{fichaPredial.esTarea}"
+                                     update="compObsv:dlgObs,confirmId" class="green-button" icon="fa fa-edit"/>
+                    <p:spacer width="5"/>
+                    <p:commandButton value="Editar datos" action="#{fichaPredial.setEditable(true)}" rendered="#{fichaPredial.esTareaAp}" update="tdatos" styleClass="purple-btn"
+                                     icon="fa fa-edit"/>
+                    <p:spacer width="5"/>
+                    <p:commandButton value="Aprobar" action="#{fichaPredial.showDialogObservaciones(2)}" rendered="#{fichaPredial.esTareaAp}" update="compObsv:dlgObs,confirmId"
+                                     class="green-button" icon="fa fa-check"/>
+                    <p:spacer width="5"/>
+                    <p:commandButton value="Rechazar" action="#{fichaPredial.showDialogObservaciones(1)}" rendered="#{fichaPredial.esTareaAp}" update="compObsv:dlgObs,confirmId"
+                                     class="red-button" icon="fa fa-times"/>
+                    <p:spacer width="5"/>
+                    <p:commandButton value="Salir" actionListener="#{fichaPredial.salir()}" rendered="#{!fichaPredial.esTarea}" styleClass="brown-btn" icon="fa fa-sign-out"/>
+                </h:panelGroup>
+                <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" id="confirmId">
+                    <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes green-button" icon="ui-icon-check"/>
+                    <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no red-button" icon="ui-icon-close"/>
+                </p:confirmDialog>
+
+                <dlg:observaciones observaciones="#{fichaPredial.observaciones}" id="compObsv" actionButton="#{fichaPredial.guardarObservaciones()}" confirm="true"
+                                   confirmMessages="¿Está seguro de #{fichaPredial.tipoTarea eq 3 ? 'completar la edición alfanumérica del predio ?' : (fichaPredial.tipoTarea eq 1 ? 'rechazar la revisión ? ':'aprobar la revisión ?' ) }"
+                                   titulo="Observaciones de #{fichaPredial.tipoTarea eq 3 ? 'LA EDICIÓN ALFANUMÉRICA' : 'LA REVISIÓN' }"
+                                   requerido="#{fichaPredial.tipoTarea eq 1 ? true : false }"/>
+
+            </p:panelGrid>
+        </div>
+        <p:accordionPanel id="tdatos" style="width: 100%" prependId="false" cache="false">
+            <p:tab id="s1" title="#{fichaDefaultView.seccion1Title}" rendered="#{fichaDefaultView.seccion1Render}">
+                <ui:include src="#{fichaDefaultView.seccion1}"/>
+            </p:tab>
+            <p:tab id="s2" title="#{fichaDefaultView.seccion2Title}" rendered="#{fichaDefaultView.seccion2Render}">
+                <ui:include src="#{fichaDefaultView.seccion2}"/>
+            </p:tab>
+            <p:tab id="s3" title="#{fichaDefaultView.seccion3Title}" rendered="#{fichaDefaultView.seccion3Render}">
+                <ui:include src="#{fichaDefaultView.seccion3}"/>
+            </p:tab>
+            <p:tab id="s4" title="#{fichaDefaultView.seccion4Title}" rendered="#{fichaDefaultView.seccion4Render}">
+                <ui:include src="#{fichaDefaultView.seccion4}"/>
+            </p:tab>
+            <p:tab id="s5" title="#{fichaDefaultView.seccion5Title}" rendered="#{fichaDefaultView.seccion5Render}">
+                <ui:include src="#{fichaDefaultView.seccion5}"/>
+            </p:tab>
+            <p:tab id="s6" title="#{fichaDefaultView.seccion6Title}" rendered="#{fichaDefaultView.seccion6Render}">
+                <ui:include src="#{fichaDefaultView.seccion6}"/>
+            </p:tab>
+            <p:tab id="s7" title="#{fichaDefaultView.seccion7Title}" rendered="#{fichaDefaultView.seccion7Render}">
+                <ui:include src="#{fichaDefaultView.seccion7}"/>
+            </p:tab>
+            <p:tab id="s8" title="#{fichaDefaultView.seccion8Title}" rendered="#{fichaDefaultView.seccion8Render}">
+                <ui:include src="#{fichaDefaultView.seccion8}"/>
+            </p:tab>
+            <p:tab id="s10" title="Tabla de Analisis de Excedentes" rendered="true">
+                <div class="ui-g">
+                    <div class="card ui-g-4">
+                        <p:panelGrid id="pngTablaExcd" columns="2" columnClasses="ui-g-12 ui-md-6 ui-lg-5, ui-g-12 ui-md-6 ui-lg-7" layout="grid">
+                            <p:outputLabel for="@next" value="Área de Escritura" class="FontBold"/>
+                            <p:inputText value="#{fichaPredial.predio.catPredioS6.areaSolar}" class="Wid95 TexAlRight" readonly="true"/>
+                            <p:outputLabel for="@next" value="Área Vivienda o Desmenbrada" class="FontBold"/>
+                            <p:inputText value="#{fichaPredial.predio.catPredioS6.areaCons}" class="Wid95 TexAlRight" id="areaVivDes" readonly="true"/>
+                            <p:outputLabel for="@next" value="Área Levantamiento Planimetrico" class="FontBold"/>
+                            <p:inputText value="#{fichaPredial.predio.catPredioS4.areaGraficaLote}" class="Wid95 TexAlRight" id="areaLevPla" readonly="true"/>
+                            <p:outputLabel for="@next" value="Área Sobrante Excedente" class="FontBold"/>
+                            <p:inputText value="#{fichaPredial.predio.catPredioS4.areaMejora}" class="Wid95 TexAlRight FontBold" readonly="true"/>
+                            <p:outputLabel for="@next" value="Porcentaje de Excedente" class="FontBold"/>
+                            <p:inputText value="#{fichaPredial.predio.catPredioS4.superfice}" class="Wid95 TexAlRight FontBold" readonly="true"/>
+                            <p:outputLabel for="@next" value="Avaluo Solar" class="FontBold"/>
+                            <p:inputText value="#{fichaPredial.predio.avaluoSolar}" class="Wid95 TexAlRight FontBold" readonly="true"/>
+                            <p:outputLabel for="@next" value="Avaluo Construcción" class="FontBold"/>
+                            <p:inputText value="#{fichaPredial.predio.avaluoConstruccion}" class="Wid95 TexAlRight FontBold" readonly="true"/>
+                            <p:outputLabel for="@next" value="Avaluo Obras" class="FontBold"/>
+                            <p:inputText value="#{fichaPredial.predio.avaluoObraComplement}" class="Wid95 TexAlRight FontBold" readonly="true"/>
+                            <p:outputLabel for="@next" value="Avaluo Municipal" class="FontBold"/>
+                            <p:inputText value="#{fichaPredial.predio.avaluoMunicipal}" class="Wid95 TexAlRight FontBold" readonly="true"/>
+                            <p:outputLabel for="@next" value="Valor m2" class="FontBold"/>
+                            <p:inputText value="#{fichaPredial.predio.catPredioS6.lindEscNorteCon}" class="Wid95 TexAlRight" id="valorM2" readonly="true"/>
+                            <p:outputLabel for="@next" value="Avalúo Terreno" class="FontBold"/>
+                            <p:inputText value="#{fichaPredial.predio.catPredioS6.lindEscSurCon}" class="Wid95 TexAlRight FontBold" id="AvalTerr" readonly="true"/>
+                            <p:outputLabel for="@next" value="Avalúo Total del Excedente" class="FontBold"/>
+                            <p:inputText value="#{fichaPredial.predio.catPredioS6.lindEscEsteCon}" class="Wid95 TexAlRight FontBold" readonly="true"/>
+                        </p:panelGrid>
+                    </div>
+                </div>
+            </p:tab>
+        </p:accordionPanel>
+
+        <ui:include src="_dialogs.xhtml"/>
+    </ui:define>
+</ui:composition>

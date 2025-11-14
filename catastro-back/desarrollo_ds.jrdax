@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<jdbcDataAdapter class="net.sf.jasperreports.data.jdbc.JdbcDataAdapterImpl">
+	<name>LATA</name>
+	<driver>org.postgresql.Driver</driver>
+	<username>erp_user</username>
+	<password>Ryt5hUeyU</password>
+	<url>jdbc:postgresql://172.16.84.103:5432/rentas</url>
+	<database></database>
+	<savePassword>true</savePassword>
+	<serverAddress></serverAddress>
+</jdbcDataAdapter>

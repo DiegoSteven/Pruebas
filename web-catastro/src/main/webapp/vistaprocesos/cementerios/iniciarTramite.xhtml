@@ -1,0 +1,123 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html" xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="primefaces"
+                xmlns:pe="primefaces.extensions"
+                xmlns:f="jakarta.faces.core"
+                xmlns:dlg="jakarta.faces.composite/dialog">
+    <ui:define name="title">Iniciar Trámite de Cementerio</ui:define>
+    <ui:param name="tittle" value="Iniciar Trámite de Cementerio" />
+    <ui:define name="content">
+        <h:form id="frmMain" prependId="false">
+
+            <p:fieldset legend="Tipo de transacción" toggleable="false" toggleSpeed="500" >
+                <p:panelGrid layout="grid" columns="2" class="Wid50 ui-panelgrid-blank">
+                    <h:panelGroup layout="block" >
+                        <p:outputLabel value="Tipo de transacción:" for="tipoTransaccion" class="DispBlock Wid100 FontBold"/>
+                        <p:selectOneMenu id="tipoTransaccion" value="#{iniciarTramiteCementerio.transaccionSeleccionada}" 
+                                         required="true" filter="true" filterMatchMode="startsWith" autoWidth="false" 
+                                         style="width: 250px;" >
+                            <f:selectItem itemLabel="Seleccione..." itemValue="#{null}"/>
+                            <f:selectItems value="#{iniciarTramiteCementerio.transacciones}" var="t" 
+                                           itemLabel="#{t.tipoTransaccion}"
+                                           itemValue="#{t.transaccionCode}" itemDescription="#{t.toolTip}"  />
+                            <p:ajax process="@this"/>
+                        </p:selectOneMenu>
+                    </h:panelGroup>
+                    <h:panelGroup layout="block" >
+                        <p:outputLabel value="Número Trámite:" for="textNumTramite" class="DispBlock Wid100 FontBold"/>
+                        <p:inputText id="textNumTramite" maxlength="80" placeholder="Número Trámite Quipux" class="Wid100" 
+                                     value="#{iniciarTramiteCementerio.numTramite}" >
+                            <p:ajax process="@this"/>
+                        </p:inputText>
+                    </h:panelGroup>
+                </p:panelGrid>
+            </p:fieldset>
+
+            <p:panelGrid layout="grid" columns="2" class="ui-panelgrid-blank">
+                <p:fieldset legend="Dibujante" toggleable="false" toggleSpeed="500" >
+                    <p:panelGrid layout="grid" columns="3" class="ui-panelgrid-blank">
+                        <h:panelGroup layout="block" >
+                            <p:outputLabel value="Departamento:" for="dptoDib" class="DispBlock Wid100 FontBold"/>
+                            <p:selectOneMenu id="dptoDib" value="#{iniciarTramiteCementerio.dptoDibujante}" 
+                                             converter="#{utilConverter}" required="true" filter="true"
+                                             filterMatchMode="startsWith"  autoWidth="false" style="width: 150px;">
+                                <f:selectItem itemLabel="Seleccione..." itemValue="#{null}"/>
+                                <f:selectItems value="#{iniciarTramiteCementerio.departamentosList()}" var="d1" 
+                                               itemLabel="#{d1.nombre}" itemValue="#{d1}"/>
+                                <p:ajax update="rolesDibujo"/>
+                            </p:selectOneMenu>
+                        </h:panelGroup>
+                        <h:panelGroup layout="block" id="rolesDibujo">
+                            <p:outputLabel value="Tipo Rol:" for="rolDib" class="DispBlock Wid100 FontBold"/>
+                            <p:selectOneMenu id="rolDib" value="#{iniciarTramiteCementerio.rolDibujante}"  
+                                             converter="#{utilConverter}" required="true" filter="true" 
+                                             filterMatchMode="startsWith">
+                                <f:selectItem itemLabel="Seleccione..." itemValue="#{null}"/>
+                                <f:selectItems value="#{iniciarTramiteCementerio.rolesDepartamentoListDibujante()}" 
+                                               var="r1" itemLabel="#{r1.nombre}" itemValue="#{r1}"/>
+                                <p:ajax update="userDibujo"/>
+                            </p:selectOneMenu>
+                        </h:panelGroup>
+                        <h:panelGroup layout="block" id="userDibujo">
+                            <p:outputLabel value="Dibujante:" for="userDib" class="DispBlock Wid100 FontBold"/>
+                            <p:selectOneMenu id="userDib" value="#{iniciarTramiteCementerio.dibujante}" 
+                                             converter="#{utilConverter}" required="true" filter="true" 
+                                             filterMatchMode="startsWith">
+                                <f:selectItem itemLabel="Seleccione..." itemValue="#{null}"/>
+                                <f:selectItems value="#{iniciarTramiteCementerio.userListDibujante()}" 
+                                               var="u1" itemLabel="#{u1.usuario}" itemValue="#{u1}"/>
+                                <p:ajax process="@this"/>
+                            </p:selectOneMenu>
+                        </h:panelGroup>
+                    </p:panelGrid>
+                </p:fieldset>
+                <p:fieldset legend="Revisor" toggleable="false" toggleSpeed="500" >
+                    <p:panelGrid layout="grid" columns="3" class="ui-panelgrid-blank">
+                        <h:panelGroup layout="block" >
+                            <p:outputLabel value="Departamento:" for="dptoRev" class="DispBlock Wid100 FontBold"/>
+                            <p:selectOneMenu disabled="true" id="dptoRev" value="#{iniciarTramiteCementerio.dptoRevisor}" 
+                                             converter="#{utilConverter}" required="true" filter="true" 
+                                             filterMatchMode="startsWith">
+                                <f:selectItem itemLabel="Seleccione..." itemValue="#{null}"/>
+                                <f:selectItems value="#{iniciarTramiteCementerio.departamentosList()}" var="d1" 
+                                               itemLabel="#{d1.nombre}" itemValue="#{d1}"/>
+                                <p:ajax update="rolesRevisor"/>
+                            </p:selectOneMenu>
+                        </h:panelGroup>
+                        <h:panelGroup layout="block" id="rolesRevisor">
+                            <p:outputLabel value="Tipo Rol:" for="rolRev" class="DispBlock Wid100 FontBold"/>
+                            <p:selectOneMenu disabled="true"  id="rolRev" value="#{iniciarTramiteCementerio.rolRevisor}" 
+                                             converter="#{utilConverter}" required="true" filter="true" 
+                                             filterMatchMode="startsWith">
+                                <f:selectItem itemLabel="Seleccione..." itemValue="#{null}"/>
+                                <f:selectItems value="#{iniciarTramiteCementerio.rolesDepartamentoListRevisor()}" 
+                                               var="r1" itemLabel="#{r1.nombre}" itemValue="#{r1}"/>
+                                <p:ajax update="userRevisor"/>
+                            </p:selectOneMenu>
+                        </h:panelGroup>
+                        <h:panelGroup layout="block" id="userRevisor">
+                            <p:outputLabel value="Revisor:" for="userRev" class="DispBlock Wid100 FontBold"/>
+                            <p:selectOneMenu id="userRev" value="#{iniciarTramiteCementerio.revisor}" 
+                                             converter="#{utilConverter}" required="true" filter="true" 
+                                             filterMatchMode="startsWith">
+                                <f:selectItem itemLabel="Seleccione..." itemValue="#{null}"/>
+                                <f:selectItems value="#{iniciarTramiteCementerio.getRevisores()}" var="u1" 
+                                               itemLabel="#{u1.usuario}" itemValue="#{u1}"/>
+                                <p:ajax process="@this"/>
+                            </p:selectOneMenu>
+                        </h:panelGroup>
+                    </p:panelGrid>
+                </p:fieldset>
+            </p:panelGrid><br/><br/>
+
+            <center>
+                <p:commandButton value="Iniciar Trámite" icon="fa fa-save" process="@this" update="frmMain" 
+                                 actionListener="#{iniciarTramiteCementerio.iniciarTramite()}" />
+            </center>
+
+        </h:form>
+    </ui:define>
+</ui:composition>

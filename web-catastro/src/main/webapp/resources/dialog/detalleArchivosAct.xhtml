@@ -1,0 +1,35 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:cc="jakarta.faces.composite"
+      xmlns:p="primefaces"
+>
+
+    <!-- INTERFACE -->
+    <cc:interface componentType="detalleTareasCont" >
+        <cc:attribute name="archivos" required="true" type="java.util.List"/>
+    </cc:interface>
+
+    <!-- IMPLEMENTATION -->
+    <cc:implementation>
+        <p:dataTable id="dtdocs" value="#{cc.attrs.archivos}" var="doc" style="width: 100%" reflow="true" emptyMessage="No ha cargado documento alguno">
+            <p:column headerText="Archivo" style="width: 50%">
+                #{doc.name}
+            </p:column>
+            <p:column headerText="Tipo" style="width: 20%">
+                #{doc.type}
+            </p:column>
+            <p:column style="width: 15%; text-align: center">
+                <p:commandLink id="btnMostrar" actionListener="#{cc.showDocument1(doc.url, doc.type)}">
+                    <p:tooltip for="btnMostrar" value="Visualizar Documento"/>
+                   <i class="fa fa-search" style="font-size: 1.3em; margin-right: 4px; color: red;"></i>
+                </p:commandLink>
+
+                <p:commandLink id="btnDescargar" actionListener="#{cc.descargarDocumento(doc.url, doc.type)}" >
+                    <p:tooltip for="btnDescargar" value="Descargar Documento"/>
+                    <i class="fa fa-download" style="font-size: 1.3em; margin-right: 4px; color: red;"></i>
+                </p:commandLink>
+            </p:column>
+        </p:dataTable>
+    </cc:implementation>
+</html>

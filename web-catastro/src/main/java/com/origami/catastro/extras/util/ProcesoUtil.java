@@ -1,0 +1,115 @@
+/*
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+package com.origami.catastro.extras.util;
+
+import com.modulo.catastro.entities.CatPredio;
+import com.modulo.catastro.entities.Observaciones;
+import com.modulo.catastro.utils.SisVars;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OneToOne;
+import jakarta.persistence.Transient;
+
+import java.lang.reflect.Field;
+import java.math.BigInteger;
+import java.util.*;
+
+/**
+ * Clase que contiene los metodos necesarios para todos las tareas.
+ *
+ * @author Dairon Freddy
+ */
+public class ProcesoUtil {
+
+    /**
+     * @param source
+     * @return
+     */
+    public static String[] getAllFilesRelationsShip(Object source) {
+        if (source == null) {
+            return null;
+        }
+        Set<String> emptyRelationsShip = new HashSet<>();
+        emptyRelationsShip.add("catParroquia");
+        Field[] fields = source.getClass().getDeclaredFields();
+        for (Field field : fields) {
+            if (field.isAnnotationPresent(OneToOne.class) || field.isAnnotationPresent(OneToMany.class)
+                    || field.isAnnotationPresent(Transient.class)) {
+                emptyRelationsShip.add(field.getName());
+            }
+        }
+        String[] result = new String[emptyRelationsShip.size()];
+        return emptyRelationsShip.toArray(result);
+    }
+
+    /**
+     * @param observaciones
+     * @param idPredio
+     * @return
+     */
+    public static List<Observaciones> getObservacionesDetalle(Collection<Observaciones> observaciones, Long idPredio) {
+
+        List<Observaciones> result = new ArrayList<>();
+        if (observaciones == null) {
+            return result;
+        }
+        for (Observaciones ob : observaciones) {
+            if (idPredio != null) {
+                if (ob.getIdProceso() != null) {
+                    if (ob.getIdProceso().equals(BigInteger.valueOf(idPredio))) {
+                        result.add(ob);
+                    }
+                }
+            } else {
+                if (ob.getIdProceso() == null) {
+                    result.add(ob);
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * @param observaciones
+     * @param taskDefinitionKey
+     * @return
+     */
+    public static List<Observaciones> getObservacionesTask(Collection<Observaciones> observaciones, String taskDefinitionKey) {
+
+        List<Observaciones> result = new ArrayList<>();
+        if (taskDefinitionKey != null) {
+            for (Observaciones ob : observaciones) {
+                if (ob.getTarea() != null) {
+                    if (ob.getIdProceso() != null) {
+
+                    } else {
+                        if (ob.getTarea().equals(taskDefinitionKey)) {
+                            result.add(ob);
+                        }
+                    }
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * @param predio
+     * @return
+     */
+    public static String claveCatastralCompleta(CatPredio predio) {
+        if (predio != null) {
+            String clave = predio.getClaveCat();
+            String prov = clave.substring(0, 2);
+            if (prov.equals("99")) {
+                prov = String.format("%02d", SisVars.PROVINCIA);
+            }
+            String a = clave.substring(2, clave.length());
+            a = prov + a;
+            return a;
+        }
+        return null;
+    }
+}

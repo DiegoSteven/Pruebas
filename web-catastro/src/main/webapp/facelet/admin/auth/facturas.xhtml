@@ -1,0 +1,212 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:p="primefaces"
+                template="/WEB-INF/template/template.xhtml">
+    <ui:define name="title">
+        Mantenimiento Factura
+    </ui:define>
+    <ui:param name="tittle" value="Mantenimiento Factura"/>
+    <ui:define name="content">
+        <div class="ui-g ui-fluid">
+            <div class="ui-g-12" >
+                <h:form id="formMain" prependId="false">
+                    <h:panelGroup id="panelMain" layout="block" >
+                        <p:commandButton value="Nueva Factura" class="nuevo"
+                                         icon="ui-icon-plus" actionListener="#{facturaMantenimientoView.openDlg(null)}"
+                                         styleClass="Fs16" style="width: auto;margin-bottom: 15px"/>
+                        <p:commandButton value="Limpiar filtros"  process="@this" 
+                                         icon="ui-icon-refresh" onclick="PF('dataTableFactura').clearFilters()" update="dataTableFactura"
+                                         styleClass="Fs16" style="width: auto;margin-bottom: 15px"/>
+                        <p:dataTable  id="dataTableFactura" widgetVar="dataTableFactura" var="factura" value="#{facturaMantenimientoView.facturaLazy}" 
+                                      paginator="true" rows="50" style="width: 100%;" rowKey="#{factura.id}"
+                                      paginatorPosition="bottom" currentPageReportTemplate="Mostrando {startRecord}-{endRecord} de {totalRecords}"
+                                      paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                      rowsPerPageTemplate="50,60,70,100" lazy="true" selectionMode="single" 
+                                      emptyMessage="No existen datos con el criterio de búsqueda especificado">
+                            <p:column headerText="No. Factura" style="width: 10%;text-align: center" filterBy="#{factura.numFactura}" filterMatchMode="contains">
+                                <h:outputText value="#{factura.numFactura}" />
+                            </p:column>
+                            <p:column headerText="Fecha Factura" style="width: 10%;text-align: center" >
+                                <h:outputText value="#{factura.fechaFactura}" >
+                                    <f:convertDateTime pattern="dd-MM-yyyy"/>
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="Fecha Caducidad" style="width: 10%;text-align: center" >
+                                <h:outputText value="#{factura.fechaFactura}" >
+                                    <f:convertDateTime pattern="dd-MM-yyyy"/>
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="No. Autorización" style="width: 30%;" filterBy="#{factura.numAutorizacion}" filterMatchMode="contains">
+                                <h:outputText value="#{factura.numAutorizacion}" />
+                            </p:column>
+                            <p:column headerText="RUC/C.I. Proveedor" style="width: 10%;text-align: center" filterBy="#{factura.proveedor.cliente.identificacionCompleta}" filterMatchMode="contains">
+                                <h:outputText value="#{factura.proveedor.cliente.identificacionCompleta}" />
+                            </p:column>
+                            <p:column headerText="Proveedor" style="width: 22%;" filterBy="#{factura.proveedor.cliente.nombreCompleltoSql}" filterMatchMode="contains">
+                                <h:outputText value="#{factura.proveedor.cliente.nombreCompleltoSql}" />
+                            </p:column>
+                            <p:column headerText="Acción" style="width: 8%;text-align: center">
+                                <p:commandLink title="Editar" process="@this" actionListener="#{facturaMantenimientoView.openDlg(factura)}">
+                                    <i class="fa fa-edit" style="font-size: 1.5em; margin-right: 8px; color: #0D47A1;"></i>
+                                </p:commandLink>
+                                <p:commandLink title="Eliminar" actionListener="#{facturaMantenimientoView.delete(factura)}" process="@this" update="dataTableFactura">
+                                    <i class="fa fa-trash" style="font-size: 1.5em; margin-right: 5px; color: red;"></i>
+                                    <p:confirm header="Confirmación de eliminación" 
+                                               message="¿Esta seguro de eliminar la factura #{factura.numAutorizacion} ?" 
+                                               icon="fa fa-exclamation-triangle" />
+                                </p:commandLink>
+                            </p:column>
+                        </p:dataTable>
+                        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                            <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes GreenButton" icon="fa fa-check" />
+                            <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no RedButton" icon="fa fa-times" />
+                        </p:confirmDialog>
+                    </h:panelGroup>
+                </h:form>   
+            </div>
+        </div>
+        <p:dialog id="dlgFactura" header="Formulario de Factura" widgetVar="dlgFactura" width="55%" draggable="false"
+                  modal="true" showEffect="fade" hideEffect="fade" resizable="false" position="center" blockScroll="true" >
+            <h:form prependId="false">
+                <p:outputPanel id="fromFactura" style="width: 100%;" >
+                    <p:fieldset legend="Fecha Factura:">
+                        <p:panelGrid columns="4" layout="grid" styleClass="ui-panelgrid-blank form-group">
+                            <h:panelGroup layout="block" style="width: 100%;" class="panelInput" >
+                                <p:outputLabel for="@next" value="Fecha Factura:" style="font-weight: bold"/><br/>
+                                <p:calendar id="fechaFactura" pattern="dd/MM/yyyy" readonly="false" navigator="true" yearRange="c-100:c+100"
+                                            value="#{facturaMantenimientoView.factura.fechaFactura}" style="width: 100%" locale="es"/>
+                            </h:panelGroup>
+                            <h:panelGroup layout="block" style="width: 100%;" class="panelInput" >
+                                <p:outputLabel for="@next" value="Fecha Caducidad:" style="font-weight: bold"/><br/>
+                                <p:calendar id="fechaCaducidad" pattern="dd/MM/yyyy" readonly="false" navigator="true" yearRange="c-100:c+100"
+                                            value="#{facturaMantenimientoView.factura.fechaCaducidad}" style="width: 100%" locale="es"/>
+                            </h:panelGroup>
+                        </p:panelGrid> 
+                    </p:fieldset>
+                    <p:fieldset legend="Proveedor-Factura:">
+                        <p:panelGrid columns="3" layout="grid" styleClass="ui-panelgrid-blank form-group" id="gridProveedor">
+                            <h:panelGroup layout="block" style="width: 100%;" class="panelInput" >
+                                <p:commandButton value="Agregar Proveedor" icon="fa fa-user" actionListener="#{facturaMantenimientoView.openDlgProveedor()}"
+                                                 styleClass="Fs16" style="width: 100%;" update="dataTableProveedor"/> 
+                            </h:panelGroup>
+                            <h:panelGroup layout="block" style="width: 100%;" class="panelInput" >
+                                <p:outputLabel for="@next" value="RUC/C.I.:"  style="font-weight: bold"/>
+                                <p:inputText id="identificacion" value="#{facturaMantenimientoView.factura.proveedor.cliente.identificacionCompleta}"
+                                             style="width: 100%" onkeypress="focusNextOnEnter(event, 'identificacion')" readonly="true">
+                                    <p:keyFilter regEx="/[\d]/" preventPaste="false"/>
+                                </p:inputText>
+                            </h:panelGroup>
+                            <h:panelGroup layout="block" style="width: 100%;" class="panelInput" >
+                                <p:outputLabel for="@next" value="Proveedor:"  style="font-weight: bold"/>
+                                <p:inputText id="nombreCompleltoSql" value="#{facturaMantenimientoView.factura.proveedor.cliente.nombreCompleltoSql}"
+                                             style="width: 100%" onkeypress="focusNextOnEnter(event, 'nombreCompleltoSql')" readonly="true">
+                                </p:inputText>
+                            </h:panelGroup>
+                        </p:panelGrid>
+                    </p:fieldset>
+                    <p:fieldset legend="Datos Factura:">
+                        <p:panelGrid columns="2" layout="grid" styleClass="ui-panelgrid-blank form-group">
+                            <h:panelGroup layout="block" style="width: 100%;" class="panelInput" >
+                                <p:outputLabel for="@next" value="No. Autorización:"  style="font-weight: bold"/>
+                                <div class="ui-inputgroup">
+                                    <p:inputText  id="entidad"
+                                                  placeholder="001"
+                                                  maxlength="3"
+                                                  style="width: 25%;margin-right: 15px"
+                                                  value="#{facturaMantenimientoView.factura.entidad}"
+                                                  onkeypress="focusNextOnEnter(event, 'entidad')">
+                                        <p:ajax event="change" process="entidad" update="entidad"
+                                                listener="#{facturaMantenimientoView.formatNumeroComprobante()}"/> 
+                                    </p:inputText>
+                                    <p:inputText  id="establecimiento"
+                                                  placeholder="001"
+                                                  maxlength="3"
+                                                  style="width: 25%;margin-right: 15px"
+                                                  value="#{facturaMantenimientoView.factura.establecimiento}"
+                                                  onkeypress="focusNextOnEnter(event, 'establecimiento')">
+                                        <p:ajax event="change" process="establecimiento" update="establecimiento"
+                                                listener="#{facturaMantenimientoView.formatNumeroComprobante()}"/> 
+                                    </p:inputText>
+                                    <p:inputText  id="secuencia"
+                                                  placeholder="00000001"
+                                                  maxlength="9"
+                                                  style="width: 30%;margin-right: 15px"
+                                                  value="#{facturaMantenimientoView.factura.secuencia}"
+                                                  onkeypress="focusNextOnEnter(event, 'secuencia')">
+                                        <p:ajax event="change" process="secuencia" update="secuencia"
+                                                listener="#{facturaMantenimientoView.formatNumeroComprobante()}"/> 
+                                    </p:inputText>
+                                </div>
+                            </h:panelGroup>
+                            <h:panelGroup layout="block" style="width: 100%;" class="panelInput" >
+                                <p:outputLabel for="@next" value="No. Autorización:"  style="font-weight: bold"/>
+                                <p:inputText id="numAutorizacion" value="#{facturaMantenimientoView.factura.numAutorizacion}"
+                                             style="width: 100%" onkeypress="focusNextOnEnter(event, 'numAutorizacion')">
+                                    <p:keyFilter regEx="/[\d]/" preventPaste="false"/>
+                                </p:inputText>
+                            </h:panelGroup>
+                        </p:panelGrid>   
+                    </p:fieldset>
+                    <p:fieldset legend="Datos Adicionales de la Factura:">
+                        <p:panelGrid columns="4" layout="grid" styleClass="ui-panelgrid-blank form-group">
+                            <h:panelGroup layout="block" style="width: 100%;" class="panelInput" >
+                                <p:outputLabel for="@next" value="Base IVA:"  style="font-weight: bold"/><br/>
+                                <p:inputNumber id="baseImponibleIva"  style="width: 100%"
+                                               value="#{facturaMantenimientoView.factura.baseImponibleIva}"
+                                               decimalSeparator="," thousandSeparator="." symbol="$"
+                                               readonly="false" onkeypress="focusNextOnEnter(event, 'baseImponibleIva')"/>
+                            </h:panelGroup>
+                            <h:panelGroup layout="block" style="width: 100%;" class="panelInput" >
+                                <p:outputLabel for="@next" value="Base diferente de cero:"  style="font-weight: bold"/><br/>
+                                <p:inputNumber id="baseImponibleDiferente"  style="width: 100%"
+                                               value="#{facturaMantenimientoView.factura.baseImponibleDiferente}"
+                                               decimalSeparator="," thousandSeparator="." symbol="$"
+                                               readonly="false" onkeypress="focusNextOnEnter(event, 'baseImponibleDiferente')"/>
+                            </h:panelGroup>
+                            <h:panelGroup layout="block" style="width: 100%;" class="panelInput" >
+                                <p:outputLabel for="@next" value="Retenido:"  style="font-weight: bold"/><br/>
+                                <p:selectBooleanCheckbox id="retenida" value="#{facturaMantenimientoView.factura.retenida}"/>
+                            </h:panelGroup>
+                            <h:panelGroup layout="block" style="width: 100%;" class="panelInput" >
+                                <p:outputLabel for="@next" value="Factura Electronica:"  style="font-weight: bold"/><br/>
+                                <p:selectBooleanCheckbox id="facturaElectronica" value="#{facturaMantenimientoView.factura.facturaElectronica}"/>
+                            </h:panelGroup>
+                        </p:panelGrid> 
+                    </p:fieldset>
+                    <center>
+                        <p:commandButton value="Guardar" icon="fa fa-save" actionListener="#{facturaMantenimientoView.closeDlg()}" update="dataTableFactura"
+                                         id="saveSecuencia" styleClass="Fs16" style="width: auto; margin: 10px;"/> 
+                    </center>
+                </p:outputPanel>
+            </h:form>    
+        </p:dialog>
+        <p:dialog id="dlgProveedor" header="Listado Proveedor" widgetVar="dlgProveedor" width="50%" draggable="false"
+                  modal="true" showEffect="fade" hideEffect="fade" resizable="false" position="center" blockScroll="true" >
+            <h:form prependId="false">
+                <p:outputPanel id="formProveedor" style="width: 100%;" >
+                    <p:dataTable  id="dataTableProveedor" widgetVar="dataTableProveedor" var="proveedor" value="#{facturaMantenimientoView.proveedorLazy}" 
+                                  paginator="true" rows="15" style="width: 100%;" rowKey="#{proveedor.id}"
+                                  paginatorPosition="bottom" currentPageReportTemplate="Mostrando {startRecord}-{endRecord} de {totalRecords}"
+                                  paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                  rowsPerPageTemplate="15" lazy="true" selectionMode="single" 
+                                  emptyMessage="No existen datos con el criterio de búsqueda especificado">
+                        <p:column headerText="RUC/C.I. Proveedor" style="width: 30%;text-align: center" filterBy="#{proveedor.cliente.identificacionCompleta}" filterMatchMode="contains">
+                            <h:outputText value="#{proveedor.cliente.identificacionCompleta}" />
+                        </p:column>
+                        <p:column headerText="Proveedor" style="width: 60%;text-align: center" filterBy="#{proveedor.cliente.nombreCompleltoSql}" filterMatchMode="contains">
+                            <h:outputText value="#{proveedor.cliente.nombreCompleltoSql}" />
+                        </p:column>
+                        <p:column headerText="Acción" style="width: 10%;text-align: center">
+                            <p:commandLink title="Seleccionar" process="@this" actionListener="#{facturaMantenimientoView.openDlg(proveedor)}">
+                                <i class="fa fa-edit" style="font-size: 1.5em; margin-right: 8px; color: #0D47A1;"></i>
+                            </p:commandLink>
+                        </p:column>
+                    </p:dataTable>
+                </p:outputPanel>
+            </h:form>    
+        </p:dialog>
+    </ui:define>
+</ui:composition>

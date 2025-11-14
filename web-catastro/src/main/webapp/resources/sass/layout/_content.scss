@@ -1,0 +1,10 @@
+.layout-content {
+  padding: 20px 26px;
+  flex: 1 1 auto;
+}
+
+@media (max-width: $tabletBreakpoint) {
+  .layout-content {
+    padding: 25px 14px;
+  }
+}

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:p="primefaces"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:comp="http://java.sun.com/jsf/composite/dialog">
+
+    <h:panelGrid columns="4" cellspacing="2" cellpadding="2">
+        <p:outputLabel value="(*) Numero de Documento:" />
+        <h:panelGroup>
+            <p:inputText value="#{propietarios.ciuCedRuc}"  maxlength="15" onkeypress="validateIntegerValueAndFocusNext(event, '')"/>
+            <p:spacer width="10"/>
+            <p:commandLink actionListener="#{propietarios.buscarCiudadano()}" update="formProp" >
+                <i class="fa fa-search" style="font-size: 1.3em; margin-right: 4px; color: red;"></i>
+            </p:commandLink>
+        </h:panelGroup>
+
+        <h:outputText value="(*) Nombres:" />
+        <p:inputText value="#{propietarios.pro.extras.ciudadano.ciuPrimerNombre} #{propietarios.pro.extras.ciudadano.ciuSegundoNombre}" readonly="true"/>
+
+        <h:outputText value="(*) Apellidos:" />
+        <p:inputText value="#{propietarios.pro.extras.ciudadano.ciuApellidoPat} #{propietarios.pro.extras.ciudadano.ciuApellidoMat}" readonly="true"/>
+
+        <p:outputLabel value="Fec. Nacimiento:"/>
+        <p:calendar value="#{propietarios.pro.extras.ciudadano.ciuFechaNacimiento}" />
+
+    </h:panelGrid>
+</html>

@@ -1,0 +1,21 @@
+version: '2'
+services:
+  ventanilla-web:
+    container_name: catastro-web
+    image: catastro-web:latest
+    environment: 
+      - TZ=America/Guayaquil
+      - rutaFirmasElectronicas=/origamigt_archivo/firmasElectronicas/
+      - rutaRepositorioArchivo=/origamigt_archivo/archivos/
+      - rutaRepositorioDocumental=/origamigt_archivo/documentos/
+      - rutaRepositorioFirmado=/origamigt_archivo/firmados/
+      - rutaRepositorioNotas=/origamigt_archivo/notas/ 
+      - rutaRepositorioVentanilla=/origamigt_archivo/ventanilla/
+      - servicios=${URL_ZULL}
+      - apiContext=latacunga/
+      - ubicacion=Latacunga, Ecuador
+      
+    ports:
+      - 8144:8080
+    volumes:
+      - /origamigt_archivo/:/origamigt_archivo/ 

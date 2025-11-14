@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces">
+
+<h:head>
+    <ui:include src="./../app/_styles.xhtml"></ui:include>
+</h:head>
+<h:body styleClass="login-body">
+    <h:form id="frmPersonas"  prependId="false">
+        <center>
+            <p:dataTable id="contCuentasTable" widgetVar="contCuentasTable" var="contCuentas"
+                         value="#{dlgCuentaContableMB.lazyCC}"
+                         paginator="true" rows="10" paginatorPosition="bottom"
+                         currentPageReportTemplate="Mostrando {startRecord}-{endRecord} de {totalRecords}"
+                         paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         rowsPerPageTemplate="10,15,30,40,50,100"
+                         scrollable="true" scrollHeight="auto" lazy="true" style="width: 90%" filterEvent="enter"
+                         rowKey="#{contCuentas.id}"
+                         emptyMessage="No existen cuentas con el criterio de búsqueda especificado">
+                <f:facet name="header">
+                    Listado de Cta. Contable
+                </f:facet>
+                <p:column headerText="Código" filterBy="#{contCuentas.codigo}" filterMatchMode="contains"
+                          style="width: 15%;text-align: center">
+                    <h:outputText value="#{contCuentas.codigo}" style="float: left"/>
+                </p:column>
+                <p:column headerText="Nombre" filterBy="#{contCuentas.descripcion}" filterMatchMode="contains"
+                          style="width: 70%;text-align: center">
+                    <h:outputText value="#{contCuentas.descripcion}" style="float: left"/>
+                </p:column>
+                <p:column headerText="Seleccionar" style="width: 15%;text-align: center">
+                    <p:commandLink actionListener="#{dlgCuentaContableMB.seleccionar(contCuentas)}" title="Seleccionar"
+                                   process="@this">
+                        <i class="fa fa-plus-circle" style="font-size: 1.5em; margin-right: 8px; color: #33cc00;"></i>
+                    </p:commandLink>
+                </p:column>
+            </p:dataTable>
+        </center>
+    </h:form>
+</h:body>
+</html>

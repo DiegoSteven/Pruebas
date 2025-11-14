@@ -1,0 +1,55 @@
+spring:
+  application:
+    name: modulo-catastro
+
+server:
+  port: 8735
+  servlet:
+    context-path: /catastro
+  compression:
+    enabled: true
+    mime-types: application/json,application/xml,text/html,text/plain
+    min-response-size: 2048
+
+
+  jpa:
+    show-sql: false
+    properties:
+      hibernate:
+        implicit_naming_strategy: org.ibarra.catastro.config.CustomImplicitNamingStrategy
+        max_fetch_depth: 25
+        jdbc:
+          batch_size: 0
+        cache:
+          use_query_cache: false
+          use_second_level_cache: false
+          use_minimal_puts: false
+        default_schema: app
+        show_sql: false
+        hbm2ddl:
+          auto: none
+          #auto: create
+  sql:
+    init:
+      #mode: always
+      mode: never
+      schema-locations: classpath:schema.sql
+      data-locations: classpath:data.sql
+      continue-on-error: true
+      platform: postgres
+      username: ${app.db.username:erp_user}
+      password: ${app.db.password:Ryt5hUeyU}
+      #encoding: UTF-8
+#
+buho:
+  path: /busquedas
+  debug: false
+app:
+  imagenes:
+
+logging:
+  level:
+    org.hibernate: DEBUG
+    org.springframework.orm.jpa: DEBUG
+    org.springframework.boot.autoconfigure.orm.jpa: DEBUG
+    org.springframework.boot.diagnostics: DEBUG

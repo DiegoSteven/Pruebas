@@ -1,0 +1,172 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="primefaces"
+>
+    <style type="text/css">
+        .pe-imgageareaselect-outer{
+            opacity: 0.0 !important;
+        }
+    </style>
+
+    <h:outputScript name="js/layout.js" library="freya-layout"/>
+    <h:outputScript name="js/prism.js" library="freya-layout"/>
+    <h:outputScript name="app.js" library="app"/>
+
+    <script src="../js/tinymce/tinymce.min.js" type="text/javascript"></script>
+
+    <h:outputStylesheet name="css/primeicons.css" library="freya-layout"/>
+    <h:outputStylesheet name="css/primeflex.min.css" library="freya-layout"/>
+    <h:outputStylesheet library="webjars" name="font-awesome/6.1.0/css/all-jsf.css"/>
+    <h:outputStylesheet name="css/#{guestPreferences.layout}.css" library="freya-layout"/>
+    <h:outputStylesheet name="css/app-#{guestPreferences.darkMode}.css" library="app"/>
+    <h:outputStylesheet name="css/app.css" library="app"/>
+
+    <h:outputStylesheet library="webjars" name="font-awesome/6.1.0/css/all-jsf.css" />
+    <h:outputStylesheet library="webjars" name="font-awesome/6.1.0/css/v4-shims.min-jsf.css" />
+    <h:outputStylesheet name="primeicons/primeicons.css" library="primefaces"/>
+
+    <style type="text/css">
+        /* Cambia el color de los iconos dentro de los botones */
+        .ql-toolbar button svg {
+            fill: black; /* Cambia el color de los íconos */
+        }
+
+        /* Si quieres que cambie el color cuando el usuario pasa el ratón */
+        .ql-toolbar button:hover svg {
+            fill: red; /* Cambia el color cuando el ratón pasa sobre el botón */
+        }
+
+        .pe-imgageareaselect-outer{
+            opacity: 0.0 !important;
+        }
+        .noBorders *{
+            border: none !important;
+        }
+        .ui-panelgrid.form-elements .ui-grc-2 {
+            padding-left: 60px;
+        }
+
+        @media (max-width:1024px) {
+            .ui-panelgrid.form-elements .ui-grc-2 {
+                padding-left: 20px;
+            }
+        }
+
+        @media (max-width:640px) {
+            .ui-panelgrid.form-elements .ui-grc-2 {
+                padding-left: 6px;
+            }
+        }
+
+        .dialogDemo label {
+            line-height: 2.1em;
+        }
+        .ui-wizard-nav-next{
+            width: 8% !important;
+        }
+        .ui-wizard-nav-back{
+            width: 8% !important;
+        }
+        .thirty-percent {
+            width: 30%;
+            vertical-align: top !important;
+        }
+        .thirty-five-percent {
+            width: 30%;
+            vertical-align: top !important;
+        }
+        .forty-percent {
+            width: 40%;
+            vertical-align: top !important;
+        }
+
+        .seventy-percent {
+            width: 70%;
+            vertical-align: top !important;
+        }
+
+        .seventy-five-percent {
+            width: 75%;
+            vertical-align: top !important;
+        }
+
+        .twenty-five-percent {
+            width: 25%;
+            vertical-align: top !important;
+        }
+        .twenty-percent {
+            width: 20%;
+            vertical-align: top !important;
+        }
+        .ten-percent {
+            width: 10%;
+            vertical-align: top !important;
+        }
+        .nighty-percent {
+            width: 90%;
+            vertical-align: top !important;
+        }
+
+        .fifty-percent {
+            width: 50%;
+            vertical-align: top !important;
+        }
+        .sixty-percent {
+            width: 60%;
+            vertical-align: top !important;
+        }
+
+        .top-alignment {
+            vertical-align: top;
+            vertical-align: top !important;
+        }
+
+        /* Estilo para la barra de desplazamiento */
+        ::-webkit-scrollbar {
+            width: 12px;          /* Ancho de la barra de desplazamiento */
+            height: 12px;         /* Altura de la barra horizontal */
+        }
+
+        /* Estilo para la parte deslizante (el "thumb") */
+        ::-webkit-scrollbar-thumb {
+            background-color: #888;  /* Color del "thumb" */
+            border-radius: 10px;     /* Bordes redondeados */
+            border: 3px solid #fff;  /* Borde alrededor del "thumb" */
+        }
+
+        /* Estilo para el "track" (la parte en la que se mueve el thumb) */
+        ::-webkit-scrollbar-track {
+            background-color: #f1f1f1;  /* Color de fondo del track */
+            border-radius: 10px;        /* Bordes redondeados */
+        }
+
+        /* Estilo cuando el "thumb" está en estado de hover */
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: #555;  /* Cambiar color cuando el "thumb" está sobre él */
+        }
+
+
+
+    </style>
+
+    <p:ajaxStatus onstart="PF('dlgStatus').show()" oncomplete="PF('dlgStatus').hide()" />
+    <p:dialog id="dlgStatus" widgetVar="dlgStatus" modal="true" draggable="false"  closable="false"
+              resizable="false" showHeader="false" > 
+        <i class="fa fa-circle-o-notch fa-spin layout-ajax-loader-icon" aria-hidden="true"></i>
+    </p:dialog>
+    <center>
+        <p:messages globalOnly="true" showDetail="true"  showSummary="true" closable="true" style="width: 80%" >
+            <p:autoUpdate />
+        </p:messages>
+    </center>
+
+
+    <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+        <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes" icon="pi pi-check" />
+        <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no" icon="pi pi-times" />
+    </p:confirmDialog>
+
+</html>
+

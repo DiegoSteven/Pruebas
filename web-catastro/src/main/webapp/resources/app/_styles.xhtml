@@ -1,0 +1,34 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+>
+
+
+<h:outputScript name="js/layout.js" library="freya-layout"/>
+<h:outputScript name="js/prism.js" library="freya-layout"/>
+<h:outputScript name="app.js" library="app"/>
+
+
+<h:outputStylesheet name="css/primeicons.css" library="freya-layout"/>
+<h:outputStylesheet name="css/primeflex.min.css" library="freya-layout"/>
+<h:outputStylesheet library="webjars" name="font-awesome/6.1.0/css/all-jsf.css"/>
+<h:outputStylesheet name="css/#{guestPreferences.layout}.css" library="freya-layout"/>
+<h:outputStylesheet name="css/app-#{guestPreferences.darkMode}.css" library="app"/>
+<h:outputStylesheet name="css/app.css" library="app"/>
+
+
+<p:ajaxStatus onstart="PF('dlgStatus1').show()" oncomplete="PF('dlgStatus1').hide()"/>
+<p:dialog id="dlgStatus1" widgetVar="dlgStatus1" modal="true" draggable="false" closable="false"
+          resizable="false" showHeader="false">
+    <i class="fa fa-circle-o-notch fa-spin layout-ajax-loader-icon" style="font-size: 7em;" aria-hidden="true"></i>
+</p:dialog>
+<p:growl globalOnly="true" severity="true" showSummary="true" showDetail="true">
+    <p:autoUpdate/>
+</p:growl>
+<!--        <p:messages globalOnly="true" showDetail="true"  showSummary="true" closable="true" style="width: 80%" >
+            <p:autoUpdate />
+        </p:messages>-->
+
+</ui:composition>

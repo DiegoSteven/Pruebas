@@ -1,0 +1,84 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+
+      xmlns:p="primefaces"
+      xmlns:f="jakarta.faces.core"
+>
+    <h:panelGroup>
+        <h3 style="font-weight: bolder; color: black">Carga de anexos</h3>
+        <p:spacer width="5px"/>
+        <p:outputLabel value="Nro. Documento:" style="font-weight: bolder;font-size: 16px;"/>
+        <p:spacer width="5px"/>
+        <p:outputLabel value="#{dlgComunicacionMB.entity.numeroDocumento}" 
+                       style="font-size: 16px;"/>
+    </h:panelGroup>  
+    <p:scrollPanel mode="native" style="width: 100%; height: 80vh; border: none">       
+        <p:panel header="Seleccionar Archivo" >
+            
+            <h:panelGroup>
+                <p:fileUpload id="fileArchivo" listener="#{dlgComunicacionMB.cargarArchivo}" 
+                              style="width: 100%;" multiple="false" update="panelFile"
+                              skinSimple="true" allowTypes="/(\.|\/)(pdf|jpe?g|png|jpg)$/"
+                              dragDropSupport="true" process="@this" mode="advanced" label="Buscar" 
+                              uploadLabel="Subir" cancelLabel="Cancelar" previewWidth="100" />
+                <br/>
+                <h:panelGroup id="panelFile">
+                    <p:panelGrid columns="3" layout="grid" columnClasses="forty-percent, forty-percent, twenty-percent" >
+                        <h:panelGroup>
+                            <p:outputLabel value="Nombre:" style="font-weight: bolder;font-size: 12px;"/><br/>
+                            <p:inputText value="#{dlgComunicacionMB.file.fileName}" disabled="true" style="width: 60%;"/>
+                        </h:panelGroup>
+                        <h:panelGroup>
+                            <p:outputLabel value="Descripción:" style="font-weight: bolder;font-size: 12px;"/><br/>
+                            <p:inputText value="#{dlgComunicacionMB.descripcion}" maxlength="200" style="width: 60%;"/>
+                        </h:panelGroup>
+                        <h:panelGroup>
+                            <br/>
+                            <p:commandButton value="Registrar anexo" icon="fa fa-save" update="dtAnexos, panelFile"
+                                             styleClass="success-button"
+                                             actionListener="#{dlgComunicacionMB.registrarAnexo()}"/>
+                        </h:panelGroup>
+                    </p:panelGrid>
+                </h:panelGroup>
+            </h:panelGroup>
+        </p:panel>
+        <br/>
+        <p:dataTable id="dtAnexos" widgetVar="dtAnexos" value="#{dlgComunicacionMB.anexos}" var="nexo" 
+                     lazy="false" rows="10" paginator="true" paginatorPosition="bottom" showGridlines="true"
+                     emptyMessage="No se han agregado anexos" filterEvent="enter" rowIndexVar="indexNexo" 
+                     paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                     rowsPerPageTemplate="10, 20, 30"  > 
+            <p:column headerText="Nombre" >
+                <p:outputLabel value="#{nexo.nombreArchivo}" style="color: black"/>
+            </p:column>
+            <p:column headerText="Fecha" >
+                <p:outputLabel value="#{nexo.fecha}" style="color: black">
+                    <f:convertDateTime pattern="yyyy-MM-dd HH:mm:ss" />
+                </p:outputLabel>
+            </p:column>
+            <p:column headerText="Descripción">
+                <p:outputLabel value="#{nexo.observacion}" style="color: black"/>
+            </p:column>
+            <p:column headerText="***" width="60" style="text-align: center;">
+                <center> 
+                    <p:commandLink title="Visualizar Anexo" process="dtAnexos" actionListener="#{dlgComunicacionMB.visualizarAnexo(nexo)}">
+                        <i class="fa fa-eye" style="font-size: 1.5em; margin-right: 8px; color: #0D47A1;"/>
+                    </p:commandLink>
+                    <p:spacer width="5px"/>
+                    <p:commandLink actionListener="#{dlgComunicacionMB.removerAnexo(indexNexo)}" title="Eliminar" update="dtAnexos"
+                                   rendered="#{dlgComunicacionMB.entity.estado ne 'ENVIADO'}">
+                        <i class="fa fa-trash" style="font-size: 1.5em; margin-right: 5px; color: red;"/>
+                        <p:confirm header="Confirmación de eliminación" message="¿Está seguro de eliminar el registro?" icon="fa fa-exclamation-triangle" />
+                    </p:commandLink>
+                </center>
+            </p:column>
+        </p:dataTable> 
+    </p:scrollPanel>
+    <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+        <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes" icon="fa fa-check"/>
+        <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no" icon="fa fa-times"/>
+    </p:confirmDialog>
+
+</html>

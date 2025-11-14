@@ -1,0 +1,254 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="primefaces"
+                xmlns:f="jakarta.faces.core"
+                xmlns:dlg="jakarta.faces.composite/dialog"
+                xmlns:comp="jakarta.faces.composite/comp">
+    <head>
+
+        <ui:define name="title">Proceso #{procesosVentanillaMb.ht.tipoTramiteNombre}</ui:define>
+        <ui:param name="tittle" value="Proceso #{procesosVentanillaMb.ht.tipoTramiteNombre}"/>
+    </head>
+    <ui:define name="content">
+        <comp:titleTaskVentanilla task="#{procesosVentanillaMb.taskDataByTaskID}" tramite="#{procesosVentanillaMb.ht}"
+                                  nameTask="#{procesosVentanillaMb.tareaSeleccionada.name}"
+                                  usuario="#{procesosVentanillaMb.tareaSeleccionada.assignee}"/>
+
+        <h:panelGroup layout="block" class="Wid100 Responsive100">
+
+            <h:form id="registroPHForm" prependId="false">
+                <div class="ContainerIndent">
+                    <div class="ui-g">
+                        <div class="ui-g-6">
+                            <br/>
+                            <comp:predioActualizar/>
+
+                            <comp:predioInfo predio="#{procesosVentanillaMb.predio}"/>
+                        </div>
+                        <div class="ui-g-6">
+                            <p:outputPanel id="observaciones">
+                                <comp:obsListTask obs="#{procesosVentanillaMb.observacionesGenerales}"/>
+                            </p:outputPanel>
+                        </div>
+                        <p:tabView id="tabs" style="width: 100%;">
+
+                            <p:tab title="Datos de la solicitud" id="tbDatosSolicitud">
+                                <br/>
+                                <comp:infoSolicitante persona="#{procesosVentanillaMb.solicitudServicio.persona}"
+                                                      correos="#{procesosVentanillaMb.correosSolicitante}"
+                                                      requerimiento="#{procesosVentanillaMb.solicitudServicio.descripcion}"/>
+                                <br/>
+                            </p:tab>
+
+                            <p:tab title="Requisitos" id="tbRequisitos">
+                                <div class="ui-g-12 ui-md-12">
+                                    <br/>
+                                    <p:outputPanel styleClass="ui-g">
+                                        <div class="ui-g-6 ui-md-6">
+                                            <br/>
+                                            <p:outputPanel id="requisitos">
+                                                <comp:documentVentanilla/>
+                                            </p:outputPanel>
+                                        </div>
+                                        <div class="ui-g-6 ui-md-6">
+                                            <h:panelGroup layout="block">
+                                                <p:fieldset
+                                                        id="pnlRequisitos"
+                                                        legend="Notificación"
+                                                        style="font-size: 14px;">
+                                                    <br/>
+
+                                                    <p:outputLabel
+                                                            value="Correo electrónico adicional (si se quiere notificar a un correo electrónico adicional)"
+                                                            style="font-size: 14px; font-weight: bolder"/><br/>
+                                                    <p:inputText
+                                                            value="#{procesosVentanillaMb.correoAdicional}"
+                                                            style="margin-top: 6px; width: 100%; font-size: 14px">
+                                                        <p:ajax listener="#{procesosVentanillaMb.agregarCorreoAdicional()}"/>
+                                                    </p:inputText>
+                                                    <br/>
+                                                    <p:outputLabel value="Requisitos por corregir"
+                                                                   style="font-size: 14px; font-weight: bolder;"/>
+                                                    <br/>
+                                                    <p:selectCheckboxMenu id="menu"
+                                                                          multiple="true"
+                                                                          emptyLabel="Seleccionar"
+                                                                          dynamic="true"
+                                                                          converter="dtoConverter"
+                                                                          updateLabel="true"
+                                                                          filter="true"
+                                                                          filterMatchMode="startsWith"
+                                                                          label="Adjuntos"
+                                                                          style="margin-top: 6px;  width: 100%; font-size: 14px;"
+                                                                          scrollHeight="250"
+                                                                          value="#{procesosVentanillaMb.adjuntosCorregir}">
+                                                        <f:selectItems
+                                                                value="#{procesosVentanillaMb.servicioInformacionTramite}"
+                                                                var="det"
+                                                                itemLabel="#{det.descripcion}"
+                                                                itemValue="#{det}"/>
+                                                    </p:selectCheckboxMenu>
+                                                    <br/>
+                                                    <p:outputLabel value="Mensaje de notificación"
+                                                                   style="font-size: 14px; font-weight: bolder;"/>
+                                                    <br/><br/>
+                                                    <p:inputTextarea id="motivoRechazo"
+                                                                     rows="4"
+                                                                     style="margin-top: 6px; width: 100%; font-size: 14px;"
+                                                                     value="#{procesosVentanillaMb.rechazo}"/>
+                                                    <br/>
+                                                    <p:outputLabel
+                                                            value="Fecha máxima de respuesta (Recuerde que la fecha que ingrese será cuando caduque el link)"
+                                                            style="font-size: 14px; font-weight: bolder;"/>
+                                                    <br/><br/>
+                                                    <p:datePicker id="fechaMaximaRespuesta"
+                                                                  value="#{procesosVentanillaMb.fechaMaximaRespuesta}"
+                                                                  inputStyle="width: 80%"
+                                                                  readonlyInput="true"
+                                                                  locale="es"
+                                                                  style="width: 100%; font-size: 14px;"
+                                                                  monthNavigator="true"
+                                                                  yearNavigator="true"
+                                                                  showWeek="false"
+                                                                  showOnFocus="false"
+                                                                  showIcon="true"
+                                                                  icon="fa fa-calendar">
+                                                        <p:ajax/>
+                                                    </p:datePicker>
+                                                    <br/><br/>
+                                                    <div align="center">
+                                                        <p:commandButton value="Enviar correo"
+                                                                         icon="fa fa-paper-plane"
+                                                                         update="pnlRequisitos, observaciones, requisitos"
+                                                                         process="menu, motivoRechazo"
+                                                                         actionListener="#{procesosVentanillaMb.rechazarAdjuntos()}"
+                                                                         styleClass="brown-btn"
+                                                                         style="font-size: 14px;">
+                                                            <p:confirm header="Confirmación"
+                                                                       message="¿Está seguro de notificar el rechazo de los adjuntos?. A continuación se enviará un link de actualización de documentos al usuario"
+                                                                       icon="ui-icon-info"/>
+                                                        </p:commandButton>
+                                                        <br/><br/>
+                                                    </div>
+                                                </p:fieldset>
+                                            </h:panelGroup>
+                                        </div>
+                                    </p:outputPanel>
+                                </div>
+                            </p:tab>
+                            <p:tab title="Asignación de inspector" id="tbAsigInspector">
+                                <p:outputPanel styleClass="ui-g">
+                                    <div class="ui-g-12 ui-md-12" style="display: flex; justify-content: center;">
+                                        <div class="ui-g-8 ui-md-8">
+                                            <h:panelGroup id="pngUsuarioAsig">
+                                                <p:panelGrid columns="3"
+                                                             rendered="#{not empty procesosVentanillaMb.usuarioSeleccionado}"
+                                                             styleClass="Fs14">
+                                                    <p:outputLabel value="Inspector asignado: "
+                                                                   style="font-weight: bold;"/>
+                                                    <p:outputLabel
+                                                            value="#{procesosVentanillaMb.usuarioSeleccionado.usuario} - #{procesosVentanillaMb.usuarioSeleccionado.ente.nombreCompleto}"/>
+                                                    <p:commandLink title="Cambiar técnico"
+                                                                   update="tabs"
+                                                                   actionListener="#{procesosVentanillaMb.setUsuarioSeleccionado(null)}">
+                                                        <i class="fa fa-close"
+                                                           style="color: red; font-size: 20px;"/>
+                                                    </p:commandLink>
+                                                </p:panelGrid>
+                                            </h:panelGroup>
+                                            <br/>
+                                            <p:dataTable style="text-align: center;" scrollable="true" lazy="false"
+                                                         var="usr1"
+                                                         value="#{procesosVentanillaMb.usuarios}"
+                                                         emptyMessage="Sin elementos..." scrollHeight="300"
+                                                         paginator="true"
+                                                         reflow="true" rowsPerPageTemplate="5,10,25"
+                                                         rows="10" paginatorAlwaysVisible="false" id="dtUsuarioAsig"
+                                                         paginatorPosition="top"
+                                                         styleClass="Fs14">
+                                                <f:facet name="header">
+                                                    <p:outputLabel value="Seleccione el usuario" styleClass="Fs15"/>
+                                                </f:facet>
+                                                <p:column headerText="Rol" filterBy="#{usr1.roles}"
+                                                          filterMatchMode="contains" style="width: 28%;"
+                                                          styleClass="Fs14">
+                                                    <p:outputLabel value="#{usr1.roles}"/>
+                                                </p:column>
+                                                <p:column headerText="Usuario" filterBy="#{usr1.usuario}"
+                                                          filterMatchMode="contains" style="width: 12%;"
+                                                          styleClass="Fs14">
+                                                    <p:outputLabel value="#{usr1.usuario}"/>
+                                                </p:column>
+                                                <p:column headerText="Nombre completo" style="width: 45%;"
+                                                          styleClass="Fs14">
+                                                    <p:outputLabel value="#{usr1.ente.nombreCompleto}"/>
+                                                </p:column>
+                                                <p:column headerText="Acc." style="width: 5%;" styleClass="Fs14">
+                                                    <p:commandLink title="Seleccionar usuario"
+                                                                   update="tabs"
+                                                                   actionListener="#{procesosVentanillaMb.establecerInspector(usr1)}"
+                                                                   disabled="#{not empty procesosVentanillaMb.usuarioSeleccionado}">
+                                                        <i class="fa fa-check-circle-o"
+                                                           style="color: green; font-size: 15px;"/>
+                                                    </p:commandLink>
+                                                </p:column>
+                                            </p:dataTable>
+                                        </div>
+                                    </div>
+                                </p:outputPanel>
+                            </p:tab>
+                        </p:tabView>
+                    </div>
+                    <div align="center">
+                        <br/>
+                        <br/>
+                        <p:commandButton icon="fa fa-times-circle-o" title="Rechazar" value="Rechazar" process="@this"
+                                         styleClass="red-btn"
+                                         actionListener="#{procesosVentanillaMb.openDlgObservaciones('RECHAZAR')}"
+                                         update="dlgObservaciones:dlgObs"/>
+                        <p:spacer width="5"/>
+                        <p:commandButton icon="fa fa-pencil" title="Generar orden de inspección"
+                                         value="Generar orden de inspección" process="@this"
+                                         styleClass="blue-grey-btn"
+                                         actionListener="#{procesosVentanillaMb.openDlgObservaciones('INSPECCION')}"
+                                         update="dlgObservaciones:dlgObs"/>
+                        <p:spacer width="5"/>
+                        <p:commandButton icon="fa fa-pause-circle-o" title="Mantener estado" value="Mantener estado"
+                                         process="@this"
+                                         styleClass="purple-btn"
+                                         actionListener="#{procesosVentanillaMb.openDlgObservaciones('MANTENER_ESTADO')}"
+                                         update="dlgObservaciones:dlgObs"/>
+                        <p:spacer width="5"/>
+                        <p:commandButton icon="fa fa-edit" title="Actualización predial"
+                                         value="Actualización predial"
+                                         process="@this"
+                                         styleClass="teal-btn"
+                                         actionListener="#{procesosVentanillaMb.openDlgObservaciones('ACTUALIZACION_PREDIAL')}"
+                                         update="dlgObservaciones:dlgObs"/>
+                    </div>
+                    <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                        <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes"
+                                         icon="ui-icon-check"/>
+                        <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no"
+                                         icon="ui-icon-close"/>
+                    </p:confirmDialog>
+                </div>
+
+            </h:form>
+
+            <dlg:observaciones id="dlgObservaciones"
+                               observaciones="#{procesosVentanillaMb.observacion}"
+                               actionButton="#{procesosVentanillaMb.completar()}"
+                               confirm="true"
+                               confirmMessages="¿Está seguro de completar la tarea #{procesosVentanillaMb.taskDataByTaskID.name}?"
+                               titulo="Observaciones de #{procesosVentanillaMb.tareaSeleccionada.name}"
+                               escogerSubproceso="#{procesosVentanillaMb.escogerSubproceso}"
+                               subprocesoSeleccionado="#{procesosVentanillaMb.subprocesoSeleccionado}"/>
+
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

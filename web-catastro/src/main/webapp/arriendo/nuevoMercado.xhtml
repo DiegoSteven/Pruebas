@@ -1,0 +1,78 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="primefaces"
+                xmlns:f="jakarta.faces.core"
+                xmlns:poue="primefaces.extensions"
+                xmlns:dlg="jakarta.faces.composite/dialog">
+    <ui:param name="tittle" value="Nuevo Mercado"/>
+    <ui:define name="content">
+        <div class="ui-g ui-fluid">
+            <div class="ui-g-12">
+                <h:form id="mainForm" prependId="false">
+                    <p:panelGrid columns="2" layout="grid" columnClasses="ui-grid-col-6, ui-grid-col-6"
+                                 styleClass="ui-panelgrid-blank form-group">
+                        <p:fieldset legend="Mercados">
+                            <p:dataTable id="dataMercado" widgetVar="dataMercado" style="width: 100%"
+                                         lazy="true" value="#{nuevoMercadoMB.lazy}" var="mc"
+                                         paginator="true"
+                                         rows="10" 
+                                         paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                         currentPageReportTemplate="{startRecord}-{endRecord} of {totalRecords} records"
+                                         rowsPerPageTemplate="10,{ShowAll|'All'}">
+                                <p:column headerText="codigo" width="10">
+                                    <p:outputLabel value="#{mc.id}" />
+                                </p:column>
+                                <p:column headerText="Clave Catastral" width="40">
+                                    <p:outputLabel value="#{mc.predio.claveCat}" />
+                                </p:column>
+                                <p:column headerText="Nombre" width="45">
+                                    <p:outputLabel value="#{mc.nombre}" />
+                                </p:column>
+                                <p:column headerText="Acciones" style="text-align: center" width="30">
+                                    <p:commandLink title="Editar" actionListener="#{nuevoMercadoMB.editar(mc)}"
+                                                   update="mainForm" >
+                                        <i class="fa fa-edit" style="font-size: 1.3em" />
+                                    </p:commandLink>
+                                    <p:commandLink title="Eliminar" actionListener="#{nuevoMercadoMB.eliminar(mc)}"
+                                                   update="mainForm">
+                                        <i class="fa fa-remove" style="font-size: 1.3em;color: red" />
+                                    </p:commandLink>
+                                </p:column>
+                            </p:dataTable>
+                        </p:fieldset>
+                        <p:fieldset legend="Crear/Editar Mercado">                    
+                            <p:panelGrid columns="1" layout="grid">
+                                <h:panelGroup>
+                                    <p:outputLabel value="Clave Catastral: " style="font-size: 1.1em;font-weight: bolder"/>
+                                    <p:inputText value="#{nuevoMercadoMB.claveCatastral}"
+                                                 placeholder="DIGITE LA CLAVE CATASTRAL"
+                                                 style="width: 100%"/>
+                                    <p:commandButton 
+                                        update="mainForm"
+                                        actionListener="#{nuevoMercadoMB.buscarPredio()}"
+                                        value="Buscar"/>
+                                </h:panelGroup>
+                                <h:panelGroup>
+                                    <p:outputLabel value="Nombre:" style="font-size: 1.1em;font-weight: bolder"/>
+                                    <p:inputText value="#{nuevoMercadoMB.mercado.nombre}" style="width: 100%"/>
+                                </h:panelGroup>
+                                <h:panelGroup>
+                                    <p:outputLabel value="Ubicación" style="font-size: 1.1em;font-weight: bolder"/>
+                                    <p:inputText value="#{nuevoMercadoMB.mercado.ubicacion}" style="width: 100%"/>
+                                </h:panelGroup>                        
+                                <br/>
+                            </p:panelGrid>
+                            <center>
+                                <p:commandButton value="Guardar" actionListener="#{nuevoMercadoMB.saveEdit()}"/>
+                            </center>
+                        </p:fieldset>
+                    </p:panelGrid>
+                </h:form>
+            </div>
+        </div>
+    </ui:define>
+</ui:composition>
