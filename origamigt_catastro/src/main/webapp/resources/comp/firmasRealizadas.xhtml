@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:cc="jakarta.faces.composite"
+      xmlns:p="primefaces"
+      xmlns:f="jakarta.faces.core">
+
+<cc:implementation>
+    <div class="ui-g">
+        <div class="ui-g-12">
+            <p:dataTable id="dtFirmaFinalizadas"
+                         widgetVar="dtFirmaFinalizadas"
+                         value="#{procesosVentanillaMb.firmaDocumentosFinalizados}"
+                         var="finalizados"
+                         lazy="false"
+                         rows="10"
+                         paginator="true"
+                         paginatorPosition="bottom"
+                         emptyMessage="No existen documentos firmados."
+                         styleClass="Fs14"
+                         paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         rowsPerPageTemplate="10, 20, 30"
+                         filterEvent="enter">
+                <f:facet name="header">
+                    <p:outputLabel value="Firmas efectuadas" styleClass="Fs15"/>
+                </f:facet>
+                <p:column headerText="Fecha documento" styleClass="Fs14">
+                    <p:outputLabel value="#{finalizados.fecha}" style="color: black">
+                        <f:convertDateTime pattern="yyyy-MM-dd HH:mm:ss"/>
+                    </p:outputLabel>
+                </p:column>
+                <p:column headerText="Fecha de firma" styleClass="Fs14">
+                    <p:outputLabel value="#{finalizados.fechaFirma}" style="color: black">
+                        <f:convertDateTime pattern="yyyy-MM-dd HH:mm:ss"/>
+                    </p:outputLabel>
+                </p:column>
+
+                <p:column headerText="Tipo" styleClass="Fs14">
+                    <p:outputLabel value="#{finalizados.tipo.descripcion}"
+                                   style="color: black"/>
+                </p:column>
+
+                <p:column headerText="Motivo" styleClass="Fs14">
+                    <p:outputLabel value="#{finalizados.motivo}" style="color: black"/>
+                </p:column>
+
+                <p:column headerText="***" width="70" styleClass="Fs14">
+                    <div align="center">
+                        <p:commandLink
+                                actionListener="#{procesosVentanillaMb.verDocumento(finalizados)}"
+                                title="Ver documento" process="dtFirmaFinalizadas">
+                            <i class="fa fa-file-pdf-o" style="font-size: 20px; color: blue"/>
+                        </p:commandLink>
+                    </div>
+                </p:column>
+            </p:dataTable>
+        </div>
+    </div>
+</cc:implementation>
+</html>

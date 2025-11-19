@@ -7,9 +7,12 @@ package com.origami.sgm.lazymodels;
 
 import com.modulo.catastro.entities.CatPredio;
 import com.modulo.catastro.entities.CatPredioPropietario;
+import com.modulo.catastro.entities.models.EstadosPredio;
 import com.modulo.catastro.lazy.LazyModel;
+import com.modulo.catastro.models.BusquedaModel;
 
 import java.math.BigInteger;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -31,8 +34,8 @@ public class CatPredioLazy extends LazyModel<CatPredio> {
     public CatPredioLazy() {
         super(CatPredio.class, "claveCat", "ASC");
         busqueda.setGson(true);
+        obtenerPropietario();
     }
-//
 
     /**
      * @param estado
@@ -61,46 +64,17 @@ public class CatPredioLazy extends LazyModel<CatPredio> {
     }
 
 
-    /**
-     * @return
-     */
-    public BigInteger getNumPredio() {
-        return numPredio;
-    }
-
-    /**
-     * @param numPredio
-     */
-    public void setNumPredio(BigInteger numPredio) {
-        this.numPredio = numPredio;
-    }
-
-    /**
-     * @return
-     */
-    public List<CatPredioPropietario> getPropietarios() {
-        return propietarios;
-    }
-
-    /**
-     * @param propietarios
-     */
-    public void setPropietarios(List<CatPredioPropietario> propietarios) {
-        this.propietarios = propietarios;
-    }
-
-    /**
-     * @return
-     */
-    public Boolean getEsPropiedadHorizontal() {
-        return esPropiedadHorizontal;
-    }
-
-    /**
-     * @param esPropiedadHorizontal
-     */
-    public void setEsPropiedadHorizontal(Boolean esPropiedadHorizontal) {
-        this.esPropiedadHorizontal = esPropiedadHorizontal;
+    private void obtenerPropietario() {
+        setLoadFunction((CatPredio predio) -> {
+            BusquedaModel busqueda = BusquedaModel.builder(CatPredioPropietario.class.getSimpleName())
+                    .where("predio.id", predio.getId())
+                    .where("estado", EstadosPredio.ACTIVO)
+                    .ignoreFiled("predio")
+                    .gson(true)
+                    .build();
+            predio.setCatPredioPropietarioCollection((Collection<CatPredioPropietario>) post(CatPredioPropietario[].class, null, busqueda));
+            return predio;
+        });
     }
 
     /**
@@ -115,6 +89,13 @@ public class CatPredioLazy extends LazyModel<CatPredio> {
      */
     public void setEstado(String estado) {
         this.estado = estado;
+        if (estado != null) {
+            busqueda.addFilter("estado", BusquedaModel.WhereCondition.eq(estado));
+        }else {
+            if(busqueda.getFilters() != null){
+                busqueda.getFilters().remove("estado");
+            }
+        }
     }
 
     /**
@@ -129,19 +110,24 @@ public class CatPredioLazy extends LazyModel<CatPredio> {
      */
     public void setTipoPredio(String tipoPredio) {
         this.tipoPredio = tipoPredio;
+        if (tipoPredio != null) {
+            busqueda.addFilter("tipoPredio", BusquedaModel.WhereCondition.eq(tipoPredio));
+        } else {
+            if(busqueda.getFilters() != null){
+                busqueda.getFilters().remove("tipoPredio");
+            }
+        }
     }
 
-    /**
-     * @return
-     */
-    public Boolean getSoloActivos() {
-        return soloActivos;
-    }
 
-    /**
-     * @param soloActivos
-     */
-    public void setSoloActivos(Boolean soloActivos) {
-        this.soloActivos = soloActivos;
+    public void setEsPropiedadHorizontal(Boolean esPropiedadHorizontal) {
+        this.esPropiedadHorizontal = esPropiedadHorizontal;
+        if (esPropiedadHorizontal != null) {
+            busqueda.addFilter("esPropiedadHorizontal", BusquedaModel.WhereCondition.eq(esPropiedadHorizontal));
+        }else {
+            if(busqueda.getFilters() != null){
+                busqueda.getFilters().remove("esPropiedadHorizontal");
+            }
+        }
     }
 }

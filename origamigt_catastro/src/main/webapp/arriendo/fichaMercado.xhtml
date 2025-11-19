@@ -1,0 +1,458 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="primefaces"
+                xmlns:f="jakarta.faces.core">
+    <ui:define name="title">
+        Ficha Mercado
+    </ui:define>
+    <ui:param name="tittle" value="Ficha Mercado" />
+    <ui:define name="content">
+        <style>
+            .grid-radio td {
+                padding: .5rem;
+            }
+            .legend {
+                display: inline-block;
+                width: 1.5rem;
+                height: 1.5rem;
+                border-radius: .25rem;
+                vertical-align: sub;
+            }
+        </style>
+        <div class="ui-g ui-fluid">
+            <div class="ui-g-12" >
+                <h:form id="formMain" prependId="false">
+                    <p:growl id="message" showDetail="true"/>
+                    <p:panelGrid columns="1"  layout="grid" id="gridMercado" columnClasses="ui-grid-col-12" styleClass="ui-panelgrid-blank form-group">
+                        <h:panelGroup>
+                            <p:panelGrid columns="1" layout="grid" columnClasses="ui-grid-col-12" styleClass="ui-panelgrid-blank form-group">
+                                <p:commandButton 
+                                    oncomplete="PF('dlgMercados').show()"
+                                    value="Seleccionar Predio"/>
+                                <p:inputText placeholder="CLAVE CATASTRAL SELECCIONADA" disabled="true"
+                                             value="#{fichaMercadoMB.fichaMercado.predio.claveCat}"/>
+                            </p:panelGrid>
+                            <!--DATOS DEL MERCADO-->
+                            <center>
+                                <br>
+                                    <p:outputLabel style="font-weight: bold" value="DATOS DEL MERCADO" />
+                                </br>
+                            </center>
+                            <p:panelGrid columns="1" layout="grid" columnClasses="ui-grid-col-12" styleClass="ui-panelgrid-blank form-group">
+                                <p:panelGrid columns="2" layout="grid" 
+                                             columnClasses="ui-grid-col-6,ui-grid-col-6"
+                                             styleClass="ui-panelgrid-blank form-group">
+                                    <p:outputLabel value="PROPIETARIO DEL PUESTO"/>
+                                    <p:inputText value="#{fichaMercadoMB.propietariosPuesto}" onkeyup="toUpperCase(this)" />
+                                </p:panelGrid>
+                                <p:panelGrid columns="4" layout="grid" 
+                                             columnClasses="ui-grid-col-3,ui-grid-col-3,ui-grid-col-3,ui-grid-col-3"
+                                             styleClass="ui-panelgrid-blank form-group">
+                                    <h:panelGroup>
+                                        <p:outputLabel value="MERCADO:"/>
+                                    </h:panelGroup>
+                                    <h:panelGroup>
+                                        <p:inputText value="#{fichaMercadoMB.fichaMercado.mercado.nombre}" onkeyup="toUpperCase(this)" />
+                                    </h:panelGroup>
+                                    <h:panelGroup>
+                                        <p:outputLabel value="SECTOR:"/>
+                                    </h:panelGroup>
+                                    <h:panelGroup>
+                                        <p:inputText value="#{fichaMercadoMB.fichaMercado.predio.sector}" onkeyup="toUpperCase(this)" />
+                                    </h:panelGroup>
+                                    <h:panelGroup>
+                                        <p:outputLabel value="NRO PUESTO:"/>
+                                    </h:panelGroup>
+                                    <h:panelGroup>
+                                        <p:inputText value="#{fichaMercadoMB.fichaMercado.predio.nombreEdificio}" onkeyup="toUpperCase(this)" />
+                                    </h:panelGroup>
+                                    <h:panelGroup>
+                                        <p:outputLabel value="FECHA:"/>
+                                    </h:panelGroup>
+                                    <h:panelGroup>
+                                        <p:calendar id="fecIngreso" value="#{fichaMercadoMB.fichaMercado.fechaRegistro}"  pattern="dd/MM/yyyy">
+                                        </p:calendar> 
+                                    </h:panelGroup>
+                                </p:panelGrid>
+                            </p:panelGrid>
+                            <!--DATOS OCUPANTE-->
+                            <center>
+                                <br>
+                                    <p:outputLabel style="font-weight: bold" value="DATOS OCUPANTE" />
+                                </br>
+                            </center>
+                            <p:panelGrid columns="1" layout="grid" columnClasses="ui-grid-col-12" styleClass="ui-panelgrid-blank form-group">
+                                <p:panelGrid columns="4" layout="grid" 
+                                             columnClasses="ui-grid-col-3,ui-grid-col-3,ui-grid-col-3,ui-grid-col-3"
+                                             styleClass="ui-panelgrid-blank form-group">
+                                    <p:commandButton actionListener="#{fichaMercadoMB.buscarOcupante()}" update="formMain" value="Buscar Ocupante"/>
+                                    <p:inputText id="cedOcupan" value="#{fichaMercadoMB.identificacionOcupante}" placeholder="Identificacion Ocupante" maxlength="13" >
+                                        <p:ajax process="formMain, cedOcupan" listener="#{fichaMercadoMB.ocupante.setCiuCedRuc(fichaMercadoMB.identificacionOcupante)}" />
+                                    </p:inputText>
+                                    <p:commandButton actionListener="#{fichaMercadoMB.buscarConyuge()}" update="formMain" value="Buscar Cónyuge"/>
+                                    <p:inputText value="#{fichaMercadoMB.identificacionConyuge}" placeholder="Identificacion Cónyuge" />
+                                </p:panelGrid>
+                            </p:panelGrid>
+                            <p:panelGrid columns="1" layout="grid" columnClasses="ui-grid-col-12" styleClass="ui-panelgrid-blank form-group">
+                                <p:panelGrid columns="4" layout="grid" 
+                                             columnClasses="ui-grid-col-3,ui-grid-col-3,ui-grid-col-3,ui-grid-col-3" styleClass="ui-panelgrid-blank form-group">
+                                    <p:outputLabel value="CÉDULA OCUPANTE" />
+                                    <p:outputLabel value="#{fichaMercadoMB.ocupante.ciuCedRuc}" />
+                                    <p:outputLabel value="NACIONALIDAD"/>
+<!--                                    <p:inputText value="# {fichaMercadoMB.ocupante.ciuPais}" onkeyup="toUpperCase(this)" placeholder="EC">
+                                        <p:ajax process="@this" />
+                                    </p:inputText>   -->
+                                    
+                                <p:selectOneMenu id="NAC" value="#{fichaMercadoMB.ocupante.ciuPais}"
+                                                 filter="true" filterMatchMode="contains" style="width: 500px" > 
+                                    <f:selectItem itemLabel="Seleccione" itemValue="#{null}"/>
+                                    <f:selectItem itemLabel="ECUATORIANO" itemValue="EC"/>
+                                    <f:selectItem itemLabel="COLOMBIANO" itemValue="CO"/>
+                                    <f:selectItem itemLabel="VENEZOLANO" itemValue="VE"/>
+                                    <f:selectItem itemLabel="PERUANO" itemValue="PE"/> 
+                                    <p:ajax process="@this" />
+                                </p:selectOneMenu>
+                                </p:panelGrid>
+                                <p:panelGrid columns="2" layout="grid" columnClasses="ui-grid-col-2,ui-grid-col-10"
+                                             styleClass="ui-panelgrid-blank form-group">
+                                    <p:outputLabel value="NOMBRE Y APELLIDOS"/>
+                                    <p:inputText value="#{fichaMercadoMB.ocupante.ciuNombreCompleto}" onkeyup="toUpperCase(this)" rendered="#{not empty fichaMercadoMB.ocupante.ciuCedRuc}" />
+                                    <h:panelGroup rendered="#{empty fichaMercadoMB.ocupante.ciuCedRuc}">
+                                        <p:inputText value="#{fichaMercadoMB.ocupante.ciuApellidoPat}" placeholder="Apellido Paterno" onkeyup="toUpperCase(this)"  />
+                                        <p:inputText value="#{fichaMercadoMB.ocupante.ciuApellidoMat}" placeholder="Apellido Materno" onkeyup="toUpperCase(this)" />
+                                        <p:inputText value="#{fichaMercadoMB.ocupante.ciuPrimerNombre}" placeholder="Primer Nombre" onkeyup="toUpperCase(this)"  />
+                                        <p:inputText value="#{fichaMercadoMB.ocupante.ciuSegundoNombre}" placeholder="Segundo Nombre" onkeyup="toUpperCase(this)"  />
+                                    </h:panelGroup>
+                                    <p:outputLabel value="EMAIL"/>
+                                    <p:inputText value="#{fichaMercadoMB.fichaMercado.correo}"/>
+                                </p:panelGrid>
+                                <p:panelGrid columns="4" layout="grid" columnClasses="ui-grid-col-3,ui-grid-col-3,ui-grid-col-3,ui-grid-col-3"
+                                             styleClass="ui-panelgrid-blank form-group">
+                                    <p:outputLabel value="TELÉFONO"/>
+                                    <p:inputText value="#{fichaMercadoMB.fichaMercado.telefono}" onkeyup="validateIntegerValueAndFocusNext(evt, '')"  />
+                                    <p:outputLabel value="ESTADO CIVIL"/>
+                                    <!--<p:inputText value="# {fichaMercadoMB.ocupante.ciuEstadoCivil}" onkeyup="toUpperCase(this)" />-->
+                                <p:selectOneMenu id="ESTADC" value="#{fichaMercadoMB.ocupante.ciuEstadoCivil}"
+                                                 filter="true" filterMatchMode="contains" style="width: 500px" > 
+                                    <f:selectItem itemLabel="Seleccione" itemValue="#{null}"/>
+                                    <f:selectItem itemLabel="SOLTERO" itemValue="S"/>
+                                    <f:selectItem itemLabel="CASADO" itemValue="C"/>
+                                    <f:selectItem itemLabel="VIUDO" itemValue="V"/>
+                                    <f:selectItem itemLabel="DIVORCIADO" itemValue="D"/> 
+                                    <f:selectItem itemLabel="UNIDO" itemValue="U"/> 
+                                </p:selectOneMenu>
+                                </p:panelGrid>
+                                <p:panelGrid columns="2" layout="grid" columnClasses="ui-grid-col-2,ui-grid-col-10"
+                                             styleClass="ui-panelgrid-blank form-group">
+                                    <p:outputLabel value="NOMBRE CÓNYUGE"/>
+                                    <p:inputText id="nomCony" value="#{fichaMercadoMB.fichaMercado.nombreCompletoConyuge}" onkeyup="toUpperCase(this)"/>
+                                    <p:outputLabel value="CÉDULA CONYUGE"/>
+                                    <p:inputText id="cedCony" value="#{fichaMercadoMB.fichaMercado.cedulaConyuge}" maxlength="13"/>
+                                </p:panelGrid>
+                            </p:panelGrid>
+                            <!--INFORMACIÒN LEGAL-->
+                            <center>
+                                <br>
+                                    <p:outputLabel style="font-weight: bold" value="INFORMACIÓN LEGAL" />
+                                </br>
+                            </center>
+                            <p:panelGrid columns="1" layout="grid" columnClasses="ui-grid-col-12" styleClass="ui-panelgrid-blank form-group">
+                                <p:panelGrid columns="6" layout="grid" 
+                                             columnClasses="ui-grid-col-1,ui-grid-col-4,ui-grid-col-3,ui-grid-col-2,ui-grid-col-2" styleClass="ui-panelgrid-blank form-group">
+                                    <p:outputLabel value="OCUPACIÓN"/>
+                                    <p:selectOneRadio id="line3" disabled="#{fichaMercadoMB.ocupantePropietario}"
+                                                      value="#{fichaMercadoMB.opcionOcupacion}" layout="lineDirection">
+                                        <f:selectItem itemLabel="PROPIETARIO" 
+                                                      itemValue="#{1}"/>
+                                        <f:selectItem itemLabel="ARRENDADO" itemValue="#{2}"/>
+                                        <f:selectItem itemLabel="OTRO" itemValue="#{3}"/>
+                                        <!--<p:ajax process="formMain" update="formMain" />-->
+                                    </p:selectOneRadio>
+                                    <p:inputText placeholder="OCUPACIÓN OTRO" value="#{fichaMercadoMB.fichaMercado.ocupDescripcion}"
+                                                 disabled="#{fichaMercadoMB.opcionOcupacion eq 1 or fichaMercadoMB.opcionOcupacion eq 2}" />
+                                </p:panelGrid>
+                                <p:panelGrid columns="4" layout="grid" columnClasses="ui-grid-col-3,ui-grid-col-3,ui-grid-col-3,ui-grid-col-3" 
+                                             styleClass="ui-panelgrid-blank form-group">
+                                    <p:commandButton actionListener="#{fichaMercadoMB.seleccionarContribuyeneteOtro()}"
+                                                     disabled="#{fichaMercadoMB.ocupantePropietario}" update="formMain" value="Buscar Arrendador"/>
+                                    <p:inputText id="cedArrendador" value="#{fichaMercadoMB.identificacionOtro}" disabled="#{fichaMercadoMB.ocupantePropietario}"
+                                                 placeholder="Identificacion del Arrendador" maxlength="13">
+                                        <p:ajax process="formMain, cedArrendador" listener="#{fichaMercadoMB.arrendador.setCiuCedRuc(fichaMercadoMB.identificacionOtro)}" />
+                                    </p:inputText>
+                                    <p:outputLabel value="ARRENDADOR"/>
+                                    <p:inputText value="#{fichaMercadoMB.arrendador.ciuNombreCompleto}" rendered="#{fichaMercadoMB.arrendador.ciuCodigo ne null}" 
+                                                 disabled="#{fichaMercadoMB.ocupantePropietario}" onkeyup="toUpperCase(this)"
+                                                 placeholder="Nombre Completo Arrendador" /> 
+                                     <h:panelGroup rendered="#{fichaMercadoMB.arrendador.ciuCodigo eq null}">
+                                        <p:inputText value="#{fichaMercadoMB.arrendador.ciuApellidoPat}" placeholder="Apellido Paterno" onkeyup="toUpperCase(this)"  />
+                                        <p:inputText value="#{fichaMercadoMB.arrendador.ciuApellidoMat}" placeholder="Apellido Materno" onkeyup="toUpperCase(this)" />
+                                        <p:inputText value="#{fichaMercadoMB.arrendador.ciuPrimerNombre}" placeholder="Primer Nombre" onkeyup="toUpperCase(this)"  />
+                                        <p:inputText value="#{fichaMercadoMB.arrendador.ciuSegundoNombre}" placeholder="Segundo Nombre" onkeyup="toUpperCase(this)"  />
+                                    </h:panelGroup>
+                                </p:panelGrid>
+                                <p:panelGrid columns="5" layout="grid" columnClasses="ui-grid-col-2,ui-grid-col-2,ui-grid-col-2,ui-grid-col-2,ui-grid-col-2" 
+                                             styleClass="ui-panelgrid-blank form-group">
+                                    <p:outputLabel value="TIEMPO DE OCUPACIÓN"/>
+                                    <p:outputLabel value="MESES"/>
+                                    <p:inputNumber value="#{fichaMercadoMB.meses}"  placeholder="0" decimalPlaces="0" thousandSeparator=""  />
+                                    <p:outputLabel value="AÑOS"/>
+                                    <p:inputNumber value="#{fichaMercadoMB.anios}"  placeholder="0" decimalPlaces="0" thousandSeparator="" />
+                                </p:panelGrid>
+                                <p:panelGrid columns="6" layout="grid" columnClasses="ui-grid-col-2,ui-grid-col-2,ui-grid-col-2,ui-grid-col-2,ui-grid-col-2,ui-grid-col-2" 
+                                             styleClass="ui-panelgrid-blank form-group">
+                                    <p:outputLabel value="NUMERO DE CONTRATO"/>
+                                    <p:inputText value="#{fichaMercadoMB.fichaMercado.nroContrato}" onkeyup="toUpperCase(this)"/>
+                                    <p:outputLabel value="FECHA DE INICIO"/>
+                                    <p:calendar value="#{fichaMercadoMB.fechaInicio}"/>
+                                    <p:outputLabel value="FECHA DE FIN"/>
+                                    <p:calendar value="#{fichaMercadoMB.fechaFin}"/>
+                                    <!--                                    <p:outputLabel value="FECHA DEL ULTIMO PAGO DE LA PATENTE"/>
+                                                                        <p:calendar value="#{fichaMercadoMB.fechaUltimoPago}"/>-->
+                                    <p:outputLabel value="AÑO DEL ULTIMO PAGO DE LA PATENTE"/>
+                                    <p:inputNumber value="#{fichaMercadoMB.fichaMercado.anioPatente}" decimalPlaces="0" thousandSeparator=""/>
+                                </p:panelGrid>
+                            </p:panelGrid>
+                            <center>
+                                <br>
+                                    <p:outputLabel style="font-weight: bold" value="INFORMACIÓN SOCIO ECONÓMICA" />
+                                </br>
+                            </center>
+                            <p:panelGrid columns="4" layout="grid" columnClasses="ui-grid-col-3,ui-grid-col-3,ui-grid-col-3,ui-grid-col-3" 
+                                         styleClass="ui-panelgrid-blank form-group">
+                                <p:outputLabel value="Patente Municipal"/>
+                                <p:selectOneRadio id="line7" value="#{fichaMercadoMB.fichaMercado.patenteMunicipal}" layout="lineDirection">
+                                    <f:selectItem itemLabel="si" itemValue="#{true}"/>
+                                    <f:selectItem itemLabel="no" itemValue="#{false}"/>
+                                </p:selectOneRadio>
+                                <p:outputLabel value="Guardía Privada"/>
+                                <p:selectOneRadio id="line6"
+                                                  value="#{fichaMercadoMB.fichaMercado.guardiaPrivada}" layout="lineDirection">
+                                    <f:selectItem itemLabel="si" itemValue="#{true}"/>
+                                    <f:selectItem itemLabel="no" itemValue="#{false}"/>
+                                </p:selectOneRadio>
+                            </p:panelGrid>
+                            <p:panelGrid columns="2" layout="grid" columnClasses="ui-grid-col-2,ui-grid-col-10" 
+                                         styleClass="ui-panelgrid-blank form-group">
+                                <p:outputLabel value="Producto que Vende"/>
+                                <p:selectOneMenu id="producto" value="#{fichaMercadoMB.codigoTipoProducto}"
+                                                 filter="true" filterMatchMode="contains" style="width: 500px" > 
+                                    <f:selectItem itemLabel="Seleccione" itemValue="#{null}"/>
+                                    <f:selectItem itemLabel="No Tiene" itemValue="NO_TIENE"/>
+                                    <f:selectItems value="#{fichaMercadoMB.listaTarifa}" var="p"
+                                                   itemLabel="#{p.ac_descripcion}" itemValue="#{p.ac_codigo}"/>  
+                                </p:selectOneMenu>
+                            </p:panelGrid>
+                            <p:panelGrid columns="3" layout="grid" columnClasses="ui-grid-col-2,ui-grid-col-8,ui-grid-col-2" 
+                                         styleClass="ui-panelgrid-blank form-group">
+                                <p:outputLabel value="Infraestructura"/>
+                                <p:selectManyCheckbox value="#{fichaMercadoMB.infraEstructuraSeleccionada}"
+                                                      widgetVar="infraesctructura">
+                                    <f:selectItem itemLabel="Mesa" itemValue="Mesa"/>
+                                    <f:selectItem itemLabel="Cobacha" itemValue="Cobacha"/>
+                                    <f:selectItem itemLabel="Local" itemValue="Local"/>
+                                    <f:selectItem itemLabel="Madera" itemValue="Madera"/>
+                                    <f:selectItem itemLabel="Hormigon" itemValue="Hormigon"/>
+                                    <f:selectItem itemLabel="Metalica" itemValue="Metalica"/>
+                                    <f:selectItem itemLabel="Mixta" itemValue="Mixta"/>
+                                </p:selectManyCheckbox>
+                                <p:commandButton 
+                                    oncomplete="PF('dlgFoto').show()"
+                                    value="Foto Mercado"/>
+                                <p:outputLabel value="Documentos Presentados"/>
+                                <p:selectManyCheckbox id="infraesctructuraDoc" value="#{fichaMercadoMB.documentosPresentados}"
+                                                      widgetVar="infraesctructura">
+                                    <f:selectItem itemLabel="Contrato" itemValue="CONTRATO"/>
+                                    <f:selectItem itemLabel="Ultimo Pago" itemValue="PAGO"/>
+                                    <f:selectItem itemLabel="Patente" itemValue="PATENTE"/>
+                                </p:selectManyCheckbox>
+                                <p:commandButton oncomplete="PF('dlgAdjDoc').show()" value="Subir Documentos"/>
+                            </p:panelGrid>
+                            <center>
+                                <br>
+                                    <p:outputLabel style="font-weight: bold" value="DIMENSIONES DEL PUESTO DE MERCADO" />
+                                </br>
+                            </center>
+                            <p:panelGrid columns="12" layout="grid" 
+                                         columnClasses="ui-grid-col-1,ui-grid-col-1,ui-grid-col-1,ui-grid-col-1,ui-grid-col-1,ui-grid-col-1,ui-grid-col-1,ui-grid-col-1,ui-grid-col-1,ui-grid-col-1" 
+                                         styleClass="ui-panelgrid-blank form-group">
+                                <p:outputLabel value="FRONTAL"/>
+                                <p:inputNumber placeholder="0,00" value="#{fichaMercadoMB.fichaMercado.frente1}" >
+                                    <p:ajax event="blur" update="frente2"
+                                            listener="#{fichaMercadoMB.pasarFrente()}" />
+                                </p:inputNumber>
+                                <p:outputLabel value="POSTERIOR"/>
+                                <p:inputNumber id="frente2" placeholder="0,00" value="#{fichaMercadoMB.fichaMercado.frente2}" />
+                                <p:outputLabel value="LATERAL IZQ"/>
+                                <p:inputNumber placeholder="0,00" value="#{fichaMercadoMB.fichaMercado.fondo1}" >
+                                    <p:ajax event="blur" update="fondo2"
+                                            listener="#{fichaMercadoMB.pasarFondo()}" />
+                                </p:inputNumber>
+                                <p:outputLabel value="LATERAL DER"/>
+                                <p:inputNumber  placeholder="0,00" 
+                                                id="fondo2"
+                                                value="#{fichaMercadoMB.fichaMercado.fondo2}" />
+                                <p:outputLabel value="AREA SOLAR"/>
+                                <p:inputNumber  
+                                    disabled="true"
+                                    value="#{fichaMercadoMB.fichaMercado.predio.areaSolar}" />
+                                <p:outputLabel value="AREA CONSTRUCCION"/>
+                                <p:inputNumber  
+                                    disabled="true"
+                                    value="#{fichaMercadoMB.fichaMercado.predio.areaDeclaradaConst}" />
+                            </p:panelGrid>
+                            <p:panelGrid columns="1" layout="grid" columnClasses="ui-grid-col-12," 
+                                         styleClass="ui-panelgrid-blank form-group">
+                                <p:outputLabel value="Observaciones"/>
+                                <p:inputTextarea value="#{fichaMercadoMB.fichaMercado.observaciones}" 
+                                                 placeholder="DIGITE LA OBSERVACION" onkeyup="toUpperCase(this)" /> 
+                                <p:outputLabel value="Nombre Encuestador"/> 
+                                <p:inputTextarea value="#{fichaMercadoMB.encuestador}" /> 
+                                <p:outputLabel value="Sticker" /> 
+                                <p:inputNumber placeholder="DIGITE LA SECUENCIA DEL CENSO"  decimalPlaces="0" thousandSeparator=""
+                                               value="#{fichaMercadoMB.fichaMercado.secuenciaCenso}" />
+                                <p:outputLabel value="Estado Local" /> 
+                                <p:selectOneMenu id="estLocal" value="#{fichaMercadoMB.fichaMercado.estadoLocal}"
+                                                 filter="true" filterMatchMode="contains" style="width: 500px" > 
+                                    <f:selectItem itemLabel="Seleccione" itemValue="#{null}"/>
+                                    <f:selectItem itemLabel="Abierto" itemValue="Abierto"/>
+                                    <f:selectItem itemLabel="Cerrado" itemValue="Cerrado"/>
+                                </p:selectOneMenu>
+                            </p:panelGrid>
+                        </h:panelGroup>
+                        <p:commandButton value="GUARDAR" actionListener="#{fichaMercadoMB.guardar()}" update="formMain" >
+                            <p:confirm header="Confirmación" message="¿Está usted seguro de crear el registro?" icon="pi pi-exclamation-triangle"/>
+                        </p:commandButton>
+                    </p:panelGrid>
+                </h:form>
+                
+                <p:dialog id="dlgMercados" widgetVar="dlgMercados"
+                          showEffect="fade" position="top" modal="true"
+                          dynamic="true" responsive="true" width="50%"
+                          style="width:20%;margin:0 auto" header="Datos Mercado">
+                    <h:form id="frmMercado">
+
+                        <p:outputLabel value="Seleccione el Mercado"/>
+                        <p:selectOneMenu id="mercad"  filter="true" filterMatchMode="contains"
+                                         value="#{fichaMercadoMB.mercado}" converter="#{utilConverter}"> 
+                            <f:selectItem itemLabel="Seleccione" itemValue="#{null}"/>
+                            <f:selectItems value="#{fichaMercadoMB.mercados}" var="m" itemLabel="#{m.nombre} Mz #{m.predio.mz} sl #{m.predio.solar}"  itemValue="#{m}"/>
+                            <p:ajax update="dataPred" listener="#{fichaMercadoMB.actualizarPrediosMercado()}" />
+                        </p:selectOneMenu>
+                        <br/><br/>
+                        <p:dataTable var="pred"  value="#{fichaMercadoMB.localesLazy}"  
+                                     lazy="true" widgetVar="dataPred" id="dataPred"
+                                     paginator="true" paginatorPosition="bottom" rows="10"
+                                     rowsPerPageTemplate="10,15,20,50,100"
+                                     paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                     emptyMessage="No se encontraron elementos..."  >
+                            <p:column headerText="Clave Catastral" filterBy="#{pred.claveCat}"  filterMatchMode="contains" >
+                                <h:outputText value="#{pred.claveCat}" />
+                            </p:column>
+                            <p:column headerText="Clave Catastral Anterior" filterBy="#{pred.predialant}"  filterMatchMode="contains" >
+                                <h:outputText value="#{pred.predialant}" />
+                            </p:column>
+                            <p:column headerText="Numero Predio" filterBy="#{pred.numPredio}"  filterMatchMode="contains" >
+                                <h:outputText value="#{pred.numPredio}" />
+                            </p:column>
+                            <p:column headerText="Puesto" filterMatchMode="contains" >
+                                <h:outputText value="#{pred.nombreEdificio}" />
+                            </p:column>
+                            <p:column headerText="Opciones">
+                                <center>
+                                    <p:commandButton title="Seleccionar" 
+                                                     actionListener="#{fichaMercadoMB.predioSelccionado(pred)}"
+                                                     update="formMain"
+                                                     oncomplete="PF('dlgMercados').hide()"
+                                                     icon="fa fa-check"/>
+                                </center>
+                            </p:column>
+                        </p:dataTable>
+                        <br></br>
+                        <p:commandButton
+                            oncomplete="PF('dlgMercados').hide()"
+                            value="Cerrar" />
+                    </h:form>
+                </p:dialog>
+                <p:dialog widgetVar="dlgAdjDoc" header="Documentos" id="dlgAdjDoc"
+                          height="200" width="450" responsive="true" closable="true" closeOnEscape="true"
+                          modal="true"  >
+                    <h:form id="frmAdjDocDialog">
+                        <p:inputTextarea rows="6" 
+                                         placeholder="OBSERVACION DEL DOCUMENTO A SUBIR"
+                                         value="#{fichaMercadoMB.documento.identDocum}"
+                                         cols="70">
+                            <p:ajax process="@this" />
+                        </p:inputTextarea>
+                        <br></br><br></br>
+                        <p:fileUpload listener="#{fichaMercadoMB.handleFileDocumentBySave}" dragDropSupport="false"
+                                      multiple="false" mode="advanced"
+                                      uploadLabel="Subir" cancelLabel="Cancelar"
+                                      label="Seleccionar" skinSimple="true" update="frmAdjDocDialog"
+                                      sizeLimit="350000000" sequential="true"
+                                      fileLimit="10"  allowTypes="/(\.|\/)(pdf|xlsx|docx|xls|doc|jpg|png|jpeg)$/"  />
+                        <p:dataTable value="#{fichaMercadoMB.documentos}" var="doc1" reflow="true" paginator="true"
+                                     rows="2" paginatorPosition="top" lazy="true" 
+                                     paginatorAlwaysVisible="false" id="docAdj" widgetVar="docAdj"
+                                     rowsPerPageTemplate="2,6,12,18" emptyMessage="No se encontraron registros">
+                            <p:column headerText="Tipo de Documento">
+                                <h:outputText value="#{doc1.identDocum}" rendered="#{not empty doc1.identDocum}"/>
+                                <h:outputText value="No definido" rendered="#{empty doc1.identDocum}"/>
+                            </p:column>
+                            <p:column headerText="Nombre del Documento">
+                                <h:outputText value="#{doc1.nombre}"/>
+                            </p:column>
+                            <p:column headerText="Fecha Ingreso" style="width: 20%">
+                                <h:outputText value="#{doc1.fechaCreacion}">
+                                    <f:convertDateTime pattern="dd/MM/YYYY HH:mm"/>
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="Opciones." style="text-align: center; width: 12%">
+                                <p:commandLink title=" Ver documento" actionListener="#{documentos.showDocument1(doc1.tipoLegal, doc1.descripcion)}">
+                                    <i class="fa fa-folder-open" style="font-size: 1.3em; margin-right: 4px; color: blue;"></i>
+                                </p:commandLink>
+                                <p:commandLink title="Descargar documento" actionListener="#{documentos.descargarDocumento(doc1.tipoLegal, doc1.descripcion)}">
+                                    <i class="fa fa-download" style="font-size: 1.3em; margin-right: 4px; color: green;"></i>
+                                </p:commandLink>
+                                <p:commandLink title="Eliminar documento" actionListener="#{documentos.eliminar(doc1)}" update="frmAdjDocDialog"
+                                               rendered="#{userSession.isAdmin}">
+                                    <i class="fa fa-fw fa-trash-o" style="font-size: 1.3em; margin-right: 4px; color: red;"></i>
+                                </p:commandLink>
+                            </p:column>
+                        </p:dataTable>
+                    </h:form>
+                </p:dialog>
+                <p:dialog widgetVar="dlgFoto" header="Advertencia" id="dlgFoto"
+                          height="200" width="450" responsive="true" closable="true" closeOnEscape="true"
+                          modal="true"  >
+                    <h:form id="frmFotos">
+                        <p:fileUpload listener="#{fichaMercadoMB.handleFileDocumentBySaveFOTO}" dragDropSupport="false"
+                                      multiple="false" mode="advanced"
+                                      uploadLabel="Subir" cancelLabel="Cancelar"
+                                      label="Seleccionar" skinSimple="true"
+                                      sizeLimit="350000000" sequential="true" update="fotoDialo"
+                                      fileLimit="10"  allowTypes="/(\.|\/)(pdf|xlsx|docx|xls|doc|jpg|png|jpeg)$/"  />
+                        <p:dataGrid var="f" value="#{fichaMercadoMB.fotosPredios}" columns="3" layout="grid"
+                                    rows="3" paginator="true" paginatorAlwaysVisible="false" id="fotoDialo" widgetVar="fotoDialo"
+                                    paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                    rowsPerPageTemplate="3,6,9" >
+                            <p:panel header="#{f.nombre}" style="text-align:center; border: 0px">
+                                <h:panelGrid columns="1" style="width:100%">
+                                    <p:graphicImage url="/FotosServlet?fotoId=#{f.id}" style="width: 250px; height: 250px" cache="false" />
+                                    <!--<h:outputText value=" Edificaion: #{f.edificacion.noEdificacion}" rendered="#{f.edificacion ne null}" />-->
+                                    <h:outputText value="#{f.nombre}" />
+                                    <p:commandLink update="frmFotos, dlgFoto" oncomplete="PF('dlgFoto').show();" title="Ver">
+                                        <h:outputText styleClass="ui-icon ui-icon-search" style="margin:0 auto;" />
+                                        <f:setPropertyActionListener value="#{f}" target="#{fichaPredial.foto}" />
+                                    </p:commandLink>
+                                </h:panelGrid>
+                            </p:panel>
+                        </p:dataGrid>
+                    </h:form>
+                </p:dialog>
+            </div>
+        </div>
+    </ui:define>
+</ui:composition>

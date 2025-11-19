@@ -1,0 +1,168 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:f="jakarta.faces.core"
+                xmlns:h="jakarta.faces.html" xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="primefaces"
+                xmlns:pe="primefaces.extensions">
+    <ui:define name="title">Predios Utilidad en Pública</ui:define>
+    <ui:param name="tittle" value="Predios Utilidad en Pública"/>
+    <ui:define name="content">
+        <h:form id="frmPredioUtilPub">
+            <div dir="rtl" class="ui-inputgroup">
+                <p:commandButton value="Nuevo" actionListener="#{predioUtilidadPublicaMb.agregar(null)}"
+                                 title="Agregar predio en utilidad publica."
+                                 icon="ui-icon-plus" action="#{predioUtilidadPublicaMb.setVer(false)}"
+                                 class="green-button FontBold"/>
+            </div>
+            <br/>
+            <p:dataTable id="dtPredioUtilidadPub" paginator="true" lazy="true" rows="20" rowsPerPageTemplate="20,50,100"
+                         filterEvent="enter" widgetVar="vmz"
+                         paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         value="#{predioUtilidadPublicaMb.prediosUtilidadPublica}" var="vmz"
+                         emptyMessage="No se encontró ningún registro">
+
+                <p:column headerText="Clave Catastral" style="text-align: center;width: 20%"
+                          filterBy="#{vmz.claveCat}" filterStyle="width: 80%;">
+                    <h:outputText id="claveCat" value="#{vmz.claveCat}" style="text-align: center; font-size: 12px"/>
+                </p:column>
+                <p:column headerText="Área Solar" style="text-align: center" filterStyle="width: 80%;">
+                    <h:outputText value="#{vmz.areaSolar}"/>
+                </p:column>
+                <p:column headerText="Avalúo Solar" style="text-align: center" filterStyle="width: 80%;">
+                    <h:outputText value="#{vmz.avaluoMunicipal}"/>
+                </p:column>
+                <p:column headerText="Tipo Predio" style="text-align: center" filterBy="#{vmz.tipoPredio}"
+                          filterStyle="width: 80%;">
+                    <h:outputText value="#{vmz.tipoPredio}"/>
+                </p:column>
+                <p:column headerText="Propietario" style="text-align: center" filterBy="#{vmz.nombrePropietarios}"
+                          filterStyle="width: 80%;">
+                    <h:outputText value="#{vmz.nombrePropietarios}"/>
+                </p:column>
+                <p:column headerText="Estado" style="text-align: center;width: 5%" filterStyle="width: 80%;"
+                          sortBy="#{vmz.estado}">
+                    <h:outputText value="#{vmz.estado}"/>
+                </p:column>
+                <p:column headerText="Opciones" style="text-align: center;width: 10%;">
+                    <p:commandLink title="Ver Información" actionListener="#{predioUtilidadPublicaMb.setNuevo(false)}"
+                                   action="#{predioUtilidadPublicaMb.agregar(vmz)}" style=" margin-right: 10px;">
+                        <i class="fa fa-folder" style="font-size: 1.8em; color: green;"></i>
+                    </p:commandLink>
+                    <p:commandLink title="Eliminar predio de utilidad pública"
+                                   actionListener="#{predioUtilidadPublicaMb.eliminar(vmz)}"
+                                   disabled="#{vmz.estado eq 'I'}" update="dtPredioUtilidadPub">
+                        <i class="fa fa-trash" style="font-size: 1.8em; color: red;"></i>
+                        <p:confirm header="Eliminar predio como utilidad pública." message="Esta seguro de quitar el predio como utilidad pública?" />
+                    </p:commandLink>
+                </p:column>
+            </p:dataTable>
+        </h:form>
+
+        <p:dialog id="dlgView" header="Agregar predio como utilidad pública" widgetVar="dlgView" closeOnEscape="false"
+                  modal="true" showEffect="fade" hideEffect="fade" resizable="false" closable="false" height="470"
+                  width="70%">
+            <h:form prependId="false" id="frmView">
+                <p:fieldset title="Seleccione el predio" rendered="#{predioUtilidadPublicaMb.nuevo}">
+                    <p:dataTable id="dtPredioSinUtiPub" paginator="true" lazy="true" rows="5"
+                                 rowsPerPageTemplate="5,10,20" filterEvent="enter" widgetVar="vmz"
+                                 paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                 value="#{predioUtilidadPublicaMb.predios}" var="cpd1"
+                                 emptyMessage="No se encontró ningún Item">
+
+                        <p:column headerText="Clave Catastral" style="text-align: center; width: 20%"
+                                  filterBy="#{cpd1.claveCat}" filterStyle="width: 80%;">
+                            <h:outputText value="#{cpd1.claveCat}"
+                                          style="text-align: center; font-size: 12px"/>
+                        </p:column>
+                        <p:column headerText="Área Solar" style="text-align: center; width: 10%"
+                                  filterStyle="width: 80%;">
+                            <h:outputText value="#{cpd1.areaSolar}"/>
+                        </p:column>
+                        <p:column headerText="Avalúo Solar" style="text-align: center; width: 10%"
+                                  filterStyle="width: 80%;">
+                            <h:outputText value="#{cpd1.avaluoMunicipal}"/>
+                        </p:column>
+                        <p:column headerText="Tipo Predio" style="text-align: center; width: 5%"
+                                  filterBy="#{cpd1.tipoPredio}" filterStyle="width: 80%;">
+                            <h:outputText value="#{cpd1.tipoPredio}"/>
+                        </p:column>
+                        <p:column headerText="Propietario" style="text-align: center"
+                                  filterBy="#{cpd1.nombrePropietarios}"
+                                  filterStyle="width: 80%;">
+                            <h:outputText value="#{cpd1.nombrePropietarios}"/>
+                        </p:column>
+                        <p:column headerText="Estado" style="text-align: center; width: 5%" filterStyle="width: 80%;">
+                            <h:outputText value="#{cpd1.estado}"/>
+                        </p:column>
+                        <p:column headerText="Opciones" style="text-align: center;width: 10%">
+                            <p:commandLink title="Seleccionar predio"
+                                           actionListener="#{predioUtilidadPublicaMb.setPredio(cpd1)}"
+                                           update="frmView">
+                                <i class="fa fa-check-circle-o" style="font-size: 1.8em; color: green;"></i>
+                            </p:commandLink>
+                        </p:column>
+                    </p:dataTable>
+                </p:fieldset>
+                <br/>
+                <br/>
+                <p:fieldset title="Datos del predio" rendered="#{predioUtilidadPublicaMb.predio ne null}">
+                    <div class="ui-g-12">
+                        <div class="ui-g-7">
+                            <p:panelGrid columns="4" styleClass="ui-panelgrid-blank" style="width: 98%">
+                                <p:outputLabel value="Clave Catastral: "/>
+                                <p:inputText value="#{predioUtilidadPublicaMb.predio.claveCat}"/>
+                                <p:outputLabel value="Tenencia: "/>
+                                <p:inputText value="#{predioUtilidadPublicaMb.predio.propiedad.nombre}"/>
+                                <p:outputLabel value="Calle Principal: "/>
+                                <p:inputText value="#{predioUtilidadPublicaMb.predio.calle}"/>
+                                <p:outputLabel value="Calle Secundaria: "/>
+                                <p:inputText value="#{predioUtilidadPublicaMb.predio.calleS}"/>
+                                <p:outputLabel value="Predio es utilidad pública: "/>
+                                <p:selectBooleanButton value="#{predioUtilidadPublicaMb.predio.utilidadPublica}"
+                                                       onLabel="Si" disabled="#{predioUtilidadPublicaMb.nuevo ne true}"
+                                                       offLabel="No"/>
+                            </p:panelGrid>
+                        </div>
+
+                        <div class="ui-g-5">
+                            <p:fileUpload listener="#{predioUtilidadPublicaMb.handleFileUpload}" cancelLabel="Cancelar" label="Buscar" uploadLabel="Subir" rendered="#{predioUtilidadPublicaMb.nuevo}"/>
+
+                            <p:dataTable value="#{predioUtilidadPublicaMb.documentosLazy}" var="doc1" reflow="true" paginator="true"
+                                         rows="2" paginatorPosition="top" lazy="true"
+                                         style="width: 98%" paginatorAlwaysVisible="false" id="docAdj"
+                                         rowsPerPageTemplate="2,6,12,18" emptyMessage="No se encontraron registros">
+                                <p:column headerText="Tipo de Documento">
+                                    <h:outputText value="#{doc1.identDocum}" rendered="#{not empty doc1.identDocum}"/>
+                                    <h:outputText value="No definido" rendered="#{empty doc1.identDocum}"/>
+                                </p:column>
+                                <p:column headerText="Nombre del Documento">
+                                    <h:outputText value="#{doc1.nombre}"/>
+                                </p:column>
+                                <p:column headerText="Fecha Ingreso" style="width: 20%">
+                                    <h:outputText value="#{doc1.fechaCreacion}">
+                                        <f:convertDateTime pattern="dd/MM/YYYY HH:mm"/>
+                                    </h:outputText>
+                                </p:column>
+                                <p:column headerText="Opciones." style="text-align: center; width: 12%">
+                                    <p:commandLink title=" Ver documento" actionListener="#{predioUtilidadPublicaMb.showDocument1(doc1.tipoLegal, doc1.descripcion, doc1.nombre)}">
+                                        <i class="fa fa-folder-open" style="font-size: 1.3em; margin-right: 4px; color: blue;"></i>
+                                    </p:commandLink>
+                                </p:column>
+                            </p:dataTable>
+                        </div>
+                    </div>
+
+                    <div align="center">
+                        <p:commandButton value="Guardar" actionListener="#{predioUtilidadPublicaMb.guardar()}"
+                                         style="margin-right: 10px;"/>
+                        <p:commandButton value="Cancelar" actionListener="#{predioUtilidadPublicaMb.cancelar()}"/>
+                    </div>
+                </p:fieldset>
+            </h:form>
+        </p:dialog>
+    </ui:define>
+</ui:composition>
+

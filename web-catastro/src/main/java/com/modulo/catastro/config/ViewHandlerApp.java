@@ -2,8 +2,8 @@ package com.modulo.catastro.config;
 
 import com.modulo.catastro.models.menu.Menu;
 import com.modulo.catastro.session.UserSession;
-import com.modulo.catastro.utils.JsfUtil;
 import com.modulo.catastro.utils.Utils;
+import jakarta.enterprise.inject.spi.CDI;
 import jakarta.faces.FacesException;
 import jakarta.faces.application.ViewHandler;
 import jakarta.faces.application.ViewHandlerWrapper;
@@ -50,7 +50,7 @@ public class ViewHandlerApp extends ViewHandlerWrapper {
                 super.renderView(context, viewToRender);
             } else {
                 if (userSession == null) {
-                    userSession = (UserSession) JsfUtil.getSessionBean("userSession");
+                    userSession = CDI.current().select(UserSession.class).get();
                 }
                 if (userSession == null) {
                     super.renderView(context, viewToRender);

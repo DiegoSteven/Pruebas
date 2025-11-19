@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8"/>
+        <title>Visor</title>
+        <link rel="stylesheet" href="css/leaflet.css"/>
+        <link rel="stylesheet" href="css/leaflet.draw.css"/>
+        <style>
+            body {
+                padding:0;
+                margin:0;
+            }
+            html,body,#miMapa{
+                height:100%;
+            }
+
+        </style>
+    </head>
+
+    <script src="js/leaflet.js"></script>
+    <script src="js/leaflet.draw.js"></script>
+    <script src="layer/tile/Bing.js"></script>
+    <script src="layer/Marker.Text.js"></script>
+    <script src="layer/Icon.Canvas.js"></script>
+    <script src="layer/Layer.Deferred.js"></script>
+    <script src="layer/Marker.Rotate.js"></script>
+    <div id="miMapa"></div>
+    <script type="text/javascript">
+        var map = L.map('miMapa', {
+            center: [0.35171, -78.12233],
+            zoom: 16,
+            drawControl: true,
+            selectArea: true,
+            maxZoom: 32,
+            minZoom: 10
+        });
+
+        const bounds = map.getBounds().pad(-0.25); // save current map bounds as restriction area
+        // check restricted area on start and move
+        if (map.areaselected !== undefined) {
+            map.areaselected.setValidate((layerPoint) => {
+                return bounds.contains(
+                        this._map.layerPointToLatLng(layerPoint)
+                        );
+            });
+        }
+
+        // ADICIONAR MAPAS BASES //
+        var bing = new L.BingLayer("AksCzk-fq8Py7NcuUJ-cDJbdCwO_OA3Ol4CuucQ6KNFI3NQRglyDTUnAzEEJZv8D", {type: "Aerial"});
+        var osm = L.tileLayer('http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 20}).addTo(map);
+        var google = L.tileLayer('https://mt1.google.com/vt/lyrs=r&x={x}&y={y}&z={z}');
+        var opentopomap = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png');
+        var agonline = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}');
+        var cartocdn = L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png');
+
+        var wmsPredios = L.tileLayer.wms("http://localhost:8088/geoserver/catastro/wms?", {
+            layers: "catastro:predios_tx",
+            format: 'image/png',
+            //format: 'application/openlayers',
+            transparent: true,
+            opacity: 0.7,
+            maxZoom: 32,
+            version: '1.1.1',
+            attribution: "Predios"
+        }).addTo(map);
+        /*var wmsConstruccion = L.tileLayer.wms("http://localhost:8088/geoserver/catastro/wms?", {
+         layers: "catastro:temp_bloque",
+         styles: 'catastro:ct_bloque_constructivo',
+         format: 'image/png',
+         transparent: true,
+         //opacity:0.7,
+         maxZoom: 32,
+         version: '1.1.1',
+         attribution: "Construcciones"
+         });*/
+        //DECLARAMOS UNA VARIABLE PARA EL CONTROL DE LOS MAPAS BASE//
+        var mapasBase = {
+            "Openstreetmap": osm,
+            "Google": google,
+            "Carto": cartocdn,
+            "Opentopomap": opentopomap,
+            "Imágenes AGO": agonline
+        };
+        //DECLARAMOS UNA VARIABLE PARA EL CONTROL DE LAS CAPAS DE NUESTRO MAPA
+        var capasWms = {
+            "Predios": wmsPredios
+        };
+
+        //CONTROL DE LOS MAPAS BASE Y CAPAS DE NUESTRO MAPA
+        L.control.layers(mapasBase, capasWms, {
+            position: 'topright', // 'topleft', 'bottomleft', 'bottomright'
+            collapsed: false, // true
+            drawControl: true
+        }).addTo(map);
+        //map.style.cursor = 'crosshair';
+        // draw
+        var drawnItems = new L.FeatureGroup();
+        map.addLayer(drawnItems);
+
+        var drawControl = new L.Control.Draw({
+            position: 'topright',
+            draw: {
+                polygon: {
+                    shapeOptions: {
+                        color: 'purple'
+                    },
+                    allowIntersection: false,
+                    drawError: {
+                        color: 'orange',
+                        timeout: 1000
+                    },
+                    showArea: true,
+                    metric: false,
+                    repeatMode: false
+                },
+                polyline: {
+                    shapeOptions: {
+                        color: 'red'
+                    },
+                },
+                rect: {
+                    shapeOptions: {
+                        color: 'green'
+                    },
+                },
+                circle: {
+                    shapeOptions: {
+                        color: 'steelblue'
+                    },
+                },
+            },
+            edit: {
+                featureGroup: drawnItems
+            }
+        });
+        map.addControl(drawControl);
+
+        var editing = false;
+        map.on('click', function (e) {
+            if (!editing) { // do not start multiple "edit sessions"
+                editing = true;
+                var polyEdit = new L.Draw.Polygon(map);
+                polyEdit.enable();
+                polyEdit.addVertex(e.latlng);
+            }
+        });
+        var popup = L.popup();
+
+        function onMapClick(e) {
+            popup.setLatLng(e.latlng).setContent('You clicked the map at ' + e.latlng.toString())
+                    .openOn(map);
+        }
+        ;
+
+        map.on('draw:created', function (e) {
+            drawnItems.clearLayers();
+            //            editing = false;
+            //            var type = e.layerType, layer = e.layer, dataJS = layer.toGeoJSON(); // Intialize layer.feature
+            //            var jsPol = JSON.stringify(dataJS);
+            //            // console.log('LayerType ' + type + ' Data ' + jsPol);
+            //            window.top.postMessage(jsPol, '*');
+            //            drawnItems.addLayer(layer);
+            editing = false;
+            var type = e.layerType, layer = e.layer;
+            var f = layer.toGeoJSON();
+            console.log('LayerType ' + type + ' toGeoJSON ' + f + " -> " + JSON.stringify(f));
+            drawnItems.addLayer(layer);
+            var dataJS = drawnItems.toGeoJSON(); // Intialize layer.feature
+             console.log('LayerType ' + type + ' toGeoJSON ' + dataJS);
+            var jsPol = JSON.stringify(dataJS);
+             console.log('LayerType ' + type + ' Data ' + jsPol);
+            window.top.postMessage(jsPol, '*');
+        });
+
+        window.clearMap = function () {
+            if (window.drawnItems && window.drawnItems.clearLayers) {
+                window.drawnItems.clearLayers();
+            }
+        };
+
+    </script>
+
+</html>

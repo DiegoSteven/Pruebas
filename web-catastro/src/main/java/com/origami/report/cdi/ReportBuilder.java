@@ -130,7 +130,7 @@ public class ReportBuilder implements Serializable {
      * Limpia todos los datos del formulario
      */
     public void clearData() {
-        Utils.redirectFaces("/faces/report/reportBuilder.xhtml");
+        Utils.redirectFaces("/report/reportBuilder.xhtml");
     }
 
     /**

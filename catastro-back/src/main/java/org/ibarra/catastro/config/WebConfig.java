@@ -9,6 +9,7 @@ import com.fasterxml.jackson.databind.deser.DeserializationProblemHandler;
 import com.fasterxml.jackson.datatype.hibernate6.Hibernate6Module;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.ibarra.catastro.config.module.LocalDateModule;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.jackson.Jackson2ObjectMapperBuilderCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -29,24 +30,13 @@ import java.util.List;
 @EnableWebMvc
 public class WebConfig implements WebMvcConfigurer {
 
+    @Value("${app.serialization.max-depth:6}")
+    private int maxDepth;
+
+
     @Override
     public void addCorsMappings(CorsRegistry registry) {
         registry.addMapping("/**").allowedMethods("*").allowedOrigins("*");
-    }
-
-    public MappingJackson2HttpMessageConverter messageConverter() {
-        MappingJackson2HttpMessageConverter jsonConverter = new MappingJackson2HttpMessageConverter();
-        ObjectMapper mapper = new ObjectMapper();
-        mapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-        mapper.setSerializationInclusion(JsonInclude.Include.NON_NULL);
-        mapper.setSerializationInclusion(JsonInclude.Include.NON_EMPTY);
-
-        mapper.registerModule(new JavaTimeModule());
-        mapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
-
-        jsonConverter.setObjectMapper(mapper);
-
-        return jsonConverter;
     }
 
     @Override
@@ -73,6 +63,12 @@ public class WebConfig implements WebMvcConfigurer {
             hm.disable(Hibernate6Module.Feature.USE_TRANSIENT_ANNOTATION);
             hm.configure(Hibernate6Module.Feature.REPLACE_PERSISTENT_COLLECTIONS, false);
             registerModule(hm);
+
+
+//            SimpleModule depthModule = new SimpleModule();
+//            depthModule.addSerializer(Object.class, new DepthLimitingSerializer(maxDepth));
+//            registerModule(depthModule);
+
             configure(SerializationFeature.INDENT_OUTPUT, true);
             this.setDateFormat(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"));
 

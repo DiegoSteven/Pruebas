@@ -1,0 +1,89 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:p="primefaces"
+                xmlns:h="jakarta.faces.html" xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:f="jakarta.faces.core">
+    <ui:define name="title">Gestión de documentos</ui:define>
+    <ui:param name="tittle" value="Gestión de documentos" />
+
+    <ui:define name="content">
+        <h:form id="frmMain">
+            <p:panel id="pDocumentos" header="Consulta de tramites" style="width: 99%" >
+                <center>
+                    <p:panelGrid id="pnlDP2" style="width: 50%; " columns="2" layout="grid">
+                        <h:outputText value="Numero de tramite :" style="font-weight: bolder"/>
+                        <p:inputText required="true" id="tramite" style="width: 200px;"  value="#{gestionDocumentos.numTramite}" placeholder="Número de tramite" type="number"/>
+                    </p:panelGrid>
+                    <br/>
+                    <p:commandButton id="btnBuscar" value="Buscar" style="height: 30px; width: 100px" styleClass="btnStyle" icon="ui-icon-search" actionListener="#{gestionDocumentos.buscar()}" update="frmMain"/>
+                    <br/>
+                    <br/>
+                    <p:panelGrid id="pgTramite" style="width: 50%;" columns="2" layout="grid" rendered="#{gestionDocumentos.existe}">
+                        <f:facet name="header">
+                            Datos del tramite
+                        </f:facet>
+                        <h:outputText value="Numero de tramite :" style="font-weight: bolder"/>
+                        <h:outputText value="#{gestionDocumentos.tramite.id}"/>
+                        <h:outputText value="Nombre :" style="font-weight: bolder"/>
+                        <h:outputText value="#{gestionDocumentos.tramite.tipoTramite.descripcion}"/>
+                        <h:outputText value="Numero de Solicitante :" style="font-weight: bolder"/>
+                        <h:outputText value="#{gestionDocumentos.tramite.solicitante.nombres} #{gestionDocumentos.tramite.solicitante.apellidos}" rendered="#{gestionDocumentos.tramite.solicitante.esPersona}" style="text-transform: uppercase"/>
+                        <h:outputText value="#{gestionDocumentos.tramite.solicitante.razonSocial}" rendered="#{!gestionDocumentos.tramite.solicitante.esPersona}" style="text-transform: uppercase"/>
+                    </p:panelGrid>
+                    <br/>
+                    <p:tabView id="tvTramite" scrollable="true" rendered="#{gestionDocumentos.existe}" style="width: 60%">
+                        <p:tab id="tDocs" title="Documentos y anexos">
+                            <p:fileUpload  listener="#{gestionDocumentos.handleFileUpload}"
+                                           multiple="true"
+                                           mode="advanced"
+                                           fileLimit="6"
+                                           label="Seleccionar"
+                                           cancelLabel="Cancelar"
+                                           uploadLabel="Subir"
+                                           skinSimple="true"
+                                           update="dtDocumentos"
+                                           sizeLimit="50000000"
+                                           allowTypes="/(\.|\/)(gif|jpe?g|png|pdf|doc?x|xls?x|dwg|odt)$/"/>
+                            <p:dataTable id="dtDocumentos" value="#{gestionDocumentos.files}"
+                                         var="req" reflow="true"  emptyMessage="No adjunto ningun documento">
+                                <p:column headerText="Documentos" style="width: 75%;">
+                                    <h:outputText value="#{req.nombre}" style="text-transform: uppercase;"/>
+                                </p:column>
+                            </p:dataTable>
+                        </p:tab>
+                        <p:tab id="tObservaciones" title="Observaciones">
+                            <p:dataTable id="dtObservaciones" value="#{gestionDocumentos.tramite.observacionesCollection}" var="ob" reflow="true" paginator="true" rows="10">
+                                <p:column headerText="Nombre de la Tarea" width="90">
+                                    <p:outputLabel value="#{ob.tarea}"/>
+                                </p:column>
+                                <p:column headerText="Observación" width="100">
+                                    <p:outputLabel value="#{ob.observacion}" />
+                                </p:column>
+                                <p:column headerText="Autor" width="80">
+                                    <p:outputLabel value="#{ob.userCre}"/>
+                                </p:column>
+                                <p:column headerText="Fecha" width="90">
+                                    <p:outputLabel value="#{ob.fecCre}">
+                                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss"    />
+                                    </p:outputLabel>
+                                </p:column>
+                            </p:dataTable>
+                        </p:tab>
+                    </p:tabView>
+                </center>
+                <f:facet name="footer">
+                    <div align="center">
+                        <p:commandButton id="btnGuardar" value="Guardar" style="height: 30px; width: 100px" styleClass="btnStyle" icon="fa fa-hdd-o" actionListener="#{gestionDocumentos.cargarDocumento()}" update="frmMain" rendered="#{gestionDocumentos.existe}"/>
+                    </div>
+                </f:facet>
+            </p:panel>
+            <br/>
+            <div align="center">
+                <p:commandButton id="btnSalir" value="Salir" style="height: 30px; width: 100px" styleClass="btnStyle" icon="ui-icon-close" actionListener="#{gestionDocumentos.continuar()}"/>
+            </div>
+            <br/>
+        </h:form>
+    </ui:define>
+</ui:composition>

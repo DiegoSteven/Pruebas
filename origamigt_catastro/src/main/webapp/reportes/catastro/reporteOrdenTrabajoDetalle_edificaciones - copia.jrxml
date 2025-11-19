@@ -1,0 +1,525 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="fichaMiduviBloques" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="555" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" isSummaryNewPage="true" isSummaryWithPageHeaderAndFooter="true" uuid="58e6a1bc-253c-4d3a-b00c-d2d615ffebb1">
+	<property name="ireport.zoom" value="1.948717100000003"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<style name="Crosstab Data Text" hAlign="Center"/>
+	<subDataset name="niveles" uuid="d96b3f11-3c29-4c60-8a4c-aa212efd8138">
+		<parameter name="edificaciones" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="predio" class="java.lang.Long"/>
+		<queryString>
+			<![CDATA[SELECT * FROM (SELECT ('BLOQUE '||  bloq.no_edificacion) as bloque,
+		bl.descripcion, COALESCE(area, 0.00)::text area FROM (
+		select distinct it.valor as descripcion,  pis.nivel, bloq.predio
+		from sgm_app.cat_predio_edificacion as bloq
+		     INNER JOIN sgm_app.cat_edificacion_pisos_det as pis ON bloq.id = pis.edificacion
+		     INNER JOIN sgm_app.ctlg_item as it ON it.id = pis.nivel
+		WHERE bloq.estado = 'A' and
+		    pis.estado='A' AND bloq.predio = $P{predio}
+	) bl LEFT JOIN sgm_app.cat_predio_edificacion as bloq ON bloq.predio = bl.predio
+	     LEFT JOIN sgm_app.cat_edificacion_pisos_det as pis ON (bloq.id = pis.edificacion AND pis.nivel = bl.nivel)
+	order by bloq.no_edificacion, bl.nivel
+) d
+UNION ALL
+SELECT
+       'BLOQUE '||  cast(no_edificacion as text) as bloque,
+       ('NUMERO DE PISOS'||chr(10)||
+        'AREA DE BLOQUE'||chr(10)||
+        'AVALUO DE BLOQUE'||chr(10)||
+       'CONDICION FISICA'||chr(10)||
+       'VALOR CULTURAL'||chr(10)||
+       'E.CONSERVACION'||chr(10)||
+       'EDAD CONSTRUCCION'||chr(10)||
+       'AÑO RESTAURACION'||chr(10)||
+       'USO CONSTRUCTIVO') as categoria,
+      ( COALESCE(num_pisos, 0)||chr(10)||
+        COALESCE(area_bloque, 0)||chr(10)||
+        COALESCE(avaluo, 0)||chr(10)||
+       COALESCE(UPPER(cond.VALOR), '')||chr(10)||
+       COALESCE(UPPER(vlc.VALOR), '')||chr(10)||
+       COALESCE(UPPER(esc.VALOR), '')||chr(10)||
+       COALESCE(bloq.anio_cons, 0)||chr(10)||
+       COALESCE(anio_restaura, 0)||chr(10)||
+       COALESCE(UPPER(UC.VALOR), '')) as descripcion
+FROM sgm_app.cat_predio_edificacion as bloq
+ LEFT OUTER JOIN sgm_app.ctlg_item cond on (bloq.condicion_fisica=cond.id)
+ LEFT OUTER JOIN sgm_app.ctlg_item vlc on (bloq.valor_cultural=vlc.id)
+ LEFT OUTER JOIN sgm_app.ctlg_item esc on (bloq.estado_conservacion=esc.id)
+ LEFT OUTER JOIN sgm_app.ctlg_item uc on (bloq.uso_constructivo_piso=uc.id)
+WHERE bloq.estado = 'A' AND bloq.predio = $P{predio}
+ORDER BY 1, 2]]>
+		</queryString>
+		<field name="bloque" class="java.lang.String"/>
+		<field name="descripcion" class="java.lang.String"/>
+		<field name="area" class="java.lang.String"/>
+	</subDataset>
+	<subDataset name="elementos_constructivos" uuid="40893bc8-23db-4508-a2a2-cf397521f9b3">
+		<parameter name="edificaciones" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="predio" class="java.lang.Long"/>
+		<queryString>
+			<![CDATA[SELECT 'BLOQUE '||  cast(bloq.no_edificacion as text)as bloque,caract.nombre as propiedad,cat.nombre as categoria
+FROM sgm_app.cat_predio_edificacion as bloq,sgm_app.cat_predio_edificacion_prop as bc,
+     sgm_app.cat_edf_prop as caract,sgm_app.cat_edf_categ_prop as cat
+WHERE bc.edificacion = bloq.id
+AND bc.prop = caract.id
+AND caract.categoria = cat.id
+AND bloq.estado = 'A'
+ AND bloq.predio = $P{predio}
+ORDER BY cat.gui_orden,bloq.no_edificacion]]>
+		</queryString>
+		<field name="bloque" class="java.lang.String"/>
+		<field name="propiedad" class="java.lang.String"/>
+		<field name="categoria" class="java.lang.String"/>
+	</subDataset>
+	<subDataset name="Descripcion_piso" uuid="9b06e434-bdcc-455e-91c2-f2cc6d2230cf">
+		<parameter name="edificaciones" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="predio" class="java.lang.Long"/>
+		<queryString>
+			<![CDATA[SELECT ('NUMERO DE PISOS'||chr(10)||
+        'AREA DE BLOQUE'||chr(10)||
+        'AVALUO DE BLOQUE'||chr(10)||
+       'CONDICION FISICA'||chr(10)||
+       'VALOR CULTURAL'||chr(10)||
+       'E.CONSERVACION'||chr(10)||
+       'EDAD CONSTRUCCION'||chr(10)||
+       'AÑO RESTAURACION'||chr(10)||
+       'USO CONSTRUCTIVO') as categoria,
+       'BLOQUE '||  cast(no_edificacion as text)as bloque,
+      ( COALESCE(num_pisos, 0)||chr(10)||
+        COALESCE(area_bloque, 0)||chr(10)||
+        COALESCE(avaluo, 0)||chr(10)||
+       COALESCE(UPPER(cond.VALOR), '')||chr(10)||
+       COALESCE(UPPER(vlc.VALOR), '')||chr(10)||
+       COALESCE(UPPER(esc.VALOR), '')||chr(10)||
+       COALESCE(bloq.anio_cons, 0)||chr(10)||
+       COALESCE(anio_restaura, 0)||chr(10)||
+       COALESCE(UPPER(UC.VALOR), '')) as descripcion
+
+
+FROM sgm_app.cat_predio_edificacion as bloq
+ LEFT OUTER JOIN sgm_app.ctlg_item cond on (bloq.condicion_fisica=cond.id)
+ LEFT OUTER JOIN sgm_app.ctlg_item vlc on (bloq.valor_cultural=vlc.id)
+ LEFT OUTER JOIN sgm_app.ctlg_item esc on (bloq.estado_conservacion=esc.id)
+ LEFT OUTER JOIN sgm_app.ctlg_item uc on (bloq.uso_constructivo_piso=uc.id)
+WHERE bloq.estado = 'A' AND bloq.predio = $P{predio}]]>
+		</queryString>
+		<field name="categoria" class="java.lang.String"/>
+		<field name="bloque" class="java.lang.String"/>
+		<field name="descripcion" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="predio" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="edificaciones" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[SELECT id FrOM sgm_app.cat_predio WHERE id = $P{predio} limit 1]]>
+	</queryString>
+	<field name="id" class="java.lang.Long"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band splitType="Stretch"/>
+	</title>
+	<pageHeader>
+		<band height="15">
+			<staticText>
+				<reportElement positionType="Float" mode="Transparent" x="0" y="0" width="595" height="15" forecolor="#000000" backcolor="#999999" uuid="77c08c26-48de-4711-b410-153e6dc3f1e3"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="7" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CARACTERÍSTICAS DE LA EDIFICACIÓN]]></text>
+			</staticText>
+		</band>
+	</pageHeader>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<summary>
+		<band height="106">
+			<crosstab columnBreakOffset="420" ignoreWidth="false">
+				<reportElement mode="Opaque" x="0" y="0" width="595" height="29" uuid="dc3c112b-112c-44a0-89e4-ccb255184a41"/>
+				<box>
+					<topPen lineWidth="0.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<crosstabDataset>
+					<dataset>
+						<datasetRun subDataset="niveles" uuid="5b0cfb97-e598-4171-992b-07eaa03708f5">
+							<datasetParameter name="predio">
+								<datasetParameterExpression><![CDATA[$F{id}]]></datasetParameterExpression>
+							</datasetParameter>
+							<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+						</datasetRun>
+					</dataset>
+				</crosstabDataset>
+				<rowGroup name="descripcion" width="115">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{descripcion}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<textField>
+								<reportElement style="Crosstab Data Text" x="0" y="0" width="115" height="13" uuid="9c5bdd6d-dc9e-4844-95cb-60d753b54dac"/>
+								<box>
+									<topPen lineWidth="0.25"/>
+									<leftPen lineWidth="0.25"/>
+									<bottomPen lineWidth="0.25"/>
+									<rightPen lineWidth="0.25"/>
+								</box>
+								<textElement textAlignment="Left">
+									<font size="7" isBold="true" pdfFontName="Courier-Bold"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{descripcion}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<columnGroup name="bloque" height="16">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{bloque}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#FFFFFF" mode="Opaque">
+							<textField>
+								<reportElement style="Crosstab Data Text" x="0" y="0" width="78" height="16" uuid="5cac0d89-763e-4752-9637-71b2219c0ddb"/>
+								<box>
+									<topPen lineWidth="0.25"/>
+									<leftPen lineWidth="0.25"/>
+									<bottomPen lineWidth="0.25"/>
+									<rightPen lineWidth="0.25"/>
+								</box>
+								<textElement>
+									<font size="6" isBold="true" pdfFontName="Courier-Bold"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{bloque}]]></textFieldExpression>
+							</textField>
+							<textField>
+								<reportElement style="Crosstab Data Text" x="78" y="0" width="162" height="16" uuid="d3a8254f-42ab-4264-8807-4622e1fe1327"/>
+								<box>
+									<topPen lineWidth="0.25"/>
+									<leftPen lineWidth="0.25"/>
+									<bottomPen lineWidth="0.25"/>
+									<rightPen lineWidth="0.25"/>
+								</box>
+								<textElement>
+									<font size="6" isBold="true" pdfFontName="Courier-Bold"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$V{bloque}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<measure name="areaMeasure" class="java.lang.String">
+					<measureExpression><![CDATA[$F{area}]]></measureExpression>
+				</measure>
+				<crosstabCell width="240" height="13">
+					<cellContents>
+						<textField>
+							<reportElement style="Crosstab Data Text" x="0" y="0" width="78" height="13" uuid="3ce56b2b-717b-46a7-a85b-5305fc49f311"/>
+							<box>
+								<topPen lineWidth="0.25"/>
+								<leftPen lineWidth="0.25"/>
+								<bottomPen lineWidth="0.25"/>
+								<rightPen lineWidth="0.25"/>
+							</box>
+							<textFieldExpression><![CDATA[$V{areaMeasure}]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement style="Crosstab Data Text" x="78" y="0" width="162" height="13" uuid="b4ebd416-4061-467e-bc19-77c636abe14e"/>
+							<box>
+								<topPen lineWidth="0.25"/>
+								<leftPen lineWidth="0.25"/>
+								<bottomPen lineWidth="0.25"/>
+								<rightPen lineWidth="0.25"/>
+							</box>
+							<textElement>
+								<font isBold="true" pdfFontName="Courier-Bold"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$V{bloque}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell height="25" rowTotalGroup="descripcion">
+					<cellContents backcolor="#FFBFBF" mode="Opaque">
+						<textField>
+							<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="8d476101-4b4a-48f4-8404-c25503266689"/>
+							<textFieldExpression><![CDATA[$V{areaMeasure}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="50" columnTotalGroup="bloque">
+					<cellContents backcolor="#FFBFBF" mode="Opaque">
+						<textField>
+							<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="e87d06f0-a8b7-4631-a61d-2d9887ab1aba"/>
+							<textFieldExpression><![CDATA[$V{areaMeasure}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell rowTotalGroup="descripcion" columnTotalGroup="bloque">
+					<cellContents backcolor="#FFBFBF" mode="Opaque">
+						<textField>
+							<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="8098d705-4d91-4b2e-a81e-f0c98ef7baa7"/>
+							<textFieldExpression><![CDATA[$V{areaMeasure}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+			</crosstab>
+			<frame>
+				<reportElement positionType="Float" x="0" y="28" width="595" height="76" isRemoveLineWhenBlank="true" uuid="f350ec6d-cc5f-4ec0-bd74-61482d6fd276"/>
+				<elementGroup>
+					<crosstab columnBreakOffset="380" ignoreWidth="false">
+						<reportElement x="0" y="0" width="595" height="14" isRemoveLineWhenBlank="true" uuid="e5ed9778-2528-42b8-aced-3d0fe7f92827"/>
+						<crosstabDataset>
+							<dataset>
+								<datasetRun subDataset="Descripcion_piso" uuid="c3715fdf-c475-4891-9140-126d633842d4">
+									<datasetParameter name="edificaciones">
+										<datasetParameterExpression><![CDATA[$P{edificaciones}]]></datasetParameterExpression>
+									</datasetParameter>
+									<datasetParameter name="predio">
+										<datasetParameterExpression><![CDATA[$F{id}]]></datasetParameterExpression>
+									</datasetParameter>
+									<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+								</datasetRun>
+							</dataset>
+						</crosstabDataset>
+						<rowGroup name="categoria" width="115">
+							<bucket class="java.lang.String">
+								<bucketExpression><![CDATA[$F{categoria}]]></bucketExpression>
+							</bucket>
+							<crosstabRowHeader>
+								<cellContents backcolor="#FFFFFF" mode="Opaque">
+									<box>
+										<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									</box>
+									<textField isStretchWithOverflow="true">
+										<reportElement x="0" y="0" width="115" height="14" uuid="35bd7547-c553-463e-9513-dc086652dc65"/>
+										<box leftPadding="5"/>
+										<textElement verticalAlignment="Middle">
+											<font size="6"/>
+										</textElement>
+										<textFieldExpression><![CDATA[$V{categoria}]]></textFieldExpression>
+									</textField>
+								</cellContents>
+							</crosstabRowHeader>
+							<crosstabTotalRowHeader>
+								<cellContents/>
+							</crosstabTotalRowHeader>
+						</rowGroup>
+						<columnGroup name="bloque" height="0">
+							<bucket class="java.lang.String">
+								<bucketExpression><![CDATA[$F{bloque}]]></bucketExpression>
+							</bucket>
+							<crosstabColumnHeader>
+								<cellContents backcolor="#F0F8FF" mode="Opaque">
+									<box>
+										<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									</box>
+								</cellContents>
+							</crosstabColumnHeader>
+							<crosstabTotalColumnHeader>
+								<cellContents/>
+							</crosstabTotalColumnHeader>
+						</columnGroup>
+						<measure name="descripcionMeasure" class="java.lang.String">
+							<measureExpression><![CDATA[$F{descripcion}]]></measureExpression>
+						</measure>
+						<crosstabCell width="240" height="14">
+							<cellContents>
+								<box>
+									<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+									<reportElement x="0" y="1" width="78" height="13" uuid="0a3f8d63-2062-46af-ae3f-6094f7fcbb2d"/>
+									<box leftPadding="5">
+										<rightPen lineWidth="0.25"/>
+									</box>
+									<textElement verticalAlignment="Middle">
+										<font size="6"/>
+									</textElement>
+									<textFieldExpression><![CDATA[($V{descripcionMeasure} != null ? $V{descripcionMeasure}: "NO TIENE")]]></textFieldExpression>
+								</textField>
+								<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+									<reportElement x="78" y="1" width="162" height="13" uuid="6e1dadad-7cc0-43c2-b07c-93a5c8e1da66"/>
+									<box leftPadding="5">
+										<bottomPen lineWidth="0.0"/>
+									</box>
+									<textElement verticalAlignment="Middle">
+										<font size="5"/>
+									</textElement>
+								</textField>
+							</cellContents>
+						</crosstabCell>
+						<crosstabCell height="25" rowTotalGroup="categoria">
+							<cellContents backcolor="#BFE1FF" mode="Opaque">
+								<box>
+									<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textField>
+									<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="3e3723c7-1980-4278-b02e-f7223f5f9389"/>
+									<textFieldExpression><![CDATA[$V{descripcionMeasure}]]></textFieldExpression>
+								</textField>
+							</cellContents>
+						</crosstabCell>
+						<crosstabCell width="50" columnTotalGroup="bloque">
+							<cellContents backcolor="#BFE1FF" mode="Opaque">
+								<box>
+									<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textField>
+									<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="406469b6-10ee-4a2d-8d44-b3329f8c190b"/>
+									<textFieldExpression><![CDATA[$V{descripcionMeasure}]]></textFieldExpression>
+								</textField>
+							</cellContents>
+						</crosstabCell>
+						<crosstabCell rowTotalGroup="categoria" columnTotalGroup="bloque">
+							<cellContents backcolor="#BFE1FF" mode="Opaque">
+								<box>
+									<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textField>
+									<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="b02ea599-fb81-4dd8-a24d-5fa362b920ff"/>
+									<textFieldExpression><![CDATA[$V{descripcionMeasure}]]></textFieldExpression>
+								</textField>
+							</cellContents>
+						</crosstabCell>
+					</crosstab>
+					<crosstab columnBreakOffset="190" ignoreWidth="false">
+						<reportElement positionType="Float" x="0" y="14" width="595" height="11" isRemoveLineWhenBlank="true" uuid="1b25dd88-a39a-417d-a3b2-d02e133afd56"/>
+						<crosstabDataset isDataPreSorted="true">
+							<dataset>
+								<datasetRun subDataset="elementos_constructivos" uuid="bb565820-59cb-416b-aeeb-7e652a2a3ce0">
+									<datasetParameter name="edificaciones">
+										<datasetParameterExpression><![CDATA[$P{edificaciones}]]></datasetParameterExpression>
+									</datasetParameter>
+									<datasetParameter name="predio">
+										<datasetParameterExpression><![CDATA[$F{id}]]></datasetParameterExpression>
+									</datasetParameter>
+									<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+								</datasetRun>
+							</dataset>
+						</crosstabDataset>
+						<rowGroup name="categoria" width="115">
+							<bucket class="java.lang.String">
+								<bucketExpression><![CDATA[$F{categoria}]]></bucketExpression>
+							</bucket>
+							<crosstabRowHeader>
+								<cellContents backcolor="#FFFFFF" mode="Opaque">
+									<box>
+										<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									</box>
+									<textField isStretchWithOverflow="true">
+										<reportElement x="0" y="0" width="115" height="11" uuid="3636ef72-c5e8-4579-a488-e68db3c83488"/>
+										<box leftPadding="5"/>
+										<textElement verticalAlignment="Middle">
+											<font size="6"/>
+										</textElement>
+										<textFieldExpression><![CDATA[$V{categoria}]]></textFieldExpression>
+									</textField>
+								</cellContents>
+							</crosstabRowHeader>
+							<crosstabTotalRowHeader>
+								<cellContents/>
+							</crosstabTotalRowHeader>
+						</rowGroup>
+						<columnGroup name="bloque" height="0">
+							<bucket class="java.lang.String">
+								<bucketExpression><![CDATA[$F{bloque}]]></bucketExpression>
+							</bucket>
+							<crosstabColumnHeader>
+								<cellContents backcolor="#F0F8FF" mode="Opaque">
+									<box>
+										<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+									</box>
+								</cellContents>
+							</crosstabColumnHeader>
+							<crosstabTotalColumnHeader>
+								<cellContents/>
+							</crosstabTotalColumnHeader>
+						</columnGroup>
+						<measure name="propiedadMeasure" class="java.lang.String">
+							<measureExpression><![CDATA[$F{propiedad}]]></measureExpression>
+						</measure>
+						<crosstabCell width="240" height="11">
+							<cellContents>
+								<box>
+									<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+									<reportElement x="0" y="0" width="78" height="11" uuid="f2f45a22-6f75-46c9-8592-4543e496dba0"/>
+									<box leftPadding="5">
+										<rightPen lineWidth="0.5"/>
+									</box>
+									<textElement verticalAlignment="Middle">
+										<font size="5"/>
+									</textElement>
+									<textFieldExpression><![CDATA[($V{propiedadMeasure} != null ? $V{propiedadMeasure}: "NO TIENE")]]></textFieldExpression>
+								</textField>
+								<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+									<reportElement x="78" y="0" width="162" height="11" uuid="c8acb7d2-a235-43bf-993c-83bd9e14796f"/>
+									<box leftPadding="5">
+										<bottomPen lineWidth="0.0"/>
+									</box>
+									<textElement verticalAlignment="Middle"/>
+								</textField>
+							</cellContents>
+						</crosstabCell>
+						<crosstabCell height="25" rowTotalGroup="categoria">
+							<cellContents backcolor="#BFE1FF" mode="Opaque">
+								<box>
+									<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textField>
+									<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="9826bd21-fcc1-438d-9d9d-542177c6adeb"/>
+									<textFieldExpression><![CDATA[$V{propiedadMeasure}]]></textFieldExpression>
+								</textField>
+							</cellContents>
+						</crosstabCell>
+						<crosstabCell width="50" columnTotalGroup="bloque">
+							<cellContents backcolor="#BFE1FF" mode="Opaque">
+								<box>
+									<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textField>
+									<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="f4a84db0-dd14-48a4-afb5-7453832199ac"/>
+									<textFieldExpression><![CDATA[$V{propiedadMeasure}]]></textFieldExpression>
+								</textField>
+							</cellContents>
+						</crosstabCell>
+						<crosstabCell rowTotalGroup="categoria" columnTotalGroup="bloque">
+							<cellContents backcolor="#BFE1FF" mode="Opaque">
+								<box>
+									<pen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								</box>
+								<textField>
+									<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="dd049852-4b02-4fd6-81f2-aa108a0bc1ca"/>
+									<textFieldExpression><![CDATA[$V{propiedadMeasure}]]></textFieldExpression>
+								</textField>
+							</cellContents>
+						</crosstabCell>
+					</crosstab>
+				</elementGroup>
+			</frame>
+		</band>
+	</summary>
+</jasperReport>

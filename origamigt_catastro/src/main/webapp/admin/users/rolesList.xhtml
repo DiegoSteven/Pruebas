@@ -1,0 +1,115 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:p="primefaces"
+                xmlns:h="jakarta.faces.html" xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:f="jakarta.faces.core"
+                xmlns:b="http://bootsfaces.net/ui">
+    <ui:define name="metadata">
+        <f:metadata>
+            <f:event type="preRenderView" listener="#{roles.doPreRenderView()}"/>
+        </f:metadata>
+    </ui:define>
+    <ui:define name="title">Roles de Usuario</ui:define>
+    <ui:param name="tittle" value="Roles de Usuario" />
+
+    <ui:define name="content">
+        <h:form id="formRoles"><br/>
+            <!--            <div align="left">
+                            <p:commandButton value="Nuevo Rol" icon="ui-icon-plus" actionListener="# {roles.showDlgNewRol()}" styleClass="btnStyle" class="green-button"/>
+                        </div>-->
+            <p:remoteCommand actionListener="#{roles.filtrar(1)}" name="activos" update="formRoles:dtuser" />
+            <p:remoteCommand actionListener="#{roles.filtrar(2)}" name="inactivos" update="formRoles:dtuser"  />
+            <p:remoteCommand actionListener="#{roles.filtrar(3)}" name="todos" update="formRoles:dtuser" />
+            <div class="ui-inputgroup" style="margin-bottom: 20px">
+                <p:commandButton value="NUEVO ROL" icon="ui-icon-plus" actionListener="#{roles.showDlgNewRol()}" styleClass="btnStyle" class="green-button" />
+                <p:spacer width="5" />
+                <div class="estado-activo" style="cursor: pointer;border: 0.5px solid gray;border-radius: 5px; width: 60px;" onclick="activos();">
+                    <h:outputLabel value="ACTIVO" style="margin-top: 5px !important; padding-left: 12px; height: 100%;display: block;" />
+                </div>
+                <p:spacer width="5" />
+                <div class="estado-inactivo" style="cursor: pointer;border: 0.5px solid gray;border-radius: 5px; width: 60px;" onclick="inactivos();">
+                    <h:outputLabel value="INACTIVO" style="margin-top: 5px !important; padding-left: 6px; height: 100%;display: block;" />
+                </div>
+                <p:spacer width="5" />
+                <div style="cursor: pointer;border: 0.5px solid gray;border-radius: 5px; width: 60px;" onclick="todos();">
+                    <h:outputLabel value="TODOS" style="margin-top: 5px !important; padding-left: 6px; height: 100%;display: block;" /></div>
+            </div>
+            <br/> <br/>
+            <p:dataTable id="dtuser" paginator="true" lazy="true" rows="20" rowsPerPageTemplate="20,50,100" widgetVar="dtuser"
+                         paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         value="#{roles.rolesLazy}" var="rol" emptyMessage="No se encontró ningun Item" 
+                         paginatorAlwaysVisible="false" paginatorPosition="bottom"
+                         rowStyleClass="#{rol.estado? 'estado-activo' : 'estado-inactivo' }">
+                <p:column headerText="Departamento" style="text-align: center;" filterBy="#{rol.departamento.nombre}" sortBy="#{rol.departamento.nombre}" filterStyle="width: 75%;" >
+                    <p:outputLabel value="#{rol.departamento.nombre}" style="font-size: 1em" />
+                </p:column>
+                <p:column  headerText="Nombre" style="text-align: center;" filterBy="#{rol.nombre}" sortBy="#{rol.nombre}" filterStyle="width: 75%;">
+                    <p:outputLabel value="#{rol.nombre}"/>
+                </p:column>
+                <p:column  headerText="¿Es Director?" style="text-align: center;" width="100">
+                    <p:outputLabel value="SI" rendered="#{rol.isDirector}" style="font-size: 1em"/>
+                    <p:outputLabel value="NO" rendered="#{!rol.isDirector} " style="font-size: 1em"/>
+                </p:column>
+                <p:column  headerText="Estado" style="text-align: center;" width="60">
+                    <p:outputLabel value="Activo" rendered="#{rol.estado}" style="font-size: 1em"/>
+                    <p:outputLabel value="Inactivo" rendered="#{!rol.estado}" style="font-size: 1em"/>
+                </p:column>
+                <p:column headerText="Editar"  style="text-align: center; width:10%; ">           
+                    <p:commandLink title="Editar" style="font-weight: bolder; "
+                                   actionListener="#{roles.showDlgEditRol(rol)}" > 
+                        <i class="fa fa-edit" style="font-size: 1.5em"> </i> 
+                    </p:commandLink>                         
+                </p:column>
+            </p:dataTable>    
+        </h:form>
+
+        <p:dialog id="dlgEditarRol" widgetVar="dlgEditRol" header="Información de Rol" modal="true" resizable="false" 
+                  closeOnEscape="false" position="center" >
+            <h:form id="formEditarRol">
+                <p:panelGrid styleClass="ui-panelgrid-blank" columns="2">
+                    <p:outputLabel value="Estado:" style="font-weight: bolder" rendered="#{!roles.nuevo}"/>
+                    <p:selectOneMenu value="#{roles.aclRol.estado}" rendered="#{!roles.nuevo}">
+                        <f:selectItem itemLabel="Activo" itemValue="#{true}"/>
+                        <f:selectItem itemLabel="Inactivo" itemValue="#{false}"/>
+                    </p:selectOneMenu>
+                    <p:outputLabel value="Nombre:" style="font-weight: bolder"/>
+                    <p:inputText value="#{roles.aclRol.nombre}" style="width: 95%"/>
+                    <p:outputLabel value="¿Es Rol Director?" style="font-weight: bolder;"/>
+                    <p:selectOneRadio value="#{roles.aclRol.isDirector}" style="width: 150px">
+                        <f:selectItem itemLabel="SI" itemValue="#{true}" />
+                        <f:selectItem itemLabel="NO" itemValue="#{false}" />
+                    </p:selectOneRadio>
+                    <p:outputLabel value="¿Es Rol SubDirector?" style="font-weight: bolder;"/>
+                    <p:selectOneRadio value="#{roles.aclRol.esSubDirector}" style="width: 150px">
+                        <f:selectItem itemLabel="SI" itemValue="#{true}" />
+                        <f:selectItem itemLabel="NO" itemValue="#{false}" />
+                    </p:selectOneRadio>
+                    <p:outputLabel value="¿Opciones Fichas?" style="font-weight: bolder;"/>
+                    <p:selectManyMenu id="opcionesAdv" value="#{roles.opciones}" 
+                                      var="t" showCheckbox="true">
+                        <f:selectItem itemLabel="Ver" itemValue="ver" />
+                        <f:selectItem itemLabel="Editar" itemValue="editar" />
+                        <f:selectItem itemLabel="Transferencia" itemValue="transferencia" />
+                        <f:selectItem itemLabel="Imprimir" itemValue="imprimir" />
+                        <f:selectItem itemLabel="Historico" itemValue="historico" />
+                        <p:column>
+                            <h:outputText value="#{t}" />
+                        </p:column>
+                    </p:selectManyMenu>
+                    <p:outputLabel value="Departamento:" style="font-weight: bolder"/>
+                    <p:selectOneMenu value="#{roles.departamento}" converter="#{utilConverter}">
+                        <f:selectItem itemLabel="Seleccionar..." itemValue="#{null}"/>
+                        <f:selectItems value="#{roles.listDep}" var="depart" itemLabel="#{depart.nombre}" itemValue="#{depart}"/>
+                    </p:selectOneMenu>
+                </p:panelGrid>
+                <br/>
+                <div align="center" >
+                    <p:commandButton  value="Guardar" icon="fa fa-floppy-o" actionListener="#{roles.guardarRol()}"/>
+                </div>
+            </h:form>
+        </p:dialog>
+
+    </ui:define>
+</ui:composition>

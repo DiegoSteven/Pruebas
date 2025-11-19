@@ -13,6 +13,7 @@ import com.modulo.catastro.services.interfaces.RestService;
 import com.modulo.catastro.session.UserSession;
 import com.modulo.catastro.session.UserSessionContainer;
 import com.modulo.catastro.utils.SisVars;
+import jakarta.faces.application.ViewExpiredException;
 import jakarta.inject.Inject;
 import jakarta.servlet.*;
 import jakarta.servlet.annotation.WebFilter;
@@ -166,22 +167,48 @@ public class CORSFilter implements Filter {
     private boolean isAuthenticated() {
         return userSession != null && userSession.getNameUser() != null;
     }
+    private boolean isViewExpiredException(Throwable t) {
+        while (t != null) {
+            if (t instanceof ViewExpiredException) {
+                return true;
+            }
+            t = t.getCause();
+        }
+        return false;
+    }
+
 
     private void handleAuthenticatedRequest(HttpServletRequest request, HttpServletResponse response,
                                             FilterChain chain, String requestURI) throws IOException, ServletException {
         String context = request.getContextPath();
+
         if (isRootRequest(requestURI, context)) {
             redirect(request, response, INIT_PAGE);
             return;
-        } else {
-            try {
-                chain.doFilter(request, response);
-            } catch (Exception e) {
-                Logger.getLogger(CORSFilter.class.getName()).log(Level.SEVERE, "Error en request", e);
-                throw new ServletException(e);
+        }
+
+        try {
+            chain.doFilter(request, response);
+        } catch (Exception e) {
+            // Si la causa real es una ViewExpiredException, redirigir SIEMPRE al login
+            if (isViewExpiredException(e)) {
+                Logger.getLogger(CORSFilter.class.getName())
+                        .log(Level.WARNING, "Vista expirada en {0}, redirigiendo a login.", requestURI);
+
+                if (isAjaxRequest(request)) {
+                    redirectSessionExpired(request, response, LOGIN_PAGE);
+                } else {
+                    redirect(request, response, LOGIN_PAGE);
+                }
+                return;
             }
+
+            // Para otros errores mantenemos el comportamiento anterior
+            Logger.getLogger(CORSFilter.class.getName()).log(Level.SEVERE, "Error en request", e);
+            throw new ServletException(e);
         }
     }
+
 
     private boolean isRootRequest(String uri, String context) {
         return uri.equals("/") || uri.equals(context + "/") || uri.equals(context);
@@ -337,6 +364,7 @@ public class CORSFilter implements Filter {
         response.reset();
         response.setStatus(status);
         response.setHeader("Location", url);
+        response.setHeader("Faces-Request", "partial/ajax"); // <-- Agregado para PrimeFaces
         if (expired) {
             response.setHeader("X-Session-Expired", "true");
         }
@@ -350,6 +378,3 @@ public class CORSFilter implements Filter {
         }
     }
 }
-
-
-

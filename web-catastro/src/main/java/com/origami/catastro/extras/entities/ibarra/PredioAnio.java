@@ -29,6 +29,7 @@ public class PredioAnio implements Serializable {
 
     private String callePredio;
 
+
     private String numeroPredio;
 
     private String barrioPredio;

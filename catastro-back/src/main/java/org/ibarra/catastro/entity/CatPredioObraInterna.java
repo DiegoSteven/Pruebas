@@ -5,11 +5,13 @@
  */
 package org.ibarra.catastro.entity;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.google.gson.annotations.Expose;
 import com.origami.annotations.Report;
 import com.origami.annotations.ReportField;
 import com.origami.enums.FieldType;
 import jakarta.persistence.*;
+import org.ibarra.catastro.config.CatPredioDeserializer;
 import org.ibarra.catastro.util.EsquemaConfig;
 
 import java.io.Serializable;
@@ -22,8 +24,6 @@ import java.util.Date;
 @Report(description = "Tipo de Obra o Inst. Especiales (Obras internas o complementarias)")
 @Entity
 @Table(name = "cat_predio_obra_interna", schema = EsquemaConfig.APP1)
-
-
 public class CatPredioObraInterna implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -50,6 +50,7 @@ public class CatPredioObraInterna implements Serializable {
     @JoinColumn(name = "predio", referencedColumnName = "id", nullable = false)
     @ManyToOne
     @ReportField(description = "Predio", type = FieldType.COLLECTION_ONE_TO_ONE)
+    @JsonSerialize(using = CatPredioDeserializer.class)
     private CatPredio predio;
     @Column(name = "avaluo", precision = 12, scale = 2)
     @Expose

@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html" xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="primefaces"
+                xmlns:dialog="jakarta.faces.composite/dialog"
+                xmlns:f="jakarta.faces.core">
+
+    <ui:define name="metadata">
+
+    </ui:define>
+    <ui:define name="title">Desbloqueo de Predios en Edición</ui:define>
+    <ui:param name="tittle" value="Desbloqueo de Predios en Edición" />
+
+    <ui:define name="content">
+        <h:form id="frmMenuRol">
+
+            <br/> <p:dataTable value="#{appConfig.entrys}" var="map1" reflow="true" paginator="true" paginatorAlwaysVisible="false"
+                               rows="20" rowsPerPageTemplate="20, 50" emptyMessage="No se encontró ningun Item" >
+                <p:column headerText="Usuario"  style="text-align: center" >
+                    <p:outputLabel value="#{map1.key}" />
+                </p:column>
+                <p:column headerText="Id Predio" width="20%"  style="text-align: center">
+                    <p:outputLabel value="#{map1.value.idpredio}" />
+                </p:column>
+                <p:column headerText="Fecha Lock" width="20%"  style="text-align: center">
+                    <p:outputLabel value="#{map1.value.fechaBloqueo}" >
+                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss" />
+                    </p:outputLabel>
+                </p:column>
+                <p:column headerText="Time Lock" width="20%" style="text-align: center">
+                    <p:outputLabel value="#{map1.value.executeMinute}" />
+                </p:column>
+                <p:column headerText="Opción"  width="15%" style="text-align: center">
+                    <p:commandLink actionListener="#{appConfig.prediosedicion.remove(map1.key)}" update="frmMenuRol" >
+                        <p:tooltip value="Eliminar Lock"/>
+                        <i class="fa fa-trash" style="font-size: 1.5em; color: red;"></i>
+                    </p:commandLink>
+                </p:column>
+            </p:dataTable>
+        </h:form>
+
+    </ui:define>
+
+</ui:composition>

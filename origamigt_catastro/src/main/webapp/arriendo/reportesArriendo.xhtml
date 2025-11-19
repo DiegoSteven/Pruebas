@@ -1,0 +1,66 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="primefaces"
+                xmlns:f="jakarta.faces.core">
+    <ui:define name="title">
+        Ficha Mercado
+    </ui:define>
+    <ui:param name="tittle" value="Ficha Mercado" />
+    <ui:define name="content">
+        <style>
+            .grid-radio td {
+                padding: .5rem;
+            }
+            .legend {
+                display: inline-block;
+                width: 1.5rem;
+                height: 1.5rem;
+                border-radius: .25rem;
+                vertical-align: sub;
+            }
+        </style>
+        <div class="ui-g ui-fluid">
+            <div class="ui-g-12" >
+                <h:form id="formMain" prependId="false">
+                    <p:fieldset id="reportFilset" legend="** REPORTES Arriendo**" 
+                                style="font-size: 14px; text-align: center; width: 50%; margin: auto;">
+                        <p:selectOneMenu value="#{reportesArriendoMB.tipoReporte}" style="width:425px;
+                                         font-weight: bold;" filter="true" filterMatchMode="contains">
+                            <f:selectItem itemLabel="Seleccione..." itemValue="#{null}" />
+                            <f:selectItem itemLabel="Ficha Mercado por Clave Catastral" itemValue="#{1}" />
+                            <f:selectItem itemLabel="Ficha Mercado por Mercado" itemValue="#{2}" />
+                            <p:ajax update="formMain" />
+                        </p:selectOneMenu>
+                        <p:panelGrid columns="1" layout="grid" 
+                                     rendered="#{reportesArriendoMB.tipoReporte eq 1}"
+                                     columnClasses="ui-grid-col-12"
+                                     styleClass="ui-panelgrid-blank form-group">
+                            <center>
+                                <p:outputLabel value="Digite la clave catastral"/>
+                                <p:inputText placeholder="CLAVE CATASTRAL" value="#{reportesArriendoMB.claveCatastral}" />
+                            </center>
+                        </p:panelGrid>
+                        <p:panelGrid columns="1" layout="grid" 
+                                     rendered="#{reportesArriendoMB.tipoReporte eq 2}"
+                                     columnClasses="ui-grid-col-12"
+                                     styleClass="ui-panelgrid-blank form-group">
+                            <p:selectOneMenu id="mercad"  value="#{reportesArriendoMB.mercado}" converter="#{utilConverter}"> 
+                                <f:selectItem itemLabel="Seleccione" itemValue="#{null}"/>
+                                <f:selectItems value="#{reportesArriendoMB.mercados}"
+                                               var="m" itemLabel="#{m.nombre}"  itemValue="#{m}"/>
+                            </p:selectOneMenu>
+                        </p:panelGrid>
+                        <p:panelGrid columns="1" layout="grid" >
+                            <p:commandButton 
+                                actionListener="#{reportesArriendoMB.generarReporte()}"
+                                value="Generar Reporte"/>
+                        </p:panelGrid>
+                    </p:fieldset>
+                </h:form>
+            </div>
+        </div>
+    </ui:define>
+</ui:composition>

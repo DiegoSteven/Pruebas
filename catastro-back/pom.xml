@@ -23,7 +23,6 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-data-jpa</artifactId>
             <exclusions>
-                <!-- Excluir javax.persistence del starter JPA -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
@@ -48,7 +47,6 @@
             <artifactId>ehcache</artifactId>
             <version>2.10.6</version>
             <exclusions>
-                <!-- Excluir javax.persistence de Ehcache -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
@@ -60,7 +58,6 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web</artifactId>
             <exclusions>
-                <!-- Excluir javax.persistence del starter web -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
@@ -71,7 +68,6 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-web-services</artifactId>
             <exclusions>
-                <!-- Excluir javax.persistence del starter web services -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
@@ -83,7 +79,6 @@
             <artifactId>spring-cloud-starter-config</artifactId>
             <version>4.3.0</version>
             <exclusions>
-                <!-- Excluir javax.persistence de Spring Cloud Config -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
@@ -95,7 +90,6 @@
             <artifactId>spring-cloud-starter-bootstrap</artifactId>
             <version>4.1.4</version>
             <exclusions>
-                <!-- Excluir javax.persistence de Spring Cloud Bootstrap -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
@@ -108,27 +102,26 @@
             <artifactId>spring-boot-configuration-processor</artifactId>
             <optional>true</optional>
         </dependency>
-        <!-- Gson -->
+
         <dependency>
             <groupId>com.google.code.gson</groupId>
             <artifactId>gson</artifactId>
             <version>2.10.1</version>
         </dependency>
 
-        <!-- Hibernate Core -->
+
         <dependency>
             <groupId>org.hibernate.orm</groupId>
             <artifactId>hibernate-core</artifactId>
             <version>6.2.2.Final</version>
             <exclusions>
-                <!-- Excluir javax.persistence de Hibernate -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- Jakarta Persistence API -->
+
         <dependency>
             <groupId>jakarta.persistence</groupId>
             <artifactId>jakarta.persistence-api</artifactId>
@@ -144,19 +137,18 @@
             <artifactId>mapstruct-processor</artifactId>
             <version>${org.mapstruct.version}</version>
         </dependency>
-        <!-- Apache Commons IO -->
+
         <dependency>
             <groupId>commons-io</groupId>
             <artifactId>commons-io</artifactId>
             <version>2.14.0</version>
         </dependency>
-        <!-- Apache PDFBox -->
+
         <dependency>
             <groupId>org.apache.pdfbox</groupId>
             <artifactId>pdfbox</artifactId>
             <version>3.0.0</version>
             <exclusions>
-                <!-- Excluir javax.persistence de PDFBox -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
@@ -168,20 +160,18 @@
             <artifactId>pdfbox-tools</artifactId>
             <version>3.0.0</version>
             <exclusions>
-                <!-- Excluir javax.persistence de PDFBox Tools -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- JasperReports -->
+
         <dependency>
             <groupId>net.sf.jasperreports</groupId>
             <artifactId>jasperreports</artifactId>
             <version>7.0.1</version>
             <exclusions>
-                <!-- Excluir javax.persistence de JasperReports -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
@@ -198,7 +188,6 @@
             <artifactId>jasperreports-pdf</artifactId>
             <version>7.0.1</version>
             <exclusions>
-                <!-- Excluir javax.persistence de JasperReports PDF -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
@@ -210,7 +199,6 @@
             <artifactId>jasperreports-groovy</artifactId>
             <version>7.0.1</version>
             <exclusions>
-                <!-- Excluir javax.persistence de JasperReports Groovy -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
@@ -222,7 +210,6 @@
             <artifactId>jasperreports-barcode4j</artifactId>
             <version>7.0.0</version>
             <exclusions>
-                <!-- Excluir javax.persistence de JasperReports Barcode -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
@@ -235,7 +222,6 @@
             <version>3.0.22</version>
             <type>pom</type>
             <exclusions>
-                <!-- Excluir javax.persistence de Groovy -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
@@ -247,7 +233,6 @@
             <artifactId>testng</artifactId>
             <version>7.7.0</version>
             <exclusions>
-                <!-- Excluir javax.persistence de TestNG -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
@@ -259,7 +244,6 @@
             <artifactId>jackson-datatype-hibernate6</artifactId>
             <version>2.15.0-rc3</version>
             <exclusions>
-                <!-- Excluir javax.persistence de Jackson Hibernate -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
@@ -271,13 +255,12 @@
             <artifactId>jackson-datatype-jsr310</artifactId>
             <version>2.17.2</version>
         </dependency>
-        <!-- Dependencia reportes QR -->
+
         <dependency>
             <groupId>net.sf.barcode4j</groupId>
             <artifactId>barcode4j</artifactId>
             <version>2.1</version>
             <exclusions>
-                <!-- Excluir javax.persistence de Barcode4j -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
@@ -315,20 +298,18 @@
                     <groupId>xalan</groupId>
                     <artifactId>xalan</artifactId>
                 </exclusion>
-                <!-- Excluir javax.persistence de Batik -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
-        <!-- Apache POI manejo Excel -->
+
         <dependency>
             <groupId>org.apache.poi</groupId>
             <artifactId>poi</artifactId>
             <version>5.2.3</version>
             <exclusions>
-                <!-- Excluir javax.persistence de POI -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
@@ -340,7 +321,6 @@
             <artifactId>poi-ooxml</artifactId>
             <version>5.4.0</version>
             <exclusions>
-                <!-- Excluir javax.persistence de POI OOXML -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
@@ -358,20 +338,12 @@
             <artifactId>hibernate-types-60</artifactId>
             <version>2.21.1</version>
             <exclusions>
-                <!-- Excluir javax.persistence de Hibernate Types -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
                 </exclusion>
             </exclusions>
         </dependency>
-
-        <!-- ELIMINAR ESTA DEPENDENCIA DUPLICADA DE HIBERNATE 5 -->
-        <!-- <dependency>
-            <groupId>org.hibernate</groupId>
-            <artifactId>hibernate-core</artifactId>
-            <version>5.6.15.Final</version>
-        </dependency> -->
 
         <dependency>
             <groupId>org.apache.httpcomponents.core5</groupId>
@@ -388,7 +360,6 @@
             <artifactId>jboss-marshalling</artifactId>
             <version>2.0.12.Final</version>
             <exclusions>
-                <!-- Excluir javax.persistence de JBoss Marshalling -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
@@ -398,9 +369,9 @@
         <dependency>
             <groupId>io.github.angelnavarror</groupId>
             <artifactId>buho-api</artifactId>
+            <!-- Verificar que esta en la 1.0.8 -->
             <version>1.0.8</version>
             <exclusions>
-                <!-- Excluir javax.persistence de Buho API -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
@@ -412,7 +383,6 @@
             <artifactId>guava</artifactId>
             <version>32.0.1-jre</version>
             <exclusions>
-                <!-- Excluir javax.persistence de Guava -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
@@ -425,7 +395,6 @@
             <artifactId>anotaciones</artifactId>
             <version>1.4</version>
             <exclusions>
-                <!-- Excluir javax.persistence de Angel Validate -->
                 <exclusion>
                     <groupId>javax.persistence</groupId>
                     <artifactId>javax.persistence-api</artifactId>
@@ -447,8 +416,6 @@
                             <artifactId>spring-boot-configuration-processor</artifactId>
                         </path>
                     </annotationProcessorPaths>
-                    <source>16</source>
-                    <target>16</target>
                 </configuration>
             </plugin>
             <plugin>

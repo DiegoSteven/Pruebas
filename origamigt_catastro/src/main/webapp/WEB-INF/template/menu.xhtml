@@ -1,0 +1,20 @@
+<ui:composition
+    xmlns="http://www.w3.org/1999/xhtml"
+    xmlns:f="jakarta.faces.core"
+    xmlns:h="jakarta.faces.html"
+    xmlns:ui="jakarta.faces.facelets"
+    xmlns:p="primefaces"
+    xmlns:pa="http://primefaces.org/barcelona"
+    xmlns:c="jakarta.tags.core">
+
+    <div class="layout-sidebar #{guestPreferences.darkMenu ? 'layout-sidebar-dark': ''}">
+        <pa:tabMenu transient="true" >
+            <c:forEach items="#{appMenu.menuWorkflow}" var="mdl1">
+                <pa:tab  icon="#{mdl1.icono}" title="#{mdl1.descripcion}"    >
+                    <pa:menu model="#{mdl1.model}"  />
+                </pa:tab>
+            </c:forEach>
+        </pa:tabMenu>
+    </div>
+
+</ui:composition>

@@ -20,7 +20,6 @@ import java.util.List;
 /**
  * @author AngelNavarro
  */
-//@Report(description = "Usuarios")
 @Entity
 @Table(name = "acl_user", schema = EsquemaConfig.APP1)
 public class AclUser implements Serializable {

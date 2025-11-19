@@ -14,6 +14,7 @@ import com.modulo.catastro.utils.Utils;
 import com.origami.annotations.Report;
 import com.origami.annotations.ReportField;
 import com.origami.catastro.extras.entities.CatPredioExtras;
+import com.origami.catastro.extras.entities.ibarra.RestricionPredio;
 import com.origami.enums.FieldType;
 
 import java.io.Serializable;
@@ -22,6 +23,7 @@ import java.math.BigInteger;
 import java.math.MathContext;
 import java.math.RoundingMode;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * @author AngelNavarro
@@ -584,53 +586,38 @@ public class CatPredio extends ModelMap implements Serializable {
     @ReportField(description = "Nombres Completos (REVISADO POR)")
     private String ciuNombresFiscalizador;
     @Expose
-
     private String ciuInformante;
     @Expose
-
     private String ciuNombresInformante;
-
-
     @Expose
     @ReportField(description = "Tipo de Obra o Inst. Especiales (Obras internas o complementarias)", type = FieldType.COLLECTION_ONE_TO_MANY)
     private Collection<CatPredioObraInterna> catPredioObraInternaCollection;
-
     @Expose
-
     @ReportField(description = "Clasificación del suelo rural", type = FieldType.COLLECTION_ONE_TO_MANY)
     private List<CatPredioClasificRural> catPredioClasificRuralCollection;
-
     private List<CatPredioAlicuotaComponente> alicuotaComponentes;
-
-
     @Expose
     @ReportField(description = "Colindantes", type = FieldType.COLLECTION_ONE_TO_MANY)
     private List<CatPredioLinderos> predioCollection;
-
-
-    @Expose
+   @Expose
     @ReportField(description = "Cultivos", type = FieldType.COLLECTION_ONE_TO_MANY)
     private List<CatPredioCultivo> catPredioCultivoCollection;
-
-
-    @Expose
+   @Expose
     @ReportField(description = "Escrituras", type = FieldType.COLLECTION_ONE_TO_MANY)
     private Collection<CatEscritura> catEscrituraCollection;
-
-
     @Expose
     @ReportField(description = "Propietarios", type = FieldType.COLLECTION_ONE_TO_MANY)
     private Collection<CatPredioPropietario> catPredioPropietarioCollection;
-
-
     @Expose
     @ReportField(description = "Caracteristicas de la construccion/Bloques", type = FieldType.COLLECTION_ONE_TO_MANY)
     private Collection<CatPredioEdificacion> catPredioEdificacionCollection;
+    private List<FotoPredio> fotoPredios;
 
 
     private Boolean estaTarea;
     private CatParroquia catParroquia;
     private List<String> restricionPredio;
+    private List<RestricionPredio> restricciones;
 
 
     private List<CatPredioLinderos> catPredioLinderosCollection;
@@ -1327,6 +1314,10 @@ public class CatPredio extends ModelMap implements Serializable {
      * @return
      */
     public Boolean getPropiedadHorizontal() {
+        if(propiedadHorizontal == null){
+            System.out.println("propiedadHorizontal == null en predio " + getId());
+            propiedadHorizontal = false;
+        }
         return propiedadHorizontal;
     }
 
@@ -2388,6 +2379,9 @@ public class CatPredio extends ModelMap implements Serializable {
      * @return
      */
     public Boolean getFichaMadre() {
+        if (fichaMadre == null) {
+            fichaMadre = false;
+        }
         return fichaMadre;
     }
 
@@ -3224,6 +3218,15 @@ public class CatPredio extends ModelMap implements Serializable {
     }
 
     public List<String> getRestricionPredio() {
+
+        if(Utils.isNotEmpty(restricciones)) {
+            restricionPredio=  restricciones.stream()
+                    .map(rp -> String.format("Tipo de Restricción %s, %s",
+                            rp.getRestricciones().getDescripcionRestriccion(),
+                            Optional.ofNullable(rp.getComentario()).orElse("")))
+                    .map(String::toUpperCase)
+                    .collect(Collectors.toList());
+        }
         return restricionPredio;
     }
 
@@ -3392,5 +3395,21 @@ public class CatPredio extends ModelMap implements Serializable {
 
     public void setAvaluoMunicipalProporcional(BigDecimal avaluoMunicipalProporcional) {
         this.avaluoMunicipalProporcional = avaluoMunicipalProporcional;
+    }
+
+    public List<RestricionPredio> getRestricciones() {
+        return restricciones;
+    }
+
+    public void setRestricciones(List<RestricionPredio> restricciones) {
+        this.restricciones = restricciones;
+    }
+
+    public List<FotoPredio> getFotoPredios() {
+        return fotoPredios;
+    }
+
+    public void setFotoPredios(List<FotoPredio> fotoPredios) {
+        this.fotoPredios = fotoPredios;
     }
 }

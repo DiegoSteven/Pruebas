@@ -1,0 +1,310 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="EdadConstruccion" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="f6fe506a-5188-47bc-99fa-edb253a015eb">
+	<property name="ireport.zoom" value="1.6528925619834736"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="480"/>
+	<style name="timeBold" fontName="Times New Roman" fontSize="14" isBold="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Times-Bold"/>
+	<subDataset name="BLOQUES_1" uuid="407ff8d6-9423-41f3-be34-7d3b86e0f329">
+		<parameter name="ANIO" class="java.lang.Integer"/>
+		<field name="areaBloque" class="java.math.BigDecimal"/>
+		<field name="noEdificacion" class="java.lang.Short"/>
+		<field name="anioCons" class="java.lang.Integer"/>
+		<field name="edadConstruccion" class="java.lang.Short"/>
+	</subDataset>
+	<parameter name="LOGO" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\Users\\ORIGAMIEC\\Documents\\GitHub\\ibarra-sgm-catastro-2\\origamigt_catastro\\src\\main\\webapp\\reportes\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="clave_predio" class="java.lang.String"/>
+	<parameter name="tramite" class="java.lang.String"/>
+	<parameter name="system" class="java.lang.String"/>
+	<parameter name="TITULO" class="java.lang.String"/>
+	<parameter name="LOGO_1" class="java.lang.String"/>
+	<parameter name="nombreCompletoUsuario" class="java.lang.String"/>
+	<parameter name="CODIGO" class="java.lang.Long"/>
+	<parameter name="NUM_CERTIFICADO" class="java.lang.Number"/>
+	<parameter name="FUNCIONARIO" class="java.lang.String"/>
+	<parameter name="FECHA" class="java.util.Date"/>
+	<parameter name="URL_DOMINIO" class="java.lang.String"/>
+	<parameter name="CODIGO_VERIFICACION" class="java.lang.String"/>
+	<parameter name="RESPONSABLE" class="java.lang.String"/>
+	<parameter name="DIRECTOR" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[select edif.no_edificacion::text,pp.nombres_completos::text,p.clave_Cat::text,parro.descripcion::text,
+edif.edad_construccion::text,area_bloque::text,p.calle::text,p.nombre_urb::text from sgm_app.cat_predio as p
+inner join sgm_app.cat_predio_edificacion as edif on p.id=edif.predio
+inner join sgm_app.cat_predio_propietario as pp on pp.predio=p.id
+inner join sgm_app.cat_parroquia as parro on parro.codigo_parroquia=p.parroquia
+where p.clave_cat=$P{clave_predio} and pp.estado='A' and p.estado='A' and edif.estado='A' order by edif.no_edificacion asc]]>
+	</queryString>
+	<field name="nombrePropietarios" class="java.lang.String"/>
+	<field name="claveCat" class="java.lang.String"/>
+	<field name="catParroquia.descripcion" class="java.lang.String"/>
+	<field name="calle" class="java.lang.String"/>
+	<field name="nombreUrb" class="java.lang.String"/>
+	<field name="catPredioEdificacionCollection" class="java.util.List"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="101">
+			<subreport>
+				<reportElement x="0" y="0" width="555" height="100" uuid="6fff4cb1-d6dc-41ca-95ef-3acbf5e41c18"/>
+				<subreportParameter name="SUB_TITLE">
+					<subreportParameterExpression><![CDATA[$P{TITULO}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="LOGO">
+					<subreportParameterExpression><![CDATA[$P{LOGO}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="LOGO_1">
+					<subreportParameterExpression><![CDATA[$P{LOGO_1}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "titleReporte2.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="158">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="56" y="116" width="435" height="42" isPrintWhenDetailOverflows="true" uuid="d60cc11a-ca16-4f7c-a954-98c3ede7456e"/>
+				<textElement textAlignment="Justified" markup="html">
+					<font size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA["La Dirección de Desarrollo y Ordenamiento Territorial del Gobierno Autónomo Descentralizado Municipal del Cantón Ibarra <b>CERTIFICA: </b> Que "
++ "una vez revisado el Sistema Informático del Catastro Predial del Cantón Ibarra que el predio con clave catastral " + $F{claveCat}
++ " registrado a nombre de " + ($F{nombrePropietarios} == null? "" : $F{nombrePropietarios}.trim()) + ", ubicado en la "
++ $F{calle} + ", "
++ $F{nombreUrb} + ", Parroquia " + $F{catParroquia.descripcion} + ", existen los siguientes bloques de edificaciones que se detallan a continuación:<br><br>"]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement style="timeBold" x="56" y="24" width="63" height="12" uuid="88149ba5-df7e-4236-b0d1-3fcdf5f38c6e"/>
+				<textElement>
+					<font size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[USD. 2.00]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="timeBold" x="56" y="3" width="119" height="10" uuid="08fd7601-6092-4d70-a1b7-10b6c816fb78"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ESPECIE VALORADA]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="timeBold" x="56" y="13" width="119" height="11" uuid="b9ab333d-fb08-4588-86be-d7c481e440a2"/>
+				<textElement>
+					<font size="8" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Tasa por S.A. y Especie]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="378" y="0" width="113" height="20" forecolor="#CC0000" uuid="54491804-5cd3-4907-a679-9d4af4f73061"/>
+				<textElement textAlignment="Center">
+					<font isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{NUM_CERTIFICADO}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="359" y="0" width="19" height="20" forecolor="#CC0000" uuid="28ddda9f-612d-4c1f-9b52-86eb8b139ca0"/>
+				<textElement>
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[N°:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="timeBold" x="56" y="53" width="435" height="42" uuid="2e9d7dae-44ee-4473-8486-5024b9f982eb"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="14" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CERTIFICADO DE LA EDAD DE LA CONSTRUCCIÓN SEGÚN REGISTRO CATASTRAL]]></text>
+			</staticText>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="28">
+			<staticText>
+				<reportElement x="56" y="0" width="151" height="28" uuid="1290b640-8c48-4243-8225-6ec8debf5a61"/>
+				<box leftPadding="0">
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Nro. Bloque]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="207" y="0" width="151" height="28" uuid="b300c7c7-7439-4780-aadc-1c933cce4a9e"/>
+				<box leftPadding="0">
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Área Bloque
+Edificación m²]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="358" y="0" width="133" height="28" uuid="87dfca0a-dd05-4818-ba4a-2e2cdcd3cc6d"/>
+				<box leftPadding="0">
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[Edad Registrada en Sistema Catastral]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="20">
+			<componentElement>
+				<reportElement x="56" y="0" width="435" height="20" uuid="bdba9a5a-cb56-4307-8382-0063a70d7b90"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Horizontal">
+					<datasetRun subDataset="BLOQUES_1" uuid="e040e155-7d5e-4858-adc0-8c1dc793d24f">
+						<dataSourceExpression><![CDATA[new net.sf.jasperreports.engine.data.JRBeanCollectionDataSource($F{catPredioEdificacionCollection})]]></dataSourceExpression>
+					</datasetRun>
+					<jr:listContents height="20" width="435">
+						<textField isBlankWhenNull="true">
+							<reportElement x="0" y="0" width="151" height="20" uuid="013af789-3aa5-4946-ace6-737fcaa48b78"/>
+							<box>
+								<topPen lineWidth="1.0"/>
+								<leftPen lineWidth="1.0"/>
+								<bottomPen lineWidth="1.0"/>
+								<rightPen lineWidth="1.0"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle"/>
+							<textFieldExpression><![CDATA[$F{noEdificacion}]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement x="151" y="0" width="151" height="20" uuid="21f8bb3d-a37c-4e70-9f0d-f3465be66ce0"/>
+							<box>
+								<topPen lineWidth="1.0"/>
+								<leftPen lineWidth="1.0"/>
+								<bottomPen lineWidth="1.0"/>
+								<rightPen lineWidth="1.0"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle"/>
+							<textFieldExpression><![CDATA[$F{areaBloque}.setScale( 2, java.math.RoundingMode.HALF_UP ) + " m²"]]></textFieldExpression>
+						</textField>
+						<textField>
+							<reportElement x="302" y="0" width="133" height="20" uuid="d00064af-39e9-4894-ad0f-cb7609756736"/>
+							<box>
+								<topPen lineWidth="1.0"/>
+								<leftPen lineWidth="1.0"/>
+								<bottomPen lineWidth="1.0"/>
+								<rightPen lineWidth="1.0"/>
+							</box>
+							<textElement textAlignment="Center" verticalAlignment="Middle"/>
+							<textFieldExpression><![CDATA[$F{edadConstruccion} == null? (Calendar.getInstance().get(Calendar.YEAR) - ($F{anioCons} == null ? Calendar.getInstance().get(Calendar.YEAR) : $F{anioCons})) : $F{edadConstruccion}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+		</band>
+	</detail>
+	<summary>
+		<band height="285" splitType="Stretch">
+			<staticText>
+				<reportElement x="39" y="200" width="180" height="26" uuid="471a13ac-62cb-4fe3-bebe-36c977f26b0d"/>
+				<textElement textAlignment="Center">
+					<font fontName="SansSerif" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[RESPONSABLE DE AVALÚOS Y CATASTROS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="401" y="122" width="138" height="13" uuid="ed4c8863-45af-4cdc-8568-f69203da0edd"/>
+				<textElement textAlignment="Center">
+					<font fontName="SansSerif" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CÓDIGO DE VERIFICACIÓN]]></text>
+			</staticText>
+			<image>
+				<reportElement x="427" y="136" width="129" height="78" uuid="d37786a1-bb20-44a9-9754-b86075373d97"/>
+				<imageExpression><![CDATA[com.google.zxing.client.j2se.MatrixToImageWriter.toBufferedImage(
+    new com.google.zxing.qrcode.QRCodeWriter().encode(
+       $P{URL_DOMINIO}  + $P{CODIGO_VERIFICACION},
+        com.google.zxing.BarcodeFormat.QR_CODE, 300, 300
+    ))]]></imageExpression>
+			</image>
+			<textField isBlankWhenNull="true">
+				<reportElement x="397" y="213" width="138" height="20" uuid="ffc85f90-f515-4d21-9d62-e6fa7cb6e5ed"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="9" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{CODIGO_VERIFICACION}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="220" y="181" width="180" height="20" uuid="07ea2ed0-bd41-4f8e-89c4-de2e4a9651f5"/>
+				<textElement textAlignment="Center" verticalAlignment="Bottom">
+					<font size="9" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{DIRECTOR}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="217" y="122" width="177" height="13" uuid="d46ef6f9-934f-4867-8cc3-f8372a35eb57"/>
+				<textElement textAlignment="Center">
+					<font fontName="SansSerif" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[APROBADO POR]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="35" y="122" width="181" height="13" uuid="2a306743-40f0-40e9-9914-48870721d78a"/>
+				<textElement textAlignment="Center">
+					<font fontName="SansSerif" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[REVISADO POR]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="220" y="200" width="180" height="26" uuid="f637fcbb-099e-428d-9610-e27e99c93c5a"/>
+				<textElement textAlignment="Center">
+					<font fontName="SansSerif" size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[DIRECTOR DE DESARROLLO Y ORDENAMIENTO TERRITORIAL]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy HH:mm" isBlankWhenNull="true">
+				<reportElement x="143" y="245" width="138" height="13" uuid="a50fd03b-dff7-434b-a936-bad9191ab620"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{FECHA}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="39" y="181" width="180" height="20" uuid="25f82b63-55e9-4cfd-a18c-d3d2362032bf"/>
+				<textElement textAlignment="Center" verticalAlignment="Bottom">
+					<font size="9" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{RESPONSABLE}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="54" y="245" width="88" height="13" uuid="5a23606b-49ef-4088-8815-ed2a06e9082b"/>
+				<textElement textAlignment="Left" verticalAlignment="Middle">
+					<font fontName="SansSerif" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Fecha de emisión:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="54" y="258" width="255" height="23" uuid="4cbbbfe8-c476-40b3-86f1-057fb4e58bbd"/>
+				<textElement verticalAlignment="Middle">
+					<font size="10" isBold="false"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$P{CODIGO}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="56" y="10" width="435" height="91" isPrintWhenDetailOverflows="true" uuid="f8e0986e-eb1d-468a-8629-3e03448a2ecb"/>
+				<textElement textAlignment="Justified" markup="html">
+					<font size="12"/>
+				</textElement>
+				<textFieldExpression><![CDATA["<br><br>La información catastral que se describe en este documento es la que reposa en el Sistema Informático del Catastro Predial del Cantón Ibarra.<br><br>Particular que comunicamos para los fines pertinentes.<br>"]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>

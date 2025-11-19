@@ -206,7 +206,7 @@ public class ActualizarConstrucciones extends BpmManageBeanBaseRoot implements S
             ss.agregarParametro("taskId", this.getTaskId());
             ss.agregarParametro("idTramite", this.ht.getIdTramite());
             ss.agregarParametro("formEdicion", this.getVariable(this.getTaskId(), "formEdicion"));
-            JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
+            JsfUtil.redirectFaces("/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
         }
     }
 

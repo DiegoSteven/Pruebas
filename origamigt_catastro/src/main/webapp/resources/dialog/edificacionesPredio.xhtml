@@ -1,0 +1,296 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="primefaces"
+      xmlns:f="jakarta.faces.core"
+      xmlns:pe="primefaces.extensions">
+    <f:metadata >
+        <f:event type="preRenderView" listener="#{bloques.initView()}"/>
+        <f:viewParam name="idPredio" value="#{bloques.idPredio}"/>
+        <f:viewParam name="idCatPredioBloq" value="#{bloques.idCatPredioBloq}"/>
+        <f:viewParam name="nuevo" value="#{bloques.esNuevo}"/>
+        <f:viewParam name="ver" value="#{bloques.ver}"/>
+        <f:viewParam name="transitorio" value="#{bloques.noPersist}"/>
+        <f:viewParam name="tramiteID" value="#{bloques.tramite}"/>
+    </f:metadata>
+    <h:head>
+        <f:facet name="first">
+            <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+            <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"/>
+            <meta name="apple-mobile-web-app-capable" content="yes" />
+            <meta name="theme-color" content="#{guestPreferences.themeColors[guestPreferences.theme]}" />
+            <link rel="shortcut icon" type="image/jpg" href="#{request.contextPath}/resources/barcelona-layout/images/logo-origami.png"  />
+            <!--<meta http-equiv="Content-Security-Policy" content="default-src *  data: blob: filesystem: about: ws: wss: 'unsafe-inline' 'unsafe-eval' 'unsafe-dynamic'; script-src * data: blob: 'unsafe-inline' 'unsafe-eval'; connect-src * data: blob: 'unsafe-inline'; img-src * data: blob: 'unsafe-inline'; frame-src * data: blob: ; style-src * data: blob: 'unsafe-inline'; font-src * data: blob: 'unsafe-inline';"/>-->
+        </f:facet>
+        <title>Caracterización y elementos constructivos de la edificación</title>
+        <h:outputScript name="js/layout.js" library="barcelona-layout" />
+        <h:outputScript name="js/app.js" library="sigef" />
+        <h:outputStylesheet name="css/layout-#{empty themeView.color? 'teal' : themeView.color}.css" library="barcelona-layout" />
+        <h:outputStylesheet name="css/app.css" library="sigef" />
+    </h:head>
+    <h:body>
+        <h:form id="formProp">
+            <style>
+                #mask {
+                    position: fixed;
+                    left:0; right:0; top:0; bottom:0;
+                }
+            </style>
+            <script >
+                var done = false;
+//                $('body').on('click', '*', function (e) {
+//                    if (!done)
+//                        e.preventDefault();
+//                }).on('load', function () {
+//                    done = true;
+//                });
+            </script>
+            <p:growl  globalOnly="true" showDetail="true" showSummary="true"/>
+            <h:panelGrid columns="6" class="block" style="width: 100%" >
+                <h:outputText value="(*) Número de Bloque: " style="font-weight: bold"/>
+                <p:inputNumber id="nBloque" value="#{bloques.bloq.noEdificacion}" decimalPlaces="0" maxValue="9999" readonly="#{bloques.bloq.id ne null}" />
+                <h:outputText value="(*) Numero de Pisos: " style="font-weight: bold"/>
+                <p:inputNumber id="nPisos" value="#{bloques.bloq.numPisos}" decimalPlaces="0" maxValue="999" readonly="#{bloques.esVer}">
+                    <p:ajax update="formProp:caractBloque:treeCaract" listener="#{bloques.validarCaracteristicasEdif()}" />
+                </p:inputNumber>
+                <h:outputText value="Condición Física: " style="font-weight: bolder" />
+                <p:selectOneMenu id="condFisica" value="#{bloques.bloq.condicionFisica}" effect="fade" converter="#{utilConverter}"
+                                 label="Condisión Física" disabled="#{bloques.esVer}" >
+                    <f:selectItem itemLabel="Seleccionar..." itemValue=""/>
+                    <f:selectItems value="#{bloques.condicionFisica}" var="bcf" itemLabel="#{bcf.valor}" itemValue="#{bcf}"/>
+                </p:selectOneMenu>
+
+                <h:outputText value="Valor Cultural :" style="font-weight: bolder"/>
+                <p:selectOneMenu id="valorCultural" value="#{bloques.bloq.valorCultural}" effect="fade" converter="#{utilConverter}"
+                                 label="Valor Cultural" disabled="#{bloques.esVer}" >
+                    <f:selectItem itemLabel="Seleccionar..." itemValue=""/>
+                    <f:selectItems value="#{bloques.valorCultural}" var="vc" itemLabel="#{vc.valor}" itemValue="#{vc}"/>
+                </p:selectOneMenu>
+                <h:outputText value="(*) E. Conservación :" style="font-weight: bolder"/>
+                <p:selectOneMenu id="eConservacion" value="#{bloques.bloq.estadoConservacion}" effect="fade"
+                                 converter="#{utilConverter}" disabled="#{bloques.esVer}" >
+                    <f:selectItem itemLabel="Seleccionar..." itemValue=""/>
+                    <f:selectItems value="#{bloques.estadoConservacion}" var="ec" itemLabel="#{ec.valor}" itemValue="#{vc}"/>
+                </p:selectOneMenu>
+                <h:outputText value="#{infoExtrasView.labelBloqueAnioConstruccion} : " style="font-weight: bold"/>
+                <p:inputText id="aConstruccion" value="#{bloques.bloq.anioCons}" maxlength="4"  onkeypress="return isNumber(event)" readonly="#{bloques.esVer}" >
+                    <p:ajax listener="#{bloques.devolver_edad(bloques.bloq.anioCons)}" update="edadConstr"/>
+                </p:inputText>
+                <h:outputText value="Año Restauración: " style="font-weight: bold" rendered="#{appConfig.mainConfig.fichaPredial.redenerFichaIb}"/>
+                <p:inputNumber id="aRestauracion" value="#{bloques.bloq.anioRestaura}" readonly="#{bloques.esVer}" decimalPlaces="0" maxlength="4" maxValue="9999" rendered="#{appConfig.mainConfig.fichaPredial.redenerFichaIb}"/>
+
+                <h:outputText value="Edad Construcción " style="font-weight: bold" />
+                <p:inputText id="edadConstr" value="#{bloques.bloq.edadConstruccion}" readonly="true" maxlength="4" />
+
+                <h:outputText value="(*)Uso Constructivo :" style="font-weight: bolder"/>
+                <p:selectOneMenu id="usoConstructivo" value="#{bloques.bloq.usoConstructivoPiso}" effect="fade"
+                                 converter="#{utilConverter}" filterMatchMode="contains" filter="true" disabled="#{bloques.esVer}" >
+                    <f:selectItem itemLabel="Seleccionar..." itemValue=""/>
+                    <f:selectItems value="#{bloques.usoConstructivo}" var="uc" itemLabel="#{uc.valor}" itemValue="#{uc}"/>
+                </p:selectOneMenu>
+                <h:outputText value="(*)Categoria de construcción" style="font-weight: bolder;" rendered="#{!appConfig.mainConfig.fichaPredial.redenerFichaIb}"/>
+                <p:selectOneMenu id="CategConstEdf" value="#{bloques.bloq.categoria}" disabled="#{bloques.esVer}"
+                                 style="width: 50%; height: 70%" converter="#{utilConverter}" rendered="#{!appConfig.mainConfig.fichaPredial.redenerFichaIb}">
+                    <f:selectItems value="#{fichaPredial.categroriasConst}" var="ccx" itemLabel="#{ccx.descripcion}" itemValue="#{ccx}"/>
+                </p:selectOneMenu>
+                <!--                                <h:outputText value="Area Bloque: " style="font-weight: bold"/>
+                                                <p:inputNumber id="areaBloque" value="#{bloques.bloq.areaBloque}" decimalPlaces="2" />-->
+                <h:outputText value="Porc. de Construcción" style="font-weight: bold" rendered="#{appConfig.mainConfig.fichaPredial.mostrarPorcentajeEdificacion} #{!appConfig.mainConfig.fichaPredial.libertad}"/>
+                <p:inputNumber value="#{bloques.bloq.enConstruccionPorc}" readonly="#{bloques.esVer}" decimalPlaces="0" maxlength="4" rendered="#{appConfig.mainConfig.fichaPredial.mostrarPorcentajeEdificacion} #{!appConfig.mainConfig.fichaPredial.libertad}"/>
+
+            </h:panelGrid>
+            <p:tabView id="caractBloque" >
+                <p:tab title="Niveles y areas del bloque">
+                    <div class="ui-g">
+                        <div class="ui-g-5">
+                            <h:panelGrid columns="2" style="width: 100%" id="pngNivelBloq" rendered="#{!bloques.esVer}">
+                                <p:outputLabel value="Nivel"/>
+                                <p:outputLabel value="Area"/>
+                                <p:selectOneMenu value="#{bloques.nivel}" converter="#{utilConverter}">
+                                    <f:selectItem itemLabel="Seleccione..." itemValue="#{null}"/>
+                                    <f:selectItems value="#{bloques.catalogos('bloque.nivel')}" var="nv1" itemLabel="#{nv1.valor}" itemValue="#{nv1}"/>
+                                </p:selectOneMenu>
+                                <h:panelGroup>
+                                    <div class="ui-inputgroup-addon">
+                                        <p:inputNumber value="#{bloques.areaNivel}" decimalPlaces="2" class="ui-inputtext" />
+                                        <p:commandLink actionListener="#{bloques.agregarCaracteristicaNivel()}"  update="formProp:caractBloque:dtNiveles, formProp:caractBloque:pngNivelBloq" >
+                                            <i class="fa fa-plus" style="font-size: 1.3em; margin-right: 4px;"></i>
+                                        </p:commandLink>
+                                    </div>
+                                </h:panelGroup>
+                            </h:panelGrid>
+                        </div>
+                        <div class="ui-g-7">
+                            <p:dataTable id="dtNiveles" value="#{bloques.bloq.catEdificacionPisosDetCollection}"
+                                         var="bc"
+                                         emptyMessage="No se encontro ningún nivel del bloque"
+                                         style="width: 100%;" rows="30" rowsPerPageTemplate="5, 10, 15, 20, 25, 30, 35, 40"
+                                         paginator="true" paginatorAlwaysVisible="false" paginatorPosition="top">
+                                <p:column headerText="Nivel" >
+                                    <h:outputText value="#{bc.nivel.valor}" style="width: 30%;" rendered="#{bc.estado eq 'A'}"/>
+                                </p:column>
+                                <p:column headerText="Área" class="TexAlRight" >
+                                    <h:outputText value="#{bc.area}" style="width: 30%;" rendered="#{bc.estado eq 'A'}"/>
+                                </p:column>
+                                <p:column headerText="***" width="60" rendered="#{!bloques.esVer}" class="TexAlCenter">
+                                    <p:commandLink title="Eliminar" actionListener="#{bloques.eliminarCaracteristicaNivel(bc)}"
+                                                   update="formProp:caractBloque:dtNiveles" >
+                                        <i class="fa fa-trash" style="font-size: 1.3em; margin-right: 4px; color: red;"></i>
+                                    </p:commandLink>
+                                </p:column>
+                                <f:facet name="footer">
+                                    <h:outputText value="Suma de áreas de niveles: " />
+                                    <h:outputText value="#{bloques.bloq.areaBloque}" class="FontBold Fs14" />
+                                </f:facet>
+                            </p:dataTable>
+                        </div>
+                    </div>
+                </p:tab>
+                <p:tab title="#{bloques.nombreTabEdificacion}" >
+                    <div class="ui-g">
+                        <div class="ui-g-5">
+                            <p:treeTable value="#{bloques.nodo}" var="caBloq1" selectionMode="single" scrollHeight="300"
+                                         selection="#{bloques.selectedNodo}" rendered="#{!bloques.esVer}" scrollable="true"
+                                         id="treeCaract" style="width: 100%; " rowStyleClass="height: 12px important;" first="#{bloques.nodeIndex}" >
+                                <p:ajax event="select" listener="#{bloques.agregarCaracteristica}"
+                                        update=":formProp:caractBloque:dtCaracteristicas, :formProp:caractBloque:treeCaract" />
+                                <p:column headerText="Descripcion">
+                                    <h:outputText value="#{caBloq1.nombre}" style="width: 90%;"/>
+                                </p:column>
+                            </p:treeTable>
+                        </div>
+                        <div class="ui-g-7">
+                            <p:dataTable id="dtCaracteristicas" value="#{bloques.bloq.catPredioEdificacionPropCollection}"
+                                         var="bc" style="width: 100%;" widgetVar="dtCaracteristicas" paginator="false"
+                                         emptyMessage="No se encontro ningúna caracteristica del bloque" scrollHeight="300" scrollable="true">
+                                <p:column headerText="Código" >
+                                    <h:outputText value="#{bc.prop.categoria.nombre}" class="Fs10" style="width: 40%"/>
+                                </p:column>
+                                <p:column headerText="Característica" >
+                                    <h:outputText value="#{bc.prop.nombre}" class="Fs10" style="width: 55%" />
+                                </p:column>
+                                <p:column headerText="Opc." rendered="#{!bloques.esVer}" style="text-align: center; width: 5%" >
+                                    <p:commandLink actionListener="#{bloques.eliminarCaracteristica(bc)}"
+                                                   update="formProp:caractBloque:dtCaracteristicas">
+                                        <i class="fa fa-trash" style="font-size: 1.3em; margin-right: 4px; color: red;"></i>
+                                    </p:commandLink>
+                                </p:column>
+                            </p:dataTable>
+                        </div>
+                    </div>
+                </p:tab>
+                <p:tab id="fotos_bloque" title="Imagen" >
+                    <div class="ui-inputgroup">
+                        <p:commandButton id="btnaddFoto" value="Agregar foto" onclick="PF('dlgSubida').show()" update=":frmSubFotos" style="float: right; " icon="ui-icon-plus" rendered="#{!bloques.esVer}" />
+                    </div>
+                    <p:dataGrid value="#{bloques.fotos}" var="f12"  columns="3" layout="grid" rows="3" paginator="true" id="dtFotos"
+                                rowsPerPageTemplate="3,6,9" emptyMessage="No se encontraron fotos adjuntas" paginatorAlwaysVisible="true" paginatorPosition="top">
+                        <p:panel header="#{f12.nombre}" style="text-align:center" >
+                            <h:panelGrid columns="1" style="width:100%" rendered="true">
+                                <p:graphicImage url="/FotosServlet?fotoId=#{f12.id}" style="width: 250px; height: 250px"/>
+                                <h:outputText value="#{f12.nombre}" />
+                                <p:commandLink update=":frmFotos" oncomplete="PF('dlgFoto').show()" title="Ver" >
+                                    <h:outputText styleClass="ui-icon ui-icon-search" style="margin:0 auto;" />
+                                    <f:setPropertyActionListener value="#{f12}" target="#{bloques.foto}" />
+                                </p:commandLink>
+                            </h:panelGrid>
+                        </p:panel>
+                    </p:dataGrid>
+                </p:tab>
+            </p:tabView>
+            <p:dataGrid var="f1" value="#{revisionPredioCenso.fotos(bloques.bloq.fotos)}" columns="3" layout="grid"
+                        rows="3" paginator="true" paginatorAlwaysVisible="false" rendered="#{empty bloques.idPredio}"
+                        paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                        rowsPerPageTemplate="3,6,9"  >
+                <p:panel header="#{f1.id}" style="text-align:center; ">
+                    <img src="data:image/jpg;base64,#{f1.image}" style="width: 300px; height: 300px"/>
+                </p:panel>
+            </p:dataGrid>
+            <p:dataGrid value="#{bloques.fotos}" var="f12"  columns="3" layout="grid" rows="3" paginator="true" id="dtFotos"  rendered="#{bloques.esVer and not empty bloques.bloq.fotos}"
+                        rowsPerPageTemplate="3,6,9" emptyMessage="No se encontraron fotos adjuntas" paginatorAlwaysVisible="true" paginatorPosition="top">
+                <p:panel header="#{f12.nombre}" style="text-align:center" >
+                    <h:panelGrid columns="1" style="width:100%" rendered="true">
+                        <p:graphicImage url="/FotosServlet?fotoId=#{f12.id}" style="width: 250px; height: 250px"/>
+                        <p:commandLink update=":frmFotos" oncomplete="PF('dlgFoto').show()" title="Ver" >
+                            <h:outputText styleClass="ui-icon ui-icon-search" style="margin:0 auto; padding: 0 !important;" />
+                            <f:setPropertyActionListener value="#{f12}" target="#{bloques.foto}" />
+                        </p:commandLink>
+                    </h:panelGrid>
+                </p:panel>
+            </p:dataGrid>
+            <br/>
+            <center style="float: bottom; " >
+                <pe:remoteCommand actionListener="#{bloques.modificarBloque()}" name="mod1" />
+                <p:commandButton id="agregar" actionListener="#{bloques.agregarBloque()}" value="Agregar"
+                                 rendered="#{bloques.nuevo and !bloques.esVer}" icon="ui-icon-plus" process="formProp"
+                                 style="height: 30px;" styleClass="btnStyle" update="formProp" class="green-button">
+                    <!--<p:confirm header="Confirmación" message="Estás seguro de guardar?" icon="ui-icon-alert" />-->
+                </p:commandButton>
+                <p:commandButton id="modificar" actionListener="#{bloques.modificarBloque()}" value="Modificar"
+                                 rendered="#{!bloques.nuevo and !bloques.esVer}" icon="ui-icon-pencil" process="formProp"
+                                 style="height: 30px;" styleClass="btnStyle" update="formProp" class="green-button">
+                    <!--<p:confirm header="Confirmación" message="Estás seguro de guardar?" icon="ui-icon-alert" />-->
+                </p:commandButton>
+                <p:commandButton id="cerrar" actionListener="#{bloques.cerrar}" value="Cerrar" style="height: 30px;" icon="ui-icon-close" class="red-button"/>
+            </center>
+
+            <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" widgetVar="dlgConfirm">
+                <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-no ui-button-flat" class="green-button" />
+                <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-yes" class="red-button" />
+            </p:confirmDialog>
+        </h:form>
+
+        <p:dialog id="dlgSubida" widgetVar="dlgSubida" appendTo="@(body)" modal="true" header="Carga de fotos" width="65%" height="350" closable="true" closeOnEscape="true" dynamic="true">
+            <h:form id="frmSubFotos">
+                <p:fileUpload listener="#{bloques.handleFileUpload}"
+                              multiple="true"
+                              mode="advanced" update="formProp:caractBloque:dtFotos"
+                              uploadLabel="Subir"
+                              cancelLabel="Cancelar"
+                              label="Seleccionar"  immediate="true"
+                              sizeLimit="350000000"
+                              sequential="true"
+                              fileLimit="10" allowTypes="/(\.|\/)(gif|jpe?g|png)$/" />
+            </h:form>
+        </p:dialog>
+
+        <p:dialog id="dlgFoto" widgetVar="dlgFoto" appendTo="@(body)" modal="true" header="Foto: #{bloques.foto.nombre}" width="85%" height="70%" closable="true" closeOnEscape="true" dynamic="true" >
+            <h:form id="frmFotos">
+                <div align="center">
+                    <p:panel id="pFotos" style="width: 100%">
+                        <p:graphicImage id="myImage" url="/FotosServlet?fotoId=#{bloques.foto.id}" alt="Descripcion: #{bloques.foto.descripcion}" title="#{bloques.foto.nombre}" style="width: 100%; height: 400px"/>
+                        <pe:imageRotateAndResize id="rotateAndResize" for="myImage" widgetVar="rotateAndResizeWidget"/>
+                        <f:facet name="footer">
+                            <div align="center">
+                                <p:panelGrid columns="5" layout="grid">
+                                    <p:commandButton icon="ui-icon-arrowreturnthick-1-w" onclick="PF('rotateAndResizeWidget').rotateLeft(90);
+                                            return
+                                            false;"/>
+                                    <p:commandButton icon="ui-icon-arrowreturnthick-1-e" onclick="PF('rotateAndResizeWidget').rotateRight(90);
+                                            return
+                                            false;"/>
+                                    <p:commandButton icon="ui-icon-zoomin" onclick="PF('rotateAndResizeWidget').scale(1.05);
+                                            return false;"/>
+                                    <p:commandButton icon="ui-icon-zoomout" onclick="PF('rotateAndResizeWidget').scale(0.95);
+                                            return false;"/>
+                                    <p:commandButton id="btnElimFoto" icon="ui-icon-trash" title="Eliminar foto" update="formProp:caractBloque:dtFotos" actionListener="#{bloques.eliminarFoto()}" oncomplete="PF('dlgFoto').hide()"/>
+                                </p:panelGrid>
+                            </div>
+                        </f:facet>
+                    </p:panel>
+                </div>
+            </h:form>
+        </p:dialog>
+
+        <p:ajaxStatus style="position:fixed; right:15px; bottom:15px" id="statusApp1"   >
+            <f:facet name="start">
+                <i class="fa fa-circle-o-notch fa-spin ajax-loader" aria-hidden="true" style="font-size: 80px"></i>
+            </f:facet>
+            <f:facet name="complete">
+                <h:outputText value="" />
+            </f:facet>
+        </p:ajaxStatus>
+    </h:body>
+</html>

@@ -1,0 +1,111 @@
+/*
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+package com.origami.sgm.bpm.models;
+
+import java.io.Serializable;
+import java.util.Date;
+
+/**
+ * Modelo de datos para listar las tareas por usuario
+ *
+ *
+ * @author Joao Sanga
+ */
+public class TaskUserModel implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    private String nombreTarea;
+
+    private String nombreTramite;
+
+    private Long numTramite;
+
+    private Date fechaFin;
+
+    private String estadoTramite;
+
+    /**
+     *
+     * @return
+     */
+    public String getNombreTarea() {
+        return nombreTarea;
+    }
+
+    /**
+     *
+     * @param nombreTarea
+     */
+    public void setNombreTarea(String nombreTarea) {
+        this.nombreTarea = nombreTarea;
+    }
+
+    /**
+     *
+     * @return
+     */
+    public String getNombreTramite() {
+        return nombreTramite;
+    }
+
+    /**
+     *
+     * @param nombreTramite
+     */
+    public void setNombreTramite(String nombreTramite) {
+        this.nombreTramite = nombreTramite;
+    }
+
+    /**
+     *
+     * @return
+     */
+    public Long getNumTramite() {
+        return numTramite;
+    }
+
+    /**
+     *
+     * @param numTramite
+     */
+    public void setNumTramite(Long numTramite) {
+        this.numTramite = numTramite;
+    }
+
+    /**
+     *
+     * @return
+     */
+    public Date getFechaFin() {
+        return fechaFin;
+    }
+
+    /**
+     *
+     * @param fechaFin
+     */
+    public void setFechaFin(Date fechaFin) {
+        this.fechaFin = fechaFin;
+    }
+
+    /**
+     *
+     * @return
+     */
+    public String getEstadoTramite() {
+        return estadoTramite;
+    }
+
+    /**
+     *
+     * @param estadoTramite
+     */
+    public void setEstadoTramite(String estadoTramite) {
+        this.estadoTramite = estadoTramite;
+    }
+
+}

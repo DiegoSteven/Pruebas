@@ -1,0 +1,53 @@
+@media only screen and (max-width: 700px) {
+    div#topbar-title > span {
+        font-size: 0.75rem;
+        font-weight: 300;
+        display: block;
+        max-width: 180px;
+        word-wrap: break-word;
+        word-break: break-all;
+        padding-top: 0.0625rem;
+        line-height: 1.2;
+    }
+
+    div#topbar-separator {
+        margin-left: 0.5rem;
+        opacity: 0.8;
+    }
+
+    .layout-wrapper .topbar .app-name {
+        vertical-align: middle;
+        display: inline-block;
+        margin-left: 0.0625rem;
+        height: 1.25rem;
+        font-size: 0.9375rem;
+        padding-left: 0.0625rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .app-name {
+        padding-left: 0.0625rem;
+    }
+
+    .layout-wrapper .topbar #topbar-menu-button {
+        margin-right: 0.3125rem;
+        cursor: pointer;
+        transition: opacity 0.3s;
+    }
+
+    .layout-wrapper .topbar #topbar-menu-button:hover {
+        opacity: 0.8;
+    }
+
+    @media only screen and (max-width: 360px) {
+        div#topbar-title > span {
+            max-width: 150px;
+        }
+
+        .layout-wrapper .topbar .app-name {
+            font-size: 0.875rem;
+        }
+    }
+}

@@ -1,0 +1,1795 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="reporteOrdenTrabajoDetalle" language="groovy" pageWidth="640" pageHeight="842" columnWidth="600" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="5f20e696-d91b-444b-8a54-813ba5971bb9">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="IBARRA CATASTRO PRUEBAS"/>
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w1" value="187"/>
+	<property name="com.jaspersoft.studio.data.sql.SQLQueryDesigner.sash.w2" value="805"/>
+	<property name="com.jaspersoft.studio.unit." value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageHeight" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.pageWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.topMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.bottomMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.leftMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.rightMargin" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnWidth" value="pixel"/>
+	<property name="com.jaspersoft.studio.unit.columnSpacing" value="pixel"/>
+	<property name="ireport.zoom" value="1.1000000000000083"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="78"/>
+	<style name="table 2">
+		<box>
+			<pen lineWidth="1.0" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="style1"/>
+	<parameter name="LOGO" class="java.lang.String"/>
+	<parameter name="HASH_IMAGEN" class="java.util.HashMap"/>
+	<parameter name="ID_ORDEN" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<defaultValueExpression><![CDATA["C:\\Users\\AngelNavarro-Org\\Documents\\Proyectos\\Ibarra\\New folder\\ibarra-sgm\\origamigt_catastro\\src\\main\\webapp\\reportes\\catastro\\"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT
+ot.num_tramite, concat('ORD-',ot.num_orden) num_orden, ot.fec_cre fecha_creacion, ot.fec_aut fecha_autorizacion, ce.ci_ruc cedula_responsable, concat(COALESCE(ce.apellidos,''),' ',COALESCE(ce.nombres)) responsable,
+cpp.ciu_ced_ruc, cpp.nombres_completos,
+cp.id id_predio, CP.NUM_PREDIO, LPAD(CP.PROVINCIA::TEXT, 2, '0') AS PROVINCIA, LPAD(CP.CANTON::TEXT, 2, '0') AS CANTON, LPAD(CP.PARROQUIA::TEXT, 2, '0') AS PARROQUIA, LPAD(CP.ZONA::TEXT, 2, '0') AS ZONA, LPAD(CP.SECTOR::TEXT, 2, '0') AS SECTOR, LPAD(CP.MZ::TEXT, 3, '0') AS MZ, LPAD(CP.SOLAR::TEXT, 3, '0') AS SOLAR, LPAD(CP.BLOQUE::TEXT, 3, '0') AS BLOQUE, LPAD(CP.PISO::TEXT, 2, '0') AS PISO, LPAD(CP.UNIDAD::TEXT, 3, '0') AS UNIDAD, (CP.BLOQUE > 0 AND CP.PISO > 0 AND CP.UNIDAD > 0) ES_PH,
+CP.CLAVE_CAT, CP.PREDIALANT, CP.TIPO_PREDIO,CP.CALLE, CP.CALLE_S,
+TEN.NOMBRE AS TENENCIA, UPPER(USO.VALOR) AS USO_SOLAR, prrq.descripcion AS nombre_parroquia,
+CP.AREA_SOLAR, upper(usovia.valor) uso_via, UPPER(tipovia.valor) AS tipovia, cp.avaluo_solar, cp.avaluo_construccion, cp.avaluo_municipal,
+CP.NUMERO_VIVIENDA, cp.ZONA AS zona_num,
+/*Escritura*/
+es.notaria, CCT.NOMBRE AS nombre_canton, ES.AREA_SOLAR, ES.UNIDAD_AREA, ES.fec_inscripcion,
+ES.fec_escritura, ES.folio_desde, ES.folio_hasta, es.alicuota,es.fecha_autorizacion,es.num_repertorio, prv.descripcion AS nombre_provincia,ES.num_registro,
+UPPER(does.nombre) AS dominio,
+UPPER(LOC.VALOR) AS LOC_MZ, UPPER(COB_PRD.VALOR) AS COB_PRED, UPPER(EC_PRD.VALOR) AS ECOS_PRED,
+cp.nombre_edificio AS nombre_predio, cp.requiere_perfeccionamiento, cp.anios_sin_perfeccionamiento, cp.anios_posesion, nombre_pueblo_etnia,
+/*S4*/
+CP4.FRENTE1, CP4.FONDO1, otva.valor AS otro_tipo_via, material_mejora.valor AS material_mejora, tipo_obra_mejora.valor AS tipo_obra_mejora,
+/*S6*/
+rodr.valor AS RODADURA,
+(SELECT string_agg(UPPER(ie.valor), ', ' ORDER BY ie.orden) FROM sgm_app.cat_predio_s6_has_instalacion_especial pie INNER JOIN sgm_app.ctlg_item ie ON pie.ctlg_item=ie.ID WHERE pie.predio_s6=cp6.id) AS instalaciones_especiales, cp6.tiene_aceras, cp6.tiene_bordillo, cp6.tiene_agua_potable, UPPER(abast.valor) AS abastecimiento, UPPER(eva_ser.valor) AS evacuacion_agua_serv, cp6.tpublico, UPPER(cirb.valor) AS recoleccion_bas,
+resp_fisc.ci_ruc AS resp_fisc_ci_ruc, (resp_fisc.apellidos || ' ' || resp_fisc.nombres) AS nombres_resp_fisc,
+resp_act.ci_ruc AS resp_act_ci_ruc, (resp_act.apellidos || ' ' || resp_act.nombres) AS nombres_resp_act,
+cc.nombre AS nombre_cdla, tc.nombre AS tipo_conjunto,
+tpp.valor as tipo_poseedor,
+afectl.valor as afectacion_lote,
+cp4.tiene_hipoteca as tiene_hipoteca,
+cp4.inst_financiera_hip as inst_financiera_hip,
+cp4.lote_en_conflicto as lote_en_conflicto,
+cp4.opbserv_lote_en_conflicto as opbserv_lote_en_conflicto,
+cp4.tiene_permiso_const as tiene_permiso_const,
+cp4.tiene_retiros as tiene_retiros,
+cp4.tiene_adosamiento as tiene_adosamiento,
+cp6.cobertura_celular as cobertura_celular,
+tipo_prot.valor as tipo_protocolizacion,
+es.precio_compra as precio_compra,
+sts.valor AS estado_solar,
+const.valor AS constructividad,
+UPPER(fa.valor) AS formaadquisicio4n,
+cp4.area_grafica_lote As area_grafica,
+UPPER(tps.valor) AS tip_suelo,
+UPPER(topo.valor) AS topografia,
+UPPER(ries.valor) AS riesgo_p,
+UPPER(er.valor) AS erosion_p,
+UPPER(fp.valor) AS forma_p,
+UPPER(cs.valor) AS clasif_suelo,
+UPPER(dr.valor) AS drenaje_p,
+cp6.num_medidores_agua AS medidor_agua,
+UPPER(abastee.valor) AS abastecimiento_ee,
+cp6.medidor_electrico,
+UPPER(dpr.valor) AS dispo_riego,
+UPPER(mri.valor) AS metodo_riego,
+UPPER(cpo.valor) AS cercania_pob,
+cp6.recoleccion_basura AS tiene_rcbasura,
+cp6.aseo_calles AS tiene_aseocalle,
+cp6.tv_pag AS tiene_tvpag,
+cp6.tiene_telf_fijo AS tiene_telf,
+cp6.tiene_internet,
+cp6.alarmas_comunitarias AS tiene_alarma,
+cp.coordx,
+cp.coordy,
+UPPER(forma.valor) AS formaadquisicion,
+cp.alicuota_const,
+cp.area_declarada_const,
+cp.area_terreno_alicuota,
+cp.area_total_cons,
+cp.area_aumento_cons,
+cp.alicuota_terreno,
+cp.avaluo_solar as ava_solar,
+cp.avaluo_construccion as ava_const,
+cp.avaluo_Obra_Complement as ava_obcomps,
+cp.avaluo_cultivos as ava_cults,
+cp.base_imponible as base_imp,
+cp.propiedad
+FROM sgm_app.cat_predio cp
+INNER JOIN sgm_app.orden_det od ON od.predio = cp.id
+INNER JOIN sgm_app.orden_trabajo ot ON ot.id = od.orden
+LEFT JOIN sgm_app.acl_user au ON au.id = ot.responsable
+LEFT JOIN sgm_app.cat_ente ce ON ce.id = au.ente
+LEFT OUTER JOIN sgm_app.cat_predio_propietario cpp ON cpp.predio = cp.id AND cpp.estado = 'A' AND cpp.tipo = 60
+LEFT OUTER JOIN sgm_app.cat_parroquia prrq ON (prrq.codigo_parroquia=cP.parroquia AND prrq.id_canton = 56)
+LEFT OUTER JOIN sgm_app.cat_tenencia_item TEN ON (cp.tenencia=TEN.id)
+LEFT OUTER JOIN sgm_app.ctlg_item uso ON uso.id=cp.uso_solar
+LEFT OUTER JOIN sgm_app.ctlg_item usovia ON usovia.id=cp.uso_via
+LEFT OUTER JOIN sgm_app.ctlg_item tpp ON tpp.id=cp.tipo_poseedor
+LEFT OUTER JOIN sgm_app.cat_escritura es ON es.predio=cp.id AND es.fec_escritura = (SELECT max(fec_escritura) FROM sgm_app.cat_escritura WHERE predio = cp.id limit 1)
+LEFT OUTER JOIN sgm_app.ctlg_item const ON cp.constructividad=const.id
+LEFT OUTER JOIN sgm_app.ctlg_item tipo_prot ON tipo_prot.id=es.tipo_protocolizacion
+LEFT OUTER JOIN sgm_app.CAT_CANTON CCT ON CCT.ID=ES.CANTON
+LEFT OUTER JOIN sgm_app.cat_tipos_dominio does ON does.id=es.trasl_dom
+LEFT OUTER JOIN sgm_app.cat_provincia prv ON prv.id = cct.id_provincia
+LEFT OUTER JOIN sgm_app.cat_predio_s4 cp4 ON (cp.id=cp4.predio)
+LEFT OUTER JOIN sgm_app.cat_predio_s6 cp6 on (cp.id=cp6.predio)
+
+LEFT OUTER JOIN sgm_app.ctlg_item LOC on (cp4.loc_manzana=LOC.id)
+LEFT OUTER JOIN sgm_app.ctlg_item afectl on (cp4.afectacion_lote=afectl.id)
+LEFT OUTER JOIN sgm_app.ctlg_item COB_PRD on (cp4.cobertura_predominante=COB_PRD.id)
+LEFT OUTER JOIN sgm_app.ctlg_item EC_PRD on (cp4.ecosistema_relevante=EC_PRD.id)
+LEFT OUTER JOIN sgm_app.ctlg_item tipo_obra_mejora on (cp4.tipo_obra_mejora=tipo_obra_mejora.id)
+LEFT OUTER JOIN sgm_app.ctlg_item material_mejora on (cp4.ecosistema_relevante=material_mejora.id)
+LEFT OUTER JOIN sgm_app.ctlg_item rodr on (cp4.rodadura=rodr.id)
+
+LEFT OUTER JOIN sgm_app.ctlg_item sts ON cp4.estado_solar=sts.id
+LEFT OUTER JOIN sgm_app.ctlg_item tipovia on (cp.tipo_via=tipovia.id)
+LEFT OUTER JOIN sgm_app.ctlg_item abast on (cp6.abast_agua_proviene=abast.id)
+LEFT OUTER JOIN sgm_app.ctlg_item eva_ser on (cp6.evac_aguas_serv=eva_ser.id)
+LEFT OUTER JOIN sgm_app.ctlg_item cirb on (cp6.recol_basura=cirb.id)
+LEFT OUTER JOIN sgm_app.ctlg_item otva ON otva.id=cp.otro_tipo_via
+LEFT OUTER JOIN sgm_app.cat_ente resp_fisc ON resp_fisc.id=cp.responsable_fiscalizador_predial
+LEFT OUTER JOIN sgm_app.cat_ente resp_act ON resp_act.id=cp.responsable_actualizador_predial
+LEFT OUTER JOIN sgm_app.cat_tipo_conjunto tc ON tc.id=cp.tipo_conjunto
+LEFT OUTER JOIN sgm_app.cat_ciudadela cc on cc.id = cp.ciudadela
+LEFT OUTER JOIN sgm_app.ctlg_item fa on (cp.forma_adquisicion=fa.id)
+LEFT OUTER JOIN sgm_app.ctlg_item tps ON tps.id=cp.tipo_suelo
+LEFT OUTER JOIN sgm_app.ctlg_item topo ON topo.id=cp.topografia_solar
+LEFT OUTER JOIN sgm_app.ctlg_item ries ON ries.id=cp4.riesgo
+LEFT OUTER JOIN sgm_app.ctlg_item er ON er.id=cp4.erosion
+LEFT OUTER JOIN sgm_app.ctlg_item fp ON fp.id=cp.forma_solar
+LEFT OUTER JOIN sgm_app.ctlg_item cs ON cs.id=cp.clasificacion_suelo
+LEFT OUTER JOIN sgm_app.ctlg_item dr ON dr.id=cp4.drenaje
+LEFT OUTER JOIN sgm_app.ctlg_item abastee on (cp6.abast_energia_proviene=abastee.id)
+LEFT OUTER JOIN sgm_app.ctlg_item dpr on (cp6.disponibilidad_riego=dpr.id)
+LEFT OUTER JOIN sgm_app.ctlg_item mri on (cp6.metodo_riego=mri.id)
+LEFT OUTER JOIN sgm_app.ctlg_item cpo on (cp6.cercania_poblado=cpo.id)
+LEFT OUTER JOIN sgm_app.ctlg_item forma on (cp.forma_adquisicion=forma.id)
+WHERE
+ot.id = $P{ID_ORDEN}
+;]]>
+	</queryString>
+	<field name="num_tramite" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="num_tramite"/>
+		<property name="com.jaspersoft.studio.field.label" value="num_tramite"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="orden_trabajo"/>
+	</field>
+	<field name="num_orden" class="java.lang.String"/>
+	<field name="fecha_creacion" class="java.sql.Timestamp"/>
+	<field name="fecha_autorizacion" class="java.sql.Timestamp"/>
+	<field name="cedula_responsable" class="java.lang.String"/>
+	<field name="responsable" class="java.lang.String"/>
+	<field name="ciu_ced_ruc" class="java.lang.String"/>
+	<field name="nombres_completos" class="java.lang.String"/>
+	<field name="id_predio" class="java.lang.Long"/>
+	<field name="num_predio" class="java.lang.Long"/>
+	<field name="provincia" class="java.lang.String"/>
+	<field name="canton" class="java.lang.String"/>
+	<field name="parroquia" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="parroquia"/>
+		<property name="com.jaspersoft.studio.field.label" value="parroquia"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="cat_parroquia"/>
+	</field>
+	<field name="zona" class="java.lang.String"/>
+	<field name="sector" class="java.lang.String"/>
+	<field name="mz" class="java.lang.String"/>
+	<field name="solar" class="java.lang.String"/>
+	<field name="bloque" class="java.lang.String"/>
+	<field name="piso" class="java.lang.String"/>
+	<field name="unidad" class="java.lang.String"/>
+	<field name="es_ph" class="java.lang.Boolean"/>
+	<field name="clave_cat" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="clave_cat"/>
+		<property name="com.jaspersoft.studio.field.label" value="clave_cat"/>
+		<property name="com.jaspersoft.studio.field.tree.path" value="cat_predio"/>
+	</field>
+	<field name="predialant" class="java.lang.String"/>
+	<field name="tipo_predio" class="java.lang.String"/>
+	<field name="calle" class="java.lang.String"/>
+	<field name="calle_s" class="java.lang.String"/>
+	<field name="tenencia" class="java.lang.String"/>
+	<field name="uso_solar" class="java.lang.String"/>
+	<field name="nombre_parroquia" class="java.lang.String"/>
+	<field name="area_solar" class="java.math.BigDecimal"/>
+	<field name="uso_via" class="java.lang.String"/>
+	<field name="tipovia" class="java.lang.String"/>
+	<field name="avaluo_solar" class="java.math.BigDecimal"/>
+	<field name="avaluo_construccion" class="java.math.BigDecimal"/>
+	<field name="avaluo_municipal" class="java.math.BigDecimal"/>
+	<field name="numero_vivienda" class="java.lang.String"/>
+	<field name="zona_num" class="java.lang.Integer"/>
+	<field name="notaria" class="java.lang.String"/>
+	<field name="nombre_canton" class="java.lang.String"/>
+	<field name="unidad_area" class="java.lang.Long"/>
+	<field name="fec_inscripcion" class="java.sql.Date"/>
+	<field name="fec_escritura" class="java.sql.Date"/>
+	<field name="folio_desde" class="java.lang.String"/>
+	<field name="folio_hasta" class="java.lang.String"/>
+	<field name="alicuota" class="java.math.BigDecimal"/>
+	<field name="num_repertorio" class="java.lang.Integer"/>
+	<field name="nombre_provincia" class="java.lang.String"/>
+	<field name="num_registro" class="java.lang.Long"/>
+	<field name="dominio" class="java.lang.String"/>
+	<field name="loc_mz" class="java.lang.String"/>
+	<field name="cob_pred" class="java.lang.String"/>
+	<field name="ecos_pred" class="java.lang.String"/>
+	<field name="nombre_predio" class="java.lang.String"/>
+	<field name="requiere_perfeccionamiento" class="java.lang.Boolean"/>
+	<field name="anios_sin_perfeccionamiento" class="java.lang.Integer"/>
+	<field name="anios_posesion" class="java.lang.Integer"/>
+	<field name="nombre_pueblo_etnia" class="java.lang.String"/>
+	<field name="frente1" class="java.math.BigDecimal"/>
+	<field name="fondo1" class="java.math.BigDecimal"/>
+	<field name="otro_tipo_via" class="java.lang.String"/>
+	<field name="material_mejora" class="java.lang.String"/>
+	<field name="tipo_obra_mejora" class="java.lang.String"/>
+	<field name="rodadura" class="java.lang.String"/>
+	<field name="instalaciones_especiales" class="java.lang.String"/>
+	<field name="tiene_aceras" class="java.lang.Boolean"/>
+	<field name="tiene_bordillo" class="java.lang.Boolean"/>
+	<field name="tiene_agua_potable" class="java.lang.Boolean"/>
+	<field name="abastecimiento" class="java.lang.String"/>
+	<field name="evacuacion_agua_serv" class="java.lang.String"/>
+	<field name="tpublico" class="java.lang.Boolean"/>
+	<field name="recoleccion_bas" class="java.lang.String"/>
+	<field name="resp_fisc_ci_ruc" class="java.lang.String"/>
+	<field name="nombres_resp_fisc" class="java.lang.String"/>
+	<field name="resp_act_ci_ruc" class="java.lang.String"/>
+	<field name="nombres_resp_act" class="java.lang.String"/>
+	<field name="nombre_cdla" class="java.lang.String"/>
+	<field name="tipo_conjunto" class="java.lang.String"/>
+	<field name="tipo_poseedor" class="java.lang.String"/>
+	<field name="afectacion_lote" class="java.lang.String"/>
+	<field name="tiene_hipoteca" class="java.lang.Boolean"/>
+	<field name="inst_financiera_hip" class="java.lang.String"/>
+	<field name="lote_en_conflicto" class="java.lang.Boolean"/>
+	<field name="opbserv_lote_en_conflicto" class="java.lang.String"/>
+	<field name="tiene_permiso_const" class="java.lang.Boolean"/>
+	<field name="tiene_retiros" class="java.lang.Boolean"/>
+	<field name="tiene_adosamiento" class="java.lang.Boolean"/>
+	<field name="cobertura_celular" class="java.lang.Boolean"/>
+	<field name="tipo_protocolizacion" class="java.lang.String"/>
+	<field name="precio_compra" class="java.math.BigDecimal"/>
+	<field name="estado_solar" class="java.lang.String"/>
+	<field name="constructividad" class="java.lang.String"/>
+	<field name="formaadquisicio4n" class="java.lang.String"/>
+	<field name="area_grafica" class="java.math.BigDecimal"/>
+	<field name="tip_suelo" class="java.lang.String"/>
+	<field name="topografia" class="java.lang.String"/>
+	<field name="riesgo_p" class="java.lang.String"/>
+	<field name="erosion_p" class="java.lang.String"/>
+	<field name="forma_p" class="java.lang.String"/>
+	<field name="clasif_suelo" class="java.lang.String"/>
+	<field name="drenaje_p" class="java.lang.String"/>
+	<field name="medidor_agua" class="java.lang.Integer"/>
+	<field name="abastecimiento_ee" class="java.lang.String"/>
+	<field name="medidor_electrico" class="java.lang.String"/>
+	<field name="dispo_riego" class="java.lang.String"/>
+	<field name="metodo_riego" class="java.lang.String"/>
+	<field name="cercania_pob" class="java.lang.String"/>
+	<field name="tiene_rcbasura" class="java.lang.Boolean"/>
+	<field name="tiene_aseocalle" class="java.lang.Boolean"/>
+	<field name="tiene_tvpag" class="java.lang.Boolean"/>
+	<field name="tiene_telf" class="java.lang.Boolean"/>
+	<field name="tiene_internet" class="java.lang.Boolean"/>
+	<field name="tiene_alarma" class="java.lang.Boolean"/>
+	<field name="coordx" class="java.math.BigDecimal"/>
+	<field name="coordy" class="java.math.BigDecimal"/>
+	<field name="formaadquisicion" class="java.lang.String"/>
+	<field name="alicuota_const" class="java.math.BigDecimal"/>
+	<field name="area_declarada_const" class="java.math.BigDecimal"/>
+	<field name="area_terreno_alicuota" class="java.math.BigDecimal"/>
+	<field name="area_total_cons" class="java.math.BigDecimal"/>
+	<field name="area_aumento_cons" class="java.math.BigDecimal"/>
+	<field name="alicuota_terreno" class="java.math.BigDecimal"/>
+	<field name="ava_solar" class="java.math.BigDecimal"/>
+	<field name="ava_const" class="java.math.BigDecimal"/>
+	<field name="ava_obcomps" class="java.math.BigDecimal"/>
+	<field name="ava_cults" class="java.math.BigDecimal"/>
+	<field name="base_imp" class="java.math.BigDecimal"/>
+	<field name="propiedad" class="java.lang.Long"/>
+	<group name="clave_catastral" isStartNewPage="true">
+		<groupExpression><![CDATA[$F{clave_cat}]]></groupExpression>
+		<groupHeader>
+			<band height="571">
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="25" width="600" height="24" uuid="8bc8b12f-2ea0-4cff-8556-a3360b203f3e"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+						<font size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[DATOS GENERALES DEL PREDIO A INSPECCIONARSE]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="49" width="200" height="24" uuid="2f340bec-e050-40dd-a76e-971ae4801996">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+						<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="212" width="300" height="23" uuid="51eac5dc-0697-4aa6-b47b-2874f86d9ba2"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+						<font size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[CARACTERISTICAS DEL TERRENO]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="235" width="101" height="18" uuid="9aee1b73-4d1f-4c25-a799-f3fb1ce683f4">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+						<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Caracterización del Lote]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="253" width="101" height="18" uuid="3960c72a-b70e-4eb9-8d01-13ff410a319e">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5">
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+						<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Características del Suelo:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="271" width="101" height="18" uuid="1e1d4c75-9871-4ccd-a970-8e626bda28bb">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5">
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+						<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Topografía:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="289" width="101" height="18" uuid="17039872-2b50-4e63-8c2b-adcd3d1f97a0">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5">
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+						<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Relación Frente/Fondo:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="307" width="101" height="18" uuid="12d176ac-a8d2-4849-a4fe-3c3e90767fab">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5">
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+						<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Forma:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="325" width="101" height="18" uuid="572770ce-645c-43f4-a56a-1a172fad650a">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5">
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+						<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Superficie:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="300" y="212" width="300" height="23" uuid="27b008a3-a100-477b-aa56-db7b08c55781"/>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+						<font size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[CROQUIS DE UBICACIÓN DEL TERRENO]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="101" y="235" width="100" height="18" uuid="9f7ba001-72a1-4f4b-bce3-06544adabbcb">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+						<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Registrado]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="201" y="235" width="99" height="18" uuid="6af18e2d-a7be-41c7-b736-2add131f3e81">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+						<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Inspección]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="101" y="253" width="100" height="18" uuid="aee7f962-7e99-4c4f-bb6b-45ff60e40b38">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5" rightPadding="0">
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{tip_suelo}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement mode="Transparent" x="201" y="253" width="99" height="18" uuid="f1f58e6a-70f2-4004-a673-c060cbf2ece1">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<bottomPen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="101" y="271" width="100" height="18" uuid="54c78287-3e70-4806-95f3-58b646eb8d59">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5" rightPadding="0">
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{topografia}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="101" y="289" width="100" height="18" uuid="93c6c33b-d498-4e96-bed8-36a08273656a">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5" rightPadding="0">
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression><![CDATA[($F{frente1} != null ? $F{frente1} : "") + "/" + ($F{fondo1} != null ? $F{fondo1} : "")]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="101" y="307" width="100" height="18" uuid="5ae284f9-01c1-472f-a074-49226207322f">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5" rightPadding="0">
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{forma_p}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="101" y="325" width="100" height="18" uuid="423e2f85-7801-483a-b600-2b055d3c441b">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5" rightPadding="0">
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{area_solar}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement mode="Transparent" x="201" y="271" width="99" height="18" uuid="089dd252-e4f3-4aa7-9afc-719903faab04">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<bottomPen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="201" y="289" width="99" height="18" uuid="656358f0-4abe-45d8-a0f7-3113a0fa0c1a">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<bottomPen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="201" y="307" width="99" height="18" uuid="116f63dd-9986-41d1-93a4-079b6cbd3a72">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<bottomPen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="201" y="325" width="99" height="18" uuid="a69ab3fe-5d42-4a9b-a6c0-255b3be73b3d">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<bottomPen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<image scaleImage="FillFrame" hAlign="Center" vAlign="Middle" onErrorType="Blank">
+					<reportElement positionType="Float" mode="Transparent" x="305" y="235" width="295" height="253" uuid="180be2ee-3b52-42f4-b0de-940a9ff02143">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<topPen lineWidth="0.5"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.5"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<imageExpression><![CDATA[$P{HASH_IMAGEN}.get($F{clave_cat})]]></imageExpression>
+				</image>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="361" width="101" height="18" uuid="c769c6a1-e5a1-4ee7-b8e5-82a3414fbc67">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+						<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Infraestructura]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="379" width="101" height="18" uuid="ef17e032-87ce-46a7-96e8-b6fdb634fd27">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5">
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+						<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Uso de Vía:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="397" width="101" height="18" uuid="eaeaefae-3742-4a11-b3cf-8f9df0581552">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5">
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+						<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Tipo de Vía:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="415" width="101" height="18" uuid="12387b2c-27d3-4fd1-a2f8-da603b759158">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5">
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+						<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Material de Rodadura:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="433" width="101" height="18" uuid="b4460405-a748-4f90-b108-86d4d92f2798">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5">
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+						<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Agua Potable:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="451" width="101" height="18" uuid="1e9eb32c-8c40-4943-9036-0ecece70cd88">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5">
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+						<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Energía Electríca:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="469" width="101" height="18" uuid="56620e18-f5c2-42fe-900d-1dbdb3e5e1bf">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5">
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+						<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Alcantarillado Sanitario:]]></text>
+				</staticText>
+				<subreport>
+					<reportElement x="0" y="511" width="600" height="28" isRemoveLineWhenBlank="true" uuid="d65e0eae-cf1c-4d72-ab73-3cc264a0a70a"/>
+					<subreportParameter name="ID_PREDIO">
+						<subreportParameterExpression><![CDATA[$F{id_predio}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "catastro/reporteOrdenTrabajoDetalle_clasificacionSuelo.jasper"]]></subreportExpression>
+				</subreport>
+				<staticText>
+					<reportElement mode="Transparent" x="101" y="361" width="100" height="18" uuid="2a338107-d40c-4803-8184-d0baa12d6102">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+						<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Registrado]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="201" y="361" width="99" height="18" uuid="adc1457e-d470-4862-b68c-d2aa56b0b04b">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+						<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Inspección]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="201" y="379" width="99" height="18" uuid="7ad81438-f8b7-45fc-96d4-bbef931cec42">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box leftPadding="0" rightPadding="0">
+						<bottomPen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="101" y="379" width="100" height="18" uuid="3d4af447-e3b8-4eb1-aa2f-2ecdd39e4dae">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5" rightPadding="0">
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{uso_via}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement mode="Transparent" x="201" y="397" width="99" height="18" uuid="8c37eba6-f946-4970-92fd-541051f9ec12">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<bottomPen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="101" y="397" width="100" height="18" uuid="e660fa9c-4e99-47b2-8eab-4ae727085ba4">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5" rightPadding="0">
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{tipovia}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="101" y="433" width="100" height="18" uuid="656b2075-311d-4f90-a6a9-14b7e55b0a66">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5" rightPadding="0">
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{abastecimiento}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement mode="Transparent" x="201" y="433" width="99" height="18" uuid="3b7fb541-eb20-4b75-8e6d-6b8810f3365a">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<bottomPen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="201" y="415" width="99" height="18" uuid="7b647cd2-5e72-4d19-9204-81948cfc5a70">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<bottomPen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="101" y="415" width="100" height="18" uuid="7289af33-53a3-4e24-916f-f4ef46ef061e">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5" rightPadding="0">
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{rodadura}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="101" y="469" width="100" height="18" uuid="efc24a5b-404e-4da5-9bcd-8bd3b0167936">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5" rightPadding="0">
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{evacuacion_agua_serv}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement mode="Transparent" x="201" y="469" width="99" height="18" uuid="cb151789-eaef-4840-b61a-1377ee1227d7">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<bottomPen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="201" y="451" width="99" height="18" uuid="23b32d8e-4891-42b4-bd90-7a299edd97d4">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<bottomPen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="101" y="451" width="100" height="18" uuid="8ef11b9e-39e9-4553-8f3b-d0990e44bf0c">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5" rightPadding="0">
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{abastecimiento_ee}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement mode="Transparent" x="101" y="343" width="100" height="18" uuid="136b7583-67c0-486a-8584-8de73fc765f6">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5" rightPadding="0">
+						<leftPen lineWidth="0.0"/>
+						<bottomPen lineWidth="0.0"/>
+						<rightPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{loc_mz}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="343" width="101" height="18" uuid="bd40170f-8805-4f0b-86e9-4df609eef587">
+						<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					</reportElement>
+					<box leftPadding="5">
+						<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+					<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+						<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+					</textElement>
+					<text><![CDATA[Localización de Manzana:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement mode="Transparent" x="201" y="343" width="99" height="18" uuid="5b87c411-ee14-41fc-b6ce-ba5c355be6cb">
+						<property name="com.jaspersoft.studio.unit.width" value="px"/>
+					</reportElement>
+					<box>
+						<bottomPen lineWidth="0.25"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<frame>
+					<reportElement positionType="Float" x="0" y="73" width="600" height="79" uuid="355bc728-df78-41a0-ba68-9cd5404db447"/>
+					<staticText>
+						<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="280" y="59" width="80" height="20" uuid="d0683333-29b6-4888-bce9-c75fbb82dc8d">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+							<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+							<paragraph lineSpacing="Fixed"/>
+						</textElement>
+						<text><![CDATA[Valor Obras Internas:]]></text>
+					</staticText>
+					<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+						<reportElement positionType="Float" mode="Transparent" x="480" y="20" width="120" height="20" uuid="1bd9aa68-d5f7-4543-b8b9-c9137ffdc4f0">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box leftPadding="5" rightPadding="0">
+							<leftPen lineWidth="0.0"/>
+							<bottomPen lineWidth="0.0"/>
+							<rightPen lineWidth="0.0"/>
+						</box>
+						<textElement verticalAlignment="Middle">
+							<font size="7"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{numero_vivienda}]]></textFieldExpression>
+					</textField>
+					<staticText>
+						<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="200" y="0" width="45" height="20" uuid="7008c0d5-d577-4d80-8e9a-90d5b2bd6328">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+							<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+							<paragraph lineSpacing="Fixed"/>
+						</textElement>
+						<text><![CDATA[Tipo Predio:]]></text>
+					</staticText>
+					<staticText>
+						<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="140" y="59" width="60" height="20" uuid="47e0dd9e-65f0-4a07-91bc-891e99a39924">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+							<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+							<paragraph lineSpacing="Fixed"/>
+						</textElement>
+						<text><![CDATA[Valor Edificación:]]></text>
+					</staticText>
+					<textField isStretchWithOverflow="true" pattern="¤ #,##0.00" isBlankWhenNull="true">
+						<reportElement positionType="Float" mode="Transparent" x="200" y="59" width="80" height="20" uuid="fbf0ab39-5e92-4dc0-9cf4-284f1c4bfba7">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box leftPadding="5" rightPadding="0">
+							<leftPen lineWidth="0.0"/>
+							<bottomPen lineWidth="0.0"/>
+							<rightPen lineWidth="0.0"/>
+						</box>
+						<textElement verticalAlignment="Middle">
+							<font size="7"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{ava_const}]]></textFieldExpression>
+					</textField>
+					<staticText>
+						<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="20" width="60" height="20" uuid="70b3e2a8-d2b0-4b9c-b0b2-2ba6eca5b815">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+							<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+							<paragraph lineSpacing="Fixed"/>
+						</textElement>
+						<text><![CDATA[Parroquia:]]></text>
+					</staticText>
+					<staticText>
+						<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="420" y="20" width="60" height="20" uuid="c5efb45e-b8eb-459c-bcf2-f4d4c087b77e">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+							<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+							<paragraph lineSpacing="Fixed"/>
+						</textElement>
+						<text><![CDATA[Nro Placa:]]></text>
+					</staticText>
+					<staticText>
+						<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="140" y="20" width="60" height="20" uuid="c560b30e-22dd-4cc2-a502-931a6509ea7f">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+							<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+							<paragraph lineSpacing="Fixed"/>
+						</textElement>
+						<text><![CDATA[Barrio:]]></text>
+					</staticText>
+					<textField isStretchWithOverflow="true" pattern="¤ #,##0.00" isBlankWhenNull="true">
+						<reportElement positionType="Float" mode="Transparent" x="60" y="59" width="80" height="20" uuid="c7714fe6-c143-4947-9bc1-54e1adbd8b5d">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box leftPadding="5" rightPadding="0">
+							<leftPen lineWidth="0.0"/>
+							<bottomPen lineWidth="0.0"/>
+							<rightPen lineWidth="0.0"/>
+						</box>
+						<textElement verticalAlignment="Middle">
+							<font size="7"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{ava_solar}]]></textFieldExpression>
+					</textField>
+					<staticText>
+						<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="340" y="0" width="80" height="20" uuid="fdc72718-7bd7-457e-aa8d-0df928b8608e">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+							<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+							<paragraph lineSpacing="Fixed"/>
+						</textElement>
+						<text><![CDATA[Nombres y Apellidos:]]></text>
+					</staticText>
+					<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+						<reportElement positionType="Float" mode="Transparent" x="60" y="20" width="80" height="20" uuid="a7d6a88e-1489-4d9d-bbeb-82933b4d655b">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box leftPadding="5" rightPadding="0">
+							<leftPen lineWidth="0.0"/>
+							<bottomPen lineWidth="0.0"/>
+							<rightPen lineWidth="0.0"/>
+						</box>
+						<textElement verticalAlignment="Middle">
+							<font size="7"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{nombre_parroquia}]]></textFieldExpression>
+					</textField>
+					<staticText>
+						<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="0" width="60" height="20" uuid="1d9ba587-520d-47b1-85b6-9445ede3bb37">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+							<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+							<paragraph lineSpacing="Fixed"/>
+						</textElement>
+						<text><![CDATA[Clave Catastral:]]></text>
+					</staticText>
+					<textField isStretchWithOverflow="true" pattern="¤ #,##0.00" isBlankWhenNull="true">
+						<reportElement positionType="Float" mode="Transparent" x="360" y="59" width="60" height="20" uuid="b0d673e9-58ea-418f-b711-253b988b4c8e">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box leftPadding="5" rightPadding="0">
+							<leftPen lineWidth="0.0"/>
+							<bottomPen lineWidth="0.0"/>
+							<rightPen lineWidth="0.0"/>
+						</box>
+						<textElement verticalAlignment="Middle">
+							<font size="7"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{ava_obcomps}]]></textFieldExpression>
+					</textField>
+					<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+						<reportElement positionType="Float" mode="Transparent" x="340" y="20" width="80" height="20" uuid="44b3f1bc-b33f-4ffb-91bd-f34d1f65ac94">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box leftPadding="5" rightPadding="0">
+							<leftPen lineWidth="0.0"/>
+							<bottomPen lineWidth="0.0"/>
+							<rightPen lineWidth="0.0"/>
+						</box>
+						<textElement verticalAlignment="Middle">
+							<font size="7"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{calle}]]></textFieldExpression>
+					</textField>
+					<textField isStretchWithOverflow="true" pattern="¤ #,##0.00" isBlankWhenNull="true">
+						<reportElement positionType="Float" mode="Transparent" x="480" y="59" width="120" height="20" uuid="63c988f7-db9d-4d3a-a99d-6350e6df8cc0">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box leftPadding="5" rightPadding="0">
+							<leftPen lineWidth="0.0"/>
+							<bottomPen lineWidth="0.0"/>
+							<rightPen lineWidth="0.0"/>
+						</box>
+						<textElement verticalAlignment="Middle">
+							<font size="7"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{base_imp}]]></textFieldExpression>
+					</textField>
+					<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+						<reportElement positionType="Float" mode="Transparent" x="245" y="0" width="95" height="20" uuid="0d27250b-5747-4df4-b812-bf102d4a823d">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box leftPadding="5" rightPadding="0">
+							<leftPen lineWidth="0.0"/>
+							<bottomPen lineWidth="0.0"/>
+							<rightPen lineWidth="0.0"/>
+						</box>
+						<textElement verticalAlignment="Middle">
+							<font size="7"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{tipo_predio}.toUpperCase().contains("U") ? "URBANO" : "RURAL"]]></textFieldExpression>
+					</textField>
+					<staticText>
+						<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="59" width="60" height="20" uuid="b9b7dc7a-ad97-47ed-b663-80b40fc358f2">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+							<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+							<paragraph lineSpacing="Fixed"/>
+						</textElement>
+						<text><![CDATA[Valor Terreno:]]></text>
+					</staticText>
+					<staticText>
+						<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="280" y="20" width="60" height="20" uuid="06fbc521-01dc-4a55-81bd-bbb30792cee4">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+							<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+						</textElement>
+						<text><![CDATA[Calle:]]></text>
+					</staticText>
+					<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+						<reportElement positionType="Float" mode="Transparent" x="200" y="20" width="80" height="20" uuid="d7bcd920-01a5-4820-9171-b64311db1262">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box leftPadding="5" rightPadding="0">
+							<leftPen lineWidth="0.0"/>
+							<bottomPen lineWidth="0.0"/>
+							<rightPen lineWidth="0.0"/>
+						</box>
+						<textElement verticalAlignment="Middle">
+							<font size="7"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{nombre_cdla}]]></textFieldExpression>
+					</textField>
+					<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+						<reportElement positionType="Float" mode="Transparent" x="60" y="0" width="140" height="20" uuid="d2ed599e-8edb-4202-8192-c94f18c30114">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box leftPadding="5" rightPadding="0">
+							<leftPen lineWidth="0.0"/>
+							<bottomPen lineWidth="0.0"/>
+							<rightPen lineWidth="0.0"/>
+						</box>
+						<textElement verticalAlignment="Middle">
+							<font size="7"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{clave_cat}]]></textFieldExpression>
+					</textField>
+					<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+						<reportElement positionType="Float" mode="Transparent" x="420" y="0" width="180" height="20" uuid="94de78da-94ae-499b-b326-5936faedf282">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box leftPadding="5" rightPadding="0">
+							<leftPen lineWidth="0.0"/>
+							<bottomPen lineWidth="0.0"/>
+							<rightPen lineWidth="0.0"/>
+						</box>
+						<textElement verticalAlignment="Middle">
+							<font size="7"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{nombres_completos}]]></textFieldExpression>
+					</textField>
+					<staticText>
+						<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="420" y="59" width="60" height="20" uuid="9e320e1a-a8a2-4526-9ec9-db5ccab14702">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+							<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+							<paragraph lineSpacing="Fixed"/>
+						</textElement>
+						<text><![CDATA[Valor Propiedad:]]></text>
+					</staticText>
+					<staticText>
+						<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="40" width="60" height="20" uuid="8735e3a5-4982-43d6-adff-6061a397fe4b">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+							<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+							<paragraph lineSpacing="Fixed"/>
+						</textElement>
+						<text><![CDATA[Área Solar:]]></text>
+					</staticText>
+					<staticText>
+						<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="140" y="40" width="140" height="20" uuid="4bc2941d-0486-4b69-a69c-0234e489e88f">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+							<font size="6" isBold="true" pdfFontName="Helvetica-Bold"/>
+							<paragraph lineSpacing="Fixed"/>
+						</textElement>
+						<text><![CDATA[Área Edificación:]]></text>
+					</staticText>
+					<textField isStretchWithOverflow="true" pattern="¤ #,##0.00" isBlankWhenNull="true">
+						<reportElement positionType="Float" mode="Transparent" x="60" y="40" width="80" height="20" uuid="60e77284-28b9-4276-a5fe-fb07ad080678">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box leftPadding="5" rightPadding="0">
+							<leftPen lineWidth="0.0"/>
+							<bottomPen lineWidth="0.0"/>
+							<rightPen lineWidth="0.0"/>
+						</box>
+						<textElement verticalAlignment="Middle">
+							<font size="7"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{area_solar}]]></textFieldExpression>
+					</textField>
+					<textField isStretchWithOverflow="true" pattern="¤ #,##0.00" isBlankWhenNull="true">
+						<reportElement positionType="Float" mode="Transparent" x="280" y="40" width="140" height="20" uuid="63cba775-9236-419c-86aa-88a5c6d2b338">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box leftPadding="5" rightPadding="0">
+							<leftPen lineWidth="0.0"/>
+							<bottomPen lineWidth="0.0"/>
+							<rightPen lineWidth="0.0"/>
+						</box>
+						<textElement verticalAlignment="Middle">
+							<font size="7"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{area_declarada_const}]]></textFieldExpression>
+					</textField>
+				</frame>
+			</band>
+		</groupHeader>
+		<groupFooter>
+			<band height="124">
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="0" width="60" height="9" uuid="f2e323b7-cb9b-46a7-9ce9-f5eb0f93bd19"/>
+					<box>
+						<bottomPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<subreport>
+					<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="4" width="600" height="28" isRemoveLineWhenBlank="true" uuid="7dc41f6a-072a-49c4-9d33-a9942fe50d04"/>
+					<subreportParameter name="predio">
+						<subreportParameterExpression><![CDATA[$F{id_predio}]]></subreportParameterExpression>
+					</subreportParameter>
+					<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+					<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "catastro/reporteOrdenTrabajoDetalle_edificaciones.jasper"]]></subreportExpression>
+				</subreport>
+				<frame>
+					<reportElement positionType="Float" mode="Transparent" x="0" y="40" width="200" height="84" uuid="a24f0070-f183-4650-9036-a67c68f4dbee"/>
+					<box>
+						<topPen lineWidth="0.25"/>
+						<leftPen lineWidth="0.25"/>
+						<bottomPen lineWidth="0.25"/>
+						<rightPen lineWidth="0.25"/>
+					</box>
+					<staticText>
+						<reportElement positionType="Float" mode="Transparent" x="0" y="0" width="200" height="10" uuid="47b1d6e9-9faf-4486-9d80-e573a25cfbef">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+							<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+						</textElement>
+						<text><![CDATA[OBSERVACIONES]]></text>
+					</staticText>
+					<textField isBlankWhenNull="true">
+						<reportElement positionType="Float" mode="Transparent" x="0" y="10" width="200" height="74" uuid="9baa352e-dc10-4527-9aad-1ab7d4a3d6fb">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</reportElement>
+						<box topPadding="5" leftPadding="5" bottomPadding="5" rightPadding="5">
+							<leftPen lineWidth="0.0"/>
+							<bottomPen lineWidth="0.25"/>
+							<rightPen lineWidth="0.0"/>
+						</box>
+						<textElement verticalAlignment="Top">
+							<font size="6"/>
+						</textElement>
+					</textField>
+				</frame>
+				<frame>
+					<reportElement positionType="Float" mode="Transparent" x="200" y="40" width="400" height="84" uuid="e647cdbe-bed7-4014-b5fd-78aea3429054"/>
+					<box>
+						<topPen lineWidth="0.25"/>
+						<leftPen lineWidth="0.25"/>
+						<bottomPen lineWidth="0.25"/>
+						<rightPen lineWidth="0.25"/>
+					</box>
+					<staticText>
+						<reportElement positionType="Float" mode="Transparent" x="0" y="0" width="400" height="10" uuid="616082bd-f24b-4a33-b636-55bb992b2bb1">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+							<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+						</textElement>
+						<text><![CDATA[FIRMAS DE RESPONSABILIDAD]]></text>
+					</staticText>
+					<staticText>
+						<reportElement positionType="Float" mode="Transparent" x="0" y="10" width="200" height="10" uuid="759c5be5-08b3-4ddb-8c66-a06f1b59cbbf">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+							<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+						</textElement>
+						<text><![CDATA[DATOS DEL PROPIETARIO]]></text>
+					</staticText>
+					<staticText>
+						<reportElement positionType="Float" mode="Transparent" x="200" y="10" width="200" height="10" uuid="7a3605a1-ce0b-491e-b1ad-9ea0cc582ed0">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box>
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+							<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+						</textElement>
+						<text><![CDATA[DATOS DEL FUNCIONARIO MUNICIPAL]]></text>
+					</staticText>
+					<staticText>
+						<reportElement positionType="Float" mode="Transparent" x="0" y="35" width="65" height="15" uuid="954391eb-b96e-43ff-8bb6-2e9f7e808d11">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box leftPadding="5">
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement verticalAlignment="Middle" markup="none">
+							<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+						</textElement>
+						<text><![CDATA[Nombres:]]></text>
+					</staticText>
+					<staticText>
+						<reportElement positionType="Float" mode="Transparent" x="0" y="50" width="65" height="34" uuid="f7b05202-eb5f-446c-8c33-fb4a7c32f937">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box leftPadding="5">
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement verticalAlignment="Middle" markup="none">
+							<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+						</textElement>
+						<text><![CDATA[Firma:]]></text>
+					</staticText>
+					<staticText>
+						<reportElement positionType="Float" mode="Transparent" x="0" y="20" width="65" height="15" uuid="87bd5d8a-06bc-4373-9532-ee67a5491b29">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box leftPadding="5">
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement verticalAlignment="Middle" markup="none">
+							<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+						</textElement>
+						<text><![CDATA[Identificación:]]></text>
+					</staticText>
+					<staticText>
+						<reportElement positionType="Float" mode="Transparent" x="65" y="20" width="135" height="15" uuid="b5d21d6d-ed5b-4432-8b12-81f9fb91bd5c">
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</reportElement>
+						<box>
+							<bottomPen lineWidth="0.25"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle">
+							<font size="6"/>
+						</textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement positionType="Float" mode="Transparent" x="65" y="35" width="135" height="15" uuid="364bd057-48fb-4d2e-a33b-bff3a1c0444d">
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</reportElement>
+						<box>
+							<bottomPen lineWidth="0.25"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle">
+							<font size="6"/>
+						</textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement positionType="Float" mode="Transparent" x="65" y="50" width="135" height="34" uuid="434132bb-1c5f-41d0-9661-8cbba5af7234">
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</reportElement>
+						<box>
+							<bottomPen lineWidth="0.0"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle">
+							<font size="6"/>
+						</textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<textField>
+						<reportElement positionType="Float" mode="Transparent" x="265" y="20" width="135" height="15" uuid="6260fb0d-05fe-4e9e-b44d-9ca67731b041"/>
+						<box>
+							<bottomPen lineWidth="0.25"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+							<font size="6"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{cedula_responsable}]]></textFieldExpression>
+					</textField>
+					<staticText>
+						<reportElement positionType="Float" mode="Transparent" x="200" y="50" width="65" height="34" uuid="67c2a0b4-87de-4122-8262-25ced6463f1e">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box leftPadding="5">
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement verticalAlignment="Middle" markup="none">
+							<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+						</textElement>
+						<text><![CDATA[Firma:]]></text>
+					</staticText>
+					<staticText>
+						<reportElement positionType="Float" mode="Transparent" x="265" y="50" width="135" height="34" uuid="46d773cc-6b05-42cd-a4d1-eb0feb20dc5d">
+							<property name="com.jaspersoft.studio.unit.width" value="px"/>
+						</reportElement>
+						<box>
+							<bottomPen lineWidth="0.0"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle">
+							<font size="6"/>
+						</textElement>
+						<text><![CDATA[]]></text>
+					</staticText>
+					<staticText>
+						<reportElement positionType="Float" mode="Transparent" x="200" y="35" width="65" height="15" uuid="aa5dd8b3-108c-445e-b5c5-8b3b7d6a2c7e">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box leftPadding="5">
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement verticalAlignment="Middle" markup="none">
+							<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+						</textElement>
+						<text><![CDATA[Nombres:]]></text>
+					</staticText>
+					<staticText>
+						<reportElement positionType="Float" mode="Transparent" x="200" y="20" width="65" height="15" uuid="32551bab-61d7-4c2f-8aba-a3afddf96d9a">
+							<property name="com.jaspersoft.studio.unit.height" value="px"/>
+						</reportElement>
+						<box leftPadding="5">
+							<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+							<leftPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+							<bottomPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+							<rightPen lineWidth="0.25" lineStyle="Solid" lineColor="#000000"/>
+						</box>
+						<textElement verticalAlignment="Middle" markup="none">
+							<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+						</textElement>
+						<text><![CDATA[Identificación:]]></text>
+					</staticText>
+					<textField>
+						<reportElement positionType="Float" mode="Transparent" x="265" y="35" width="135" height="15" uuid="60a268e4-095e-40ca-aa9b-cf0f3cae280a"/>
+						<box>
+							<bottomPen lineWidth="0.25"/>
+						</box>
+						<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+							<font size="6"/>
+						</textElement>
+						<textFieldExpression><![CDATA[$F{responsable}]]></textFieldExpression>
+					</textField>
+				</frame>
+				<staticText>
+					<reportElement mode="Transparent" x="0" y="31" width="60" height="9" uuid="f6837a25-b288-4467-8f0e-6b378e1797d1"/>
+					<box>
+						<bottomPen lineWidth="0.0"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="7"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+			</band>
+		</groupFooter>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="70" splitType="Stretch">
+			<printWhenExpression><![CDATA[$V{PAGE_NUMBER} > 0]]></printWhenExpression>
+			<staticText>
+				<reportElement mode="Transparent" x="365" y="30" width="100" height="15" uuid="dfed08b9-f553-48da-8f57-765f19700cbe"/>
+				<box rightPadding="3">
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Fecha Autorización:]]></text>
+			</staticText>
+			<textField pattern="" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="465" y="0" width="135" height="15" uuid="27e9c143-8e46-4c59-9d66-b1a803e98f1d"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{num_orden}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Transparent" x="365" y="0" width="100" height="15" uuid="a836381d-ea1b-4ecb-aafd-303385cadf46"/>
+				<box rightPadding="3">
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Nro: Formulario]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="365" y="15" width="100" height="15" uuid="80e5b00a-7f3e-4dff-97ad-b8bfb7317398"/>
+				<box rightPadding="3">
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Fecha Creación:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="0" y="45" width="365" height="15" uuid="d09aba64-e8a1-4eca-b6d8-7df08c4f5237"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[ORDEN DE TRABAJO PARA REALIZAR INVESTIGACIÓN DE CAMPO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="365" y="45" width="100" height="15" uuid="75d3c874-3714-428f-a274-15ecd3f7967c"/>
+				<box rightPadding="3">
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Right" verticalAlignment="Middle">
+					<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[Trámite:]]></text>
+			</staticText>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="465" y="15" width="135" height="15" uuid="56fc7924-04e5-4740-b2bb-e85bd28503ee"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{fecha_creacion}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="465" y="30" width="135" height="15" uuid="85639a81-3c13-4d70-b50a-f5e37dca67d6"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{fecha_autorizacion}]]></textFieldExpression>
+			</textField>
+			<textField pattern="" isBlankWhenNull="true">
+				<reportElement mode="Transparent" x="465" y="45" width="135" height="15" uuid="8b663eaa-4826-4bc9-84ac-4ad3a46050f8"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{num_tramite}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement mode="Transparent" x="0" y="30" width="365" height="15" uuid="9a2a6494-0104-4274-b724-e1f76e656cdf"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle" markup="none">
+					<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[UNIDAD DE AVALÚOS Y CATASTROS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement mode="Transparent" x="0" y="60" width="60" height="10" uuid="4e78fc50-3e94-4391-a8e7-40ded9c96291">
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				</reportElement>
+				<box>
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+				<textElement textAlignment="Left" verticalAlignment="Middle" markup="none">
+					<font size="7" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[]]></text>
+			</staticText>
+		</band>
+	</title>
+</jasperReport>

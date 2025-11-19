@@ -45,11 +45,15 @@
                 </h:panelGroup>
                 <h:panelGroup layout="block">
                     <h:outputText value="Es Ficha Madre:" style="font-weight: bolder" class="DispBlock Wid100"/>
-                    <p:inputText id="fichaMad" value="#{fichaPredial.predio.fichaMadre ? 'SI' : 'NO'}" readonly="true"/>
+                    <p:selectOneMenu id="fichaMad" value="#{fichaPredial.predio.fichaMadre}"
+                                     disabled="true" style="width: 90%">
+                        <f:selectItem itemLabel="Si" itemValue="#{true}"/>
+                        <f:selectItem itemLabel="No" itemValue="#{false}"/>
+                    </p:selectOneMenu>
                 </h:panelGroup>
                 <h:panelGroup layout="block">
-                    <h:outputText value="Regimen de Propiedad:" style="font-weight: bolder" class="DispBlock Wid100"/>
-                    <p:selectOneRadio id="regimenProp" value="#{fichaPredial.predio.propiedadHorizontal}">
+                    <h:outputText value="Regimen de Propiedad:" style="font-weight: bolder" class="Wid100" />
+                    <p:selectOneRadio id="regimenProp" value="#{fichaPredial.predio.propiedadHorizontal}" layout="responsive" columns="2" >
                         <f:selectItem itemLabel="Unipropiedad" itemValue="#{false}"/>
                         <f:selectItem itemLabel="Propiedad Horizontal" itemValue="#{true}"/>
                         <p:ajax update="pngClaveCat"/>
@@ -60,7 +64,7 @@
             <div class="ui-g">
                 <div class="ui-g-8">
                     <br/>
-                    <p:panelGrid columns="10" id="pngClaveCat" rendered="#{!fichaPredial.editarClave}">
+                    <p:panelGrid columns="12" id="pngClaveCat" rendered="#{!fichaPredial.editarClave}">
                         <dialog:customImputText label="Provincia:" readonly="true"
                                                 value="#{fichaPredial.completarCeros(fichaPredial.predio.provincia, 2) == 99 ? fichaPredial.completarCeros(fichaPredial.codProvincia, 2) : fichaPredial.completarCeros(fichaPredial.predio.provincia, 2)}"/>
                         <dialog:customImputText label="Cantón:" readonly="true"
@@ -81,8 +85,10 @@
                                                 value="#{fichaPredial.completarCeros(fichaPredial.predio.piso, 3)}"/>
                         <dialog:customImputText label="Unidad:" readonly="true"
                                                 value="#{fichaPredial.completarCeros(fichaPredial.predio.unidad, 3)}"/>
+                        <p:outputLabel/>
+                        <p:outputLabel/>
                     </p:panelGrid>
-                    <p:panelGrid columns="10" id="pngClaveEdit" rendered="#{fichaPredial.editarClave}">
+                    <p:panelGrid columns="12" id="pngClaveEdit" rendered="#{fichaPredial.editarClave}">
                         <dialog:customImputText label="Provincia:" readonly="false"
                                                 value="#{fichaPredial.predio.provincia}"/>
                         <dialog:customImputText label="Cantón:" readonly="false" value="#{fichaPredial.predio.canton}"/>
@@ -95,6 +101,8 @@
                         <dialog:customImputText label="Bloque:" readonly="false" value="#{fichaPredial.predio.bloque}"/>
                         <dialog:customImputText label="Piso:" readonly="false" value="#{fichaPredial.predio.piso}"/>
                         <dialog:customImputText label="Unidad:" readonly="false" value="#{fichaPredial.predio.unidad}"/>
+                        <p:outputLabel/>
+                        <p:outputLabel/>
                     </p:panelGrid>
                 </div>
                 <div class="ui-g-4">
@@ -133,7 +141,6 @@
         <p:tab id="tInfUrb" title="Localizacion del predio">
             <div class="ui-g">
                 <div class="ui-g-3">
-                    <br/>
                     <p:fieldset legend="Calles" toggleable="true">
                         <p:panelGrid id="pgCalles" columns="2" layout="grid" style="width: 100%"
                                      class="ui-panelgrid-blank">
@@ -155,7 +162,7 @@
                             </p:selectOneMenu>
                             <h:outputText value="Placa Domiciliaria :" style="font-weight: bolder"/>
                             <p:inputText value="#{fichaPredial.predio.numeroVivienda}" id="placaDomi"
-                                         readonly="#{!fichaPredial.edita_localizacion}"/>
+                                         readonly="#{!fichaPredial.edita_localizacion}" style="width: 95% !important;"/>
                         </p:panelGrid>
                     </p:fieldset>
                 </div>
@@ -223,7 +230,7 @@
                 </div>
             </div>
             <p:fieldset legend="(*) Uso del predio" toggleable="true">
-                <p:selectManyCheckbox id="usoSolar" value="#{fichaPredial.usosA}" layout="responsive" columns="4"
+                <p:selectManyCheckbox id="usoSolar" value="#{fichaPredial.usosA}" layout="responsive" columns="5"
                                       converter="#{utilConverter}" style="display:block; border-collapse: separate;"
                                       disabled="#{!fichaPredial.editable}">
                     <f:selectItems value="#{serviceLists.getListado('predio.uso_solar')}" var="uso1"
@@ -233,7 +240,6 @@
             <br/>
         </p:tab>
         <p:tab id="tavaluos" title="Áreas y Avaluos">
-            <!-- MODF -->
             <br/>
             <div align="right">
                 <p:commandButton value="Años Anteriores" actionListener="#{fichaPredial.aniosAnteriores()}" rendered="true"/>
@@ -241,13 +247,12 @@
                 <!--                    <p:commandButton value="Simulación Nuevo Bienio" actionListener="#{fichaPredial.simValoracionPredio()}" rendered="true"/>-->
             </div>
             <br/>
-            <p:panelGrid>
+            <p:panelGrid columns="2">
                 <p:fieldset id="fdsAreas" legend="Área Total" toggleable="true">
                     <p:panelGrid columns="3" layout="grid" class="ui-panelgrid-blank">
-                        <!--#{fichaPredial.esPredioRural()? 'HA' : 'M2'}-->
                         <dialog:customImputNumber id="aEscritura" label="Escritura :"
                                                   value="#{fichaPredial.escritura.areaSolar}" readonly="true"
-                                                  decimalPlaces="#{fichaPredial.esPredioRural()? 6 : 2}"/><!-- userSession.name_user ne 'MQuinde' or userSession.name_user ne 'RLozada' -->
+                                                  decimalPlaces="#{fichaPredial.esPredioRural()? 6 : 2}"/>
                         <dialog:customImputNumber id="asolar" label="Terreno :" value="#{fichaPredial.predio.areaSolar}"
                                                   symbol="#{fichaPredial.esPredioRural()? 'ha' : 'm2'}"
                                                   readonly="#{!userSession.hasRole('editar_area')}"
@@ -269,7 +274,6 @@
                                                   value="#{fichaPredial.predio.areaCubiertaConstrComunal}" readonly="true"
                                                   decimalPlaces="#{fichaPredial.esPredioRural()? 6 : 2}"/> </p:panelGrid>
                 </p:fieldset>
-                <br/>
                 <p:fieldset id="fdsAvaluos" legend="Avalúo" toggleable="true">
                     <p:panelGrid id="pgAvaluos" columns="3" layout="grid" class="ui-panelgrid-blank">
                         <dialog:customImputNumber label="Terreno :" id="avalSolar"
@@ -294,7 +298,6 @@
                                                   readonly="true"/>
                     </p:panelGrid>
                 </p:fieldset>
-                <br/>
                 <p:fieldset legend="Avalúo Ley de Plusvalía" toggleable="true">
                     <p:panelGrid id="pgAvaluosPlusvalia" columns="3" layout="grid" style="width: 100%"
                                  class="ui-panelgrid-blank">
@@ -313,8 +316,7 @@
                                                   readonly="true"/>
                     </p:panelGrid>
                 </p:fieldset>
-                <br/>
-                <p:fieldset legend="Informacion adicional de areas y actualizacion" toggleable="true"
+                <p:fieldset legend="Informacion adicional de areas y actualización" toggleable="true"
                             rendered="#{fichaPredial.esProcesoActualizacionAreasLind()}" id="fieldSInfAdicc">
                     <p:panelGrid id="infAdcActAreasLinderos" columns="2" layout="grid" style="width: 100%"
                                  class="ui-panelgrid-blank">

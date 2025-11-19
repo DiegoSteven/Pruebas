@@ -1,0 +1,100 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="primefaces"
+                xmlns:pe="primefaces.extensions"
+                xmlns:f="jakarta.faces.core"
+                xmlns:dlg="jakarta.faces.composite/dialog"
+                xmlns:comp="jakarta.faces.composite/comp">
+
+    <ui:define name="title">Proceso #{eliminarFlow.ht.tipoTramiteNombre}</ui:define>
+    <ui:param name="tittle" value="Proceso #{eliminarFlow.ht.tipoTramiteNombre}" />
+
+    <ui:define name="content">
+        <comp:titleTask task="#{eliminarFlow.taskDataByTaskID}" tramite="#{eliminarFlow.ht}" />
+        <h:panelGroup layout="block" class="Wid100 Responsive100">
+
+            <h:form id="registroPHForm" prependId="false" >
+                <div class="ContainerIndent">
+                    <p:panel header="Detalle de los predios a Editar"  style="margin-bottom:20px">
+                        <p:dataTable var="pt" value="#{eliminarFlow.detallesTramite}" rows="10"
+                                     paginator="true" paginatorPosition="bottom" emptyMessage="No existen predios."
+                                     currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}"
+                                     paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+                            <p:column headerText="#PREDIO" style="text-align: center; width: 5%;">
+                                <p:outputLabel value="#{pt.predio.numPredio}"/>
+                            </p:column>
+                            <p:column headerText="PARROQUIA" style="text-align: center; width: 6%">
+                                <p:outputLabel value="#{pt.predio.parroquia}"  />
+                            </p:column>
+                            <p:column headerText="ZONA." style="text-align: center; width: 3%">
+                                <p:outputLabel value="#{pt.predio.zona}"/>
+                            </p:column>
+                            <p:column headerText="SECTOR" style="text-align: center; width:4%">
+                                <p:outputLabel value="#{pt.predio.sector}"/>
+                            </p:column>
+                            <p:column headerText="MZ" style="text-align: center; width: 3%">
+                                <p:outputLabel value="#{pt.predio.mz}"/>
+                            </p:column>
+                            <p:column headerText="LOTE" style="text-align: center; width: 3%">
+                                <p:outputLabel value="#{pt.predio.solar}"/>
+                            </p:column>
+                            <p:column headerText="BLOQUE" style="text-align: center; width: 4%">
+                                <p:outputLabel value="#{pt.predio.bloque}"/>
+                            </p:column>
+                            <p:column headerText="PISO" style="text-align: center; width: 3%">
+                                <p:outputLabel value="#{pt.predio.piso}"/>
+                            </p:column>
+                            <p:column headerText="UNIDAD" style="text-align: center; width: 4%">
+                                <p:outputLabel value="#{pt.predio.unidad}"/>
+                            </p:column>
+                            <p:column headerText="CLAVE CATASTRAL" style="text-align: center;">
+                                <p:outputLabel value="#{pt.predio.claveCat}"/>
+                            </p:column>
+                            <p:column style="text-align: center;" headerText="Acciones">                                
+                                <p:commandLink title="Revisar Información Alfanumérica" action="#{eliminarFlow.revisarPredio(pt.predio)}" process="@this">
+                                    <i class="fa fa-external-link" style="font-size: 1.3em; margin-right: 4px; color: green;" ></i>
+                                </p:commandLink>
+                                <h:panelGroup rendered="#{pt.numPlanos eq 1}">
+                                    <p:outputLabel rendered="#{pt.numTasa eq 1}" >
+                                        <i class="fa fa-check" style="font-size: 1.3em; margin-right: 4px; color: green;" ></i>
+                                    </p:outputLabel>
+                                    <p:outputLabel rendered="#{pt.numTasa eq 2}" >
+                                        <i class="fa fa-close" style="font-size: 1.3em; margin-right: 4px; color: red;" ></i>
+                                    </p:outputLabel>
+                                </h:panelGroup>
+                                <h:panelGroup rendered="#{pt.numPlanos ne 1}">
+                                    <p:outputLabel>
+                                        <i class="fa fa-circle-thin" style="font-size: 1.3em; margin-right: 4px; color: red;" ></i>
+                                    </p:outputLabel>
+                                </h:panelGroup>
+                            </p:column>
+                        </p:dataTable>
+                    </p:panel>
+                    <center>
+                        <p:commandButton icon="fa fa-edit white" title="Completar tarea" value="Completar tarea" action="#{eliminarFlow.completarRevision()}" process="@this">
+                            <p:confirm header="Confirmación" message="Cormación de revisión " icon="ui-icon-info" />
+                        </p:commandButton>
+                        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" >
+                            <h:panelGroup layout="block" class="Wid100" >
+                                <p:panel  style="float:left;overflow-y: auto;height: 150px;">
+                                    <p:outputLabel value="Esta seguro de completar la revisión de los predios:" style="display:block; text-align: center; padding-bottom: 5px;" styleClass="FontBold"/>
+                                    <hr></hr>
+                                    <ui:repeat value="#{eliminarFlow.detallesTramite}" var="p">
+                                        <p:outputLabel value="Código del LOTE: #{p.predio.claveCat}" style="display:block; text-align: center; padding-bottom: 3px;"/>
+                                    </ui:repeat>
+                                    <hr></hr>
+                                    <p:outputLabel value="#{eliminarFlow.mensajeConfirmarRevision()}" style="display:block; padding-bottom: 10px;" styleClass="FontBold"/>
+                                </p:panel>
+                            </h:panelGroup>
+                            <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes" icon="ui-icon-check" />
+                            <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no" icon="ui-icon-close" />
+                        </p:confirmDialog>
+                    </center>
+                </div>
+            </h:form>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

@@ -21,8 +21,6 @@ import java.util.Date;
  * @author AngelNavarro
  */
 @Report(description = "Escrituras")
-
-
 public class CatEscritura implements Serializable {
 
     private static final long serialVersionUID = 1L;

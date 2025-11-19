@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:cc="jakarta.faces.composite"
+      xmlns:p="primefaces"
+      xmlns:f="jakarta.faces.core">
+
+<cc:implementation>
+    <div class="ui-g">
+        <div class="ui-g-12">
+            <p:dataTable id="dtFirma"
+                         widgetVar="dtFirma"
+                         value="#{procesosVentanillaMb.firmaDocumentos}"
+                         var="firma"
+                         lazy="false"
+                         rows="10"
+                         paginator="true"
+                         paginatorPosition="bottom"
+                         emptyMessage="No existen documentos pendientes de firma."
+                         paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         styleClass="Fs14"
+                         rowsPerPageTemplate="10, 20, 30"
+                         filterEvent="enter">
+                <f:facet name="header">
+                    <p:outputLabel value="Firmas pendientes" styleClass="Fs15"/>
+                </f:facet>
+                <p:column headerText="Fecha documento" styleClass="Fs14">
+                    <p:outputLabel value="#{firma.fecha}" style="color: black">
+                        <f:convertDateTime pattern="yyyy-MM-dd HH:mm:ss"/>
+                    </p:outputLabel>
+                </p:column>
+
+                <p:column headerText="Encargado" styleClass="Fs14">
+                    <p:outputLabel value="#{firma.palabraDesde}" style="color: black"/>
+                </p:column>
+
+                <p:column headerText="Tipo" styleClass="Fs14">
+                    <p:outputLabel value="#{firma.tipo.descripcion}"
+                                   style="color: black"/>
+                </p:column>
+
+                <p:column headerText="Motivo" styleClass="Fs14">
+                    <p:outputLabel value="#{firma.motivo}"
+                                   style="color: black"/>
+                </p:column>
+
+                <p:column headerText="***" width="70" styleClass="Fs14">
+                    <div align="center">
+                        <p:commandLink
+                                actionListener="#{procesosVentanillaMb.verDocumento(firma)}"
+                                title="Ver documento" process="dtFirma">
+                            <i class="fa fa-file-pdf-o" style="font-size: 20px; color: blue"/>
+                        </p:commandLink>
+                        <p:spacer width="5"/>
+                        <p:commandLink
+                                actionListener="#{procesosVentanillaMb.firmarDocumentoSinBloquear(firma)}"
+                                title="Firmar documento" process="@this"
+                                rendered="#{firma.estado.codigo eq 'FIRMA_ESTADO_PENDIENTE'}"
+                                disabled="#{firma.servidor ne procesosVentanillaMb.session.servidor.id}">
+                            <i class="fa fa-edit" style="font-size: 20px; color: green"/>
+                            <p:ajax listener="#{procesosVentanillaMb.archivoFirmado}"
+                                    event="dialogReturn" update="tabs"/>
+                        </p:commandLink>
+                    </div>
+                </p:column>
+            </p:dataTable>
+        </div>
+    </div>
+</cc:implementation>
+</html>

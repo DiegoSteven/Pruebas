@@ -50,22 +50,29 @@
         <h:form id="frmPredios">
             <div class="ui-g">
                 <div class="ui-g-12">
-                    <p:outputLabel value="NOTA: Clic derecho en los registros, para mostrar opciones" style="font-weight: bolder;"/>
+                    <div class="container-div">
+                        <p:outputLabel value="NOTA: Clic derecho en los registros, para mostrar opciones" styleClass="output-labeltitle"/>
+                        <div class="panel-container">
+                            <div class="div15 colored">Ficha Madres</div>
+                            <div class="div15 propiedadHorizontal">Phs hijas</div>
+                            <div class="div15 tarea">Afectados por tarea</div>
+                        </div>
+                    </div>
                 </div>
-                <div class="ui-g-2">
-                    <p:selectOneRadio value="#{gestionPredios.tipoPredio}" columns="1" layout="grid" id="filterPredio">
-                        <f:selectItem itemLabel="Todos" itemValue="#{null}"/>
-                        <f:selectItem itemLabel="Predios Urbanos" itemValue="U"/>
-                        <f:selectItem itemLabel="Predios Rusticos" itemValue="R"/>
-                        <p:ajax listener="#{gestionPredios.consultaTipoPredio()}" update="dtPredios"/>
-                    </p:selectOneRadio>
-                </div>
-                <div class="ui-g-8">
+                <div class="ui-g-12">
                     <p:tabView id="tbConsultas">
                         <p:ajax event="tabChange" listener="#{gestionPredios.onTabChange}" update="tbConsultas"/>
                         <p:tab title="TIPO DE CONSULTA" id="tab1">
-                            <p:panel id="consulta" style="border: 0px;">
-                                <p:selectOneRadio id="optconsult" value="#{gestionPredios.optFiltro}" class="Fs10 Responsive">
+
+                            <p:selectOneRadio value="#{gestionPredios.tipoPredio}" columns="3" layout="grid" id="filterPredio" styleClass="radioButton">
+                                <f:selectItem itemLabel="Todos" itemValue="#{null}"/>
+                                <f:selectItem itemLabel="Predios Urbanos" itemValue="U"/>
+                                <f:selectItem itemLabel="Predios Rusticos" itemValue="R"/>
+                                <p:ajax listener="#{gestionPredios.consultaTipoPredio()}" update="dtPredios"/>
+                            </p:selectOneRadio>
+
+                            <p:panel id="consulta" style="border: 0px; width: 98% !important">
+                                <p:selectOneRadio id="optconsult" value="#{gestionPredios.optFiltro}" style="width: 98% !important" columns="6" layout="grid">
                                     <f:selectItem itemLabel="Número de Predio" itemValue="1"/>
                                     <f:selectItem itemLabel="Codigo Catastral " itemValue="4"/>
                                     <f:selectItem itemLabel="Codigo Anterior" itemValue="5"/>
@@ -119,192 +126,99 @@
                                 </f:facet>
                             </p:panel>
                         </p:tab>
-                        <p:tab title="GENERAR REPORTE" rendered="false" id="tab2">
-                            <p:panelGrid id="pngReportes" styleClass="ui-responsive ui-panelgrid-blank"
-                                         style="width: 100%">
-                                <center>
-                                    <p:selectOneMenu value="#{gestionPredios.tipoReporte}" style="width:425px;  font-weight: bold;">
-                                        <f:selectItem itemLabel="Seleccione..." itemValue="#{null}"/>
-                                        <f:selectItem itemLabel="TOTAL DE PREDIOS REGISTRADOS POR USUARIO" itemValue="#{1}"/>
-                                        <f:selectItem itemLabel="TOTAL DE PREDIOS INGRESADOS" itemValue="#{2}"/>
-                                        <f:selectItem itemLabel="INFORME DE PREDIOS MODIFICADOS POR USUARIO" itemValue="#{3}"/>
-                                        <f:selectItem itemLabel="INFORME DE MODIFICACIONES POR FECHA" itemValue="#{4}"/>
-                                        <p:ajax update="frmPredios:tbConsultas"/>
-                                    </p:selectOneMenu>
-                                </center>
-                            </p:panelGrid>
-                            <!-- tipoReporte ne null -->
-                            <h:panelGrid rendered="#{gestionPredios.tipoReporte ne null}" id="pUsuarioReporte"
-                                         styleClass="ui-responsive ui-panelgrid-blank" style="width: 100%">
-                                <p:row>
-                                    <p:column
-                                            rendered="#{gestionPredios.tipoReporte eq 4 or gestionPredios.tipoReporte eq 3 or gestionPredios.tipoReporte eq 2}">
-                                        <center>
-                                            <p:outputLabel value="Fecha Desde" style="width: 100%;"/>
-                                            <p:calendar value="#{gestionPredios.fecha}" navigator="true" pattern="dd/MM/yyyy" maxdate="sysdate" style="width: 100%;"/>
-                                            <p:spacer width="11"/>
-                                            <p:outputLabel value="Fecha Hasta" style="width: 100%;"/>
-                                            <p:calendar value="#{gestionPredios.fecha_hasta}" navigator="true" pattern="dd/MM/yyyy" maxdate="sysdate" style="width: 100%;"/>
-                                        </center>
-                                    </p:column>
-                                </p:row>
-                                <p:row>
-                                    <p:column colspan="2">
-                                        <center>
-                                            <p:outputLabel value="Usuarios:   " style="font-weight: bolder"/>
-                                            <p:selectOneMenu value="#{gestionPredios.user}" style="width: 30%"
-                                                             effect="fade" converter="#{utilConverter}"
-                                                             filter="true" filterMatchMode="contains">
-                                                <f:selectItem itemLabel="Todos" itemValue="#{null}"/>
-                                                <f:selectItems value="#{gestionPredios.usuarios}" var="t"
-                                                               itemLabel="#{t.ente.nombres} #{t.ente.apellidos} - #{t.usuario}"
-                                                               itemValue="#{t}"/>
-                                            </p:selectOneMenu>
-                                        </center>
-                                    </p:column>
-                                </p:row>
-                            </h:panelGrid>
-                            <!--tipoReporte 4 o 5-->
-                            <p:panelGrid rendered="#{gestionPredios.tipoReporte eq 5}" id="pPredioReporte"
-                                         styleClass="ui-responsive ui-panelgrid-blank" style="width: 100%">
-                                <p:row>
-                                    <p:column>
-                                        <p:outputLabel value="Nombre Parroquia: " style="font-weight: bolder"/>
-                                    </p:column>
-                                    <p:column>
-                                        <p:outputLabel value="ZONA" style="font-size: 13px; font-weight: bolder;"/>
-                                    </p:column>
-                                    <p:column>
-                                        <p:outputLabel value="SECTOR" style="font-size: 13px; font-weight: bolder;"/>
-                                    </p:column>
-                                    <p:column>
-                                        <p:outputLabel value="MANZANA" style="font-size: 13px; font-weight: bolder;"/>
-                                    </p:column>
-                                </p:row>
-                                <p:row>
-                                    <p:column>
-                                        <p:selectOneMenu value="#{gestionPredios.parroquia}" style="width: 80%"
-                                                         effect="fade" converter="#{utilConverter}"
-                                                         filter="true" filterMatchMode="contains">
-                                            <f:selectItem itemLabel="Todos" itemValue="#{null}"/>
-                                            <f:selectItems value="#{gestionPredios.parroquias}" var="t"
-                                                           itemLabel="#{t.descripcion}" itemValue="#{t}"/>
-                                        </p:selectOneMenu>
-                                    </p:column>
-                                    <center>
-                                        <p:column>
-                                            <p:inputText onkeypress="validateIntegerValueAndFocusNext(event, '')"
-                                                         maxlength="3" placeholder="Campo  Obligatorio" value="#{gestionPredios.p.zona}"/>
-                                        </p:column>
-                                        <p:column>
-                                            <p:inputText onkeypress="validateIntegerValueAndFocusNext(event, '')"
-                                                         maxlength="3" placeholder="Campo  Obligatorio" value="#{gestionPredios.p.sector}"/>
-                                        </p:column>
-                                        <p:column>
-                                            <p:inputText onkeypress="validateIntegerValueAndFocusNext(event, '')"
-                                                         maxlength="3" placeholder="Campo  Obligatorio" value="#{gestionPredios.p.mz}"/>
-                                        </p:column>
-                                    </center>
-                                </p:row>
-                            </p:panelGrid>
-                            <!--tipoReporte eq 6-->
-                            <p:panelGrid rendered="#{gestionPredios.tipoReporte eq 6}" id="pPredioReporteUsos"
-                                         styleClass="ui-responsive ui-panelgrid-blank" style="width: 100%">
-                                <h:panelGrid columns="2" style="width: 100%">
-                                    <comp:compInputSelect id="usoSolar" label="Uso del predio:"
-                                                          catalogo="predio-uso_solar" defaultValue="1"
-                                                          bind="#{fichaPredial.predio.usoSolar}"/>
+                        <p:tab title="INFORMACIÓN GENERAL" id="tab3">
+                            <div class="ui-g ui-g-12 ui-md-12">
+                                <div class="ui-g-8 ui-md-8">
+                                    <p:fieldset legend="Totales de Predios" toggleable="true">
+                                        <div class="ui-g ui-g-12 ui-md-12">
+                                            <div class="ui-g-4 ui-md-4">
+                                                <div class="ui-card ui-card-body">
+                                                    <h:panelGrid id="totales" columns="2" style="width: 100%; ">
+                                                        <f:facet name="header">
+                                                            <p:outputLabel value="Predios por estado"
+                                                                           class="DispBlock Wid100 FontBold" style="font-size: 18px;"/>
+                                                        </f:facet>
 
-                                </h:panelGrid>
-                                <p:commandButton id="btnReportere" value="IMPRIMIR"
-                                                 style="font-size: 15px; font-weight: bolder;" styleClass="btnStyle"
-                                                 actionListener="#{gestionPredios.generarReportePredios(false)}"/>
-                            </p:panelGrid>
-                            <br/>
-                            <div align="center">
-                                <p:commandButton id="btnReporteIbarra" value="IMPRIMIR"
-                                                 style="font-size: 15px; font-weight: bolder;"
-                                                 actionListener="#{gestionPredios.imprimirReporte(gestionPredios.tipoReporte)}"/>
+                                                        <p:outputLabel value="Activos:" class="DispBlock Wid100 FontBold"/>
+                                                        <p:outputLabel value="#{gestionPredios.totales.numPrediosActivos}" class="DispBlock Wid100 FontBold"
+                                                                       style="text-align: right;"/>
+                                                        <p:outputLabel value="Inactivos:" class="DispBlock Wid100 FontBold"/>
+                                                        <p:outputLabel value="#{gestionPredios.totales.numPrediosInactivos}" class="DispBlock Wid100 FontBold"
+                                                                       style="text-align: right;"/>
+                                                        <p:outputLabel value="Históricos:" class="DispBlock Wid100 FontBold"/>
+                                                        <p:outputLabel value="#{gestionPredios.totales.numPrediosHistorico}" class="DispBlock Wid100 FontBold"
+                                                                       style="text-align: right;"/>
+                                                        <p:outputLabel value="Otros:" class="DispBlock Wid100 FontBold"/>
+                                                        <p:outputLabel value="#{gestionPredios.totales.numPrediosOtros}" class="DispBlock Wid100 FontBold"
+                                                                       style="text-align: right;"/>
+                                                        <p:outputLabel value="Total:" class="DispBlock Wid100 FontBold"/>
+                                                        <p:outputLabel value="#{gestionPredios.totales.numPredios}" class="DispBlock Wid100 FontBold"
+                                                                       style="text-align: right;"/>
+                                                    </h:panelGrid>
+                                                </div>
+                                            </div>
+                                            <div class="ui-g-4 ui-md-4">
+                                                <div class="ui-card ui-card-body">
+                                                    <h:panelGrid id="totalesPredioTenencia" columns="2" style="width: 100%;">
+                                                        <f:facet name="header">
+                                                            <p:outputLabel value="Predios por Tenencia"
+                                                                           class="DispBlock Wid100 FontBold" style="font-size: 18px;"/>
+                                                        </f:facet>
+                                                        <p:outputLabel value="Privados:" class="DispBlock Wid100 FontBold"/>
+                                                        <p:outputLabel value="#{gestionPredios.totales.numPrediosPrivados}" class="DispBlock Wid100 FontBold"
+                                                                       style="text-align: right;"/>
+                                                        <p:outputLabel value="Públicos:" class="DispBlock Wid100 FontBold"/>
+                                                        <p:outputLabel value="#{gestionPredios.totales.numPrediosPublicos}" class="DispBlock Wid100 FontBold"
+                                                                       style="text-align: right;"/>
+                                                    </h:panelGrid>
+                                                </div>
+                                            </div>
+                                            <div class="ui-g-4 ui-md-4">
+                                                <div class="ui-card ui-card-body">
+                                                    <h:panelGrid id="totalesPrediosUR" columns="2" style="width: 100%">
+                                                        <f:facet name="header">
+                                                            <p:outputLabel value="Predios por Tipo"
+                                                                           class="DispBlock Wid100 FontBold" style="font-size: 18px;"/>
+                                                        </f:facet>
+                                                        <p:outputLabel value="Urbanos:" class="DispBlock Wid100 FontBold"/>
+                                                        <p:outputLabel value="#{gestionPredios.totales.conteoPrediosUrbanos}" class="DispBlock Wid100 FontBold"
+                                                                       style="text-align: right;"/>
+                                                        <p:outputLabel value="Rurales:" class="DispBlock Wid100 FontBold"/>
+                                                        <p:outputLabel value="#{gestionPredios.totales.conteoPrediosRurales}" class="DispBlock Wid100 FontBold"
+                                                                       style="text-align: right;"/>
+                                                    </h:panelGrid>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </p:fieldset>
+                                </div>
+                                <div class="ui-g-4 ui-md-4">
+                                    <p:fieldset legend="Totales de Avalúos" toggleable="true">
+                                        <div class="ui-card ui-card-body">
+                                            <h:panelGrid id="totalesAvaluos" columns="2" style="width: 100%">
+                                                <p:outputLabel value="Avalúos del Terreno: $ "/>
+                                                <p:outputLabel value="#{gestionPredios.totales.avaluosTerrenos}"
+                                                               class="DispBlock Wid100 FontBold" style="text-align: right;">
+                                                    <f:convertNumber type="currency" currencySymbol="" locale="en_US"/>
+                                                </p:outputLabel>
+                                                <p:outputLabel value="Avalúos del Construcción: $ "/>
+                                                <p:outputLabel value="#{gestionPredios.totales.avaluosConstruccion}"
+                                                               class="DispBlock Wid100 FontBold" style="text-align: right;">
+                                                    <f:convertNumber type="currency" currencySymbol="" locale="en_US"/>
+                                                </p:outputLabel>
+                                                <p:outputLabel value="Avalúos de la Propiedad: $ "/>
+                                                <p:outputLabel value="#{gestionPredios.totales.avaluosPropiedad}"
+                                                               class="DispBlock Wid100 FontBold" style="text-align: right;">
+                                                    <f:convertNumber type="currency" currencySymbol="" locale="en_US"/>
+                                                </p:outputLabel>
+                                            </h:panelGrid>
+                                        </div>
+                                    </p:fieldset>
+                                </div>
                             </div>
 
                         </p:tab>
-                        <p:tab title="INFORMACIÓN GENERAL" id="tab3">
-                            <p:fieldset legend="Totales de Predios" toggleable="true">
-                                <h:panelGrid id="totales" columns="4" style="width: 100%">
-                                    <p:outputLabel value="Total de Predios : #{gestionPredios.numPredios}"
-                                                   class="DispBlock Wid100 FontBold"/>
-                                    <p:outputLabel
-                                            value="Total de Predios Activos : #{gestionPredios.numPrediosActivos}"
-                                            class="DispBlock Wid100 FontBold"/>
-                                    <p:outputLabel
-                                            value="Total de Predios Inactivos: #{gestionPredios.numPrediosInactivos}"
-                                            class="DispBlock Wid100 FontBold"/>
-                                    <p:outputLabel
-                                            value="Total de Predios Históricos: #{gestionPredios.numPrediosHistorico}"
-                                            class="DispBlock Wid100 FontBold"/>
-                                    <p:outputLabel
-                                            value="Total de Predios Privados: #{gestionPredios.numPrediosPrivados}"
-                                            class="DispBlock Wid100 FontBold"/>
-                                    <p:outputLabel
-                                            value="Total de Predios Públicos: #{gestionPredios.numPrediosPublicos}"
-                                            class="DispBlock Wid100 FontBold"/>
-                                    <p:outputLabel/>
-                                    <p:outputLabel/>
-                                </h:panelGrid>
-                                <h:panelGrid id="totalesPrediosUR" columns="2" style="width: 100%">
-                                    <p:outputLabel
-                                            value="Total de Predios Urbanos: #{gestionPredios.conteoPrediosUrbanos}"
-                                            class="DispBlock Wid100 FontBold"/>
-                                    <p:outputLabel
-                                            value="Total de Predios Rurales: #{gestionPredios.conteoPrediosRurales}"
-                                            class="DispBlock Wid100 FontBold"/>
-                                </h:panelGrid>
-                            </p:fieldset>
-
-                            <br></br><br></br>
-                            <p:fieldset legend="Totales de Avalúos" toggleable="true">
-                                <h:panelGrid id="totalesAvaluos" columns="3" style="width: 100%">
-                                    <p:column>
-                                        <p:outputLabel value="Total de Avalúos del Terreno: $ "/>
-                                        <p:outputLabel value="#{gestionPredios.avaluosTerrenos}"
-                                                       class="DispBlock Wid100 FontBold">
-                                            <f:convertNumber type="currency" currencySymbol="" locale="en_US"/>
-                                        </p:outputLabel>
-                                    </p:column>
-                                    <p:column>
-                                        <p:outputLabel value="Total de Avalúos del Construcción: $ "/>
-                                        <p:outputLabel value="#{gestionPredios.avaluosConstruccion}"
-                                                       class="DispBlock Wid100 FontBold">
-                                            <f:convertNumber type="currency" currencySymbol="" locale="en_US"/>
-                                        </p:outputLabel>
-                                    </p:column>
-
-                                    <p:column>
-                                        <p:outputLabel value="Total de Avalúos de la Propiedad: $ "/>
-                                        <p:outputLabel value="#{gestionPredios.avaluosPropiedad}"
-                                                       class="DispBlock Wid100 FontBold">
-                                            <f:convertNumber type="currency" currencySymbol="" locale="en_US"/>
-                                        </p:outputLabel>
-
-                                    </p:column>
-
-                                </h:panelGrid>
-                            </p:fieldset>
-
-                        </p:tab>
                     </p:tabView>
-                </div>
-                <div class="ui-g-2">
-                    <h:panelGrid columns="1" style="width: 100%; text-align: right; align-content: flex-end">
-                        <div class="ui-g-12 colored" style="border: 0.5px solid gray;border-radius: 5px;">Ficha Madres
-                        </div>
-                        <div class="ui-g-12 propiedadHorizontal" style="border: 0.5px solid gray;border-radius: 5px">Phs
-                            hijas
-                        </div>
-                        <div class="ui-g-12 tarea" style="border: 0.5px solid gray;border-radius: 5px">Afectados por
-                            tarea
-                        </div>
-                    </h:panelGrid>
                 </div>
             </div>
             <p:dataTable id="dtPredios" value="#{gestionPredios.predios}" var="pt" widgetVar="preds" scrollable="true"
@@ -367,11 +281,11 @@
                 <p:column headerText="Calle Princ." style="text-align: center; width: 10%" filterBy="#{pt.calle}" filterStyle="width: 90%">
                     <p:outputLabel id="calle" value="#{pt.calle}" title="Calle Principal: #{pt.calle} - Calle Secundaria: #{pt.calleS}"/>
                 </p:column>
-                <p:column headerText="PROPIETARIOS" style="text-align: center; width: 20%" sortBy="#{pt.catPredioPropietarioCollection.extras.nombresCompletos}">
+                <p:column headerText="PROPIETARIOS" style="text-align: center;" width="15%" sortBy="#{pt.catPredioPropietarioCollection.extras.nombresCompletos}">
                     <p:tooltip id="toolTipContent1" for="props" style="max-width: 850px; min-width: 550px; ">
                         <comp:preViewPredio predio="#{pt}" restriccionesPredio="#{pt.restricionPredio}"/>
                     </p:tooltip>
-                    <p:outputLabel id="props" value="#{pt.nombrePropietarios}"/>
+                    <p:outputLabel id="props" value="#{pt.nombrePropietarios}" title="#{pt.nombrePropietarios}"/>
                 </p:column>
                 <p:column headerText="Area S./Alicuota" width="8%" style="text-align: center;">
                     <p:outputLabel value="#{pt.areaSolar}">
@@ -449,7 +363,7 @@
         <p:dialog id="dlgHistorial" widgetVar="dlgHistorial" header="Historial de cambios" width="80%"
                   appendTo="@(body)" modal="true" closable="true" closeOnEscape="true" responsive="true" dynamic="true">
             <h:form id="frmHistorico">
-                <p:dataTable id="dtHistorico" value="#{gestionPredios.historico}" var="p" lazy="true" reflow="true"
+                <p:dataTable id="dtHistorico" value="#{gestionPredios.historico}" var="p" lazy="true"
                              paginator="true" rows="10" rowsPerPageTemplate="10,25"
                              paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
                              paginatorPosition="top" emptyMessage="No existen cambios registrados para este predio"
@@ -458,7 +372,9 @@
                         <p:outputLabel value="#{p.predio}"/>
                     </p:column>
                     <p:column headerText="Actualizacion" width="200" style="text-align: center" sortBy="#{p.fecAct}">
-                        <p:outputLabel value="#{p.fecAct}"/>
+                        <p:outputLabel value="#{p.fecAct}">
+                            <f:convertDateTime pattern="yyyy-MM-dd HH:mm" />
+                        </p:outputLabel>
                     </p:column>
                     <p:column headerText="Observacion" width="350" style="text-align: center">
                         <p:outputLabel value="#{p.observacion}"/>
@@ -466,7 +382,7 @@
                     <p:column headerText="Usuario" width="100" style="text-align: center">
                         <p:outputLabel value="#{p.usuario}"/>
                     </p:column>
-                    <p:column headerText="Cambios" width="100" style="text-align: center" exportable="true" styleClass="vd-hidden-column">
+                    <p:column headerText="Cambios" width="100" style="text-align: center" >
                         <p:outputLabel value="#{p.cambios}"/>
                     </p:column>
                     <p:column style="text-align: center" width="100" exportable="false">

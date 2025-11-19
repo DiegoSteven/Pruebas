@@ -1,0 +1,62 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html" xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="primefaces"
+>
+    <ui:define name="title">Listado de Expropiaciones</ui:define>
+    <ui:param name="tittle" value="Listado de Expropiaciones"/>
+    <ui:define name="content">
+        <h:form id="frmValoraClaves">
+            <div dir="rtl" class="ui-inputgroup">
+                <p:commandButton value="Agregar Expropiación" actionListener="#{expropiacionesView.nuevo(null)}" icon="ui-icon-plus" action="#{expropiacionesView.setVer(false)}"
+                                 class="green-button FontBold"/>
+            </div>
+            <br/>
+            <p:dataTable id="dtValoraManzana" paginator="true" lazy="true" rows="20" rowsPerPageTemplate="20,50,100" filterEvent="enter" widgetVar="vmz"
+                         paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         value="#{expropiacionesView.expropiacionLazy}" var="vmz" emptyMessage="No se encontró ningún Item">
+
+                <p:column headerText="Clave Catastral" style="text-align: center;width: 20%" filterBy="#{vmz.claveNueva}" filterStyle="width: 80%;">
+                    <h:outputText id="claveCat" value="#{vmz.claveNueva}" style="text-align: center; font-size: 12px"/>
+                </p:column>
+                <p:column headerText="Área Solar" style="text-align: center" filterStyle="width: 80%;">
+                    <h:outputText value="#{vmz.predio.areaSolar}"/>
+                </p:column>
+                <p:column headerText="Avalúo Solar" style="text-align: center" filterStyle="width: 80%;">
+                    <h:outputText value="#{vmz.predio.avaluoMunicipal}"/>
+                </p:column>
+                <p:column headerText="Tipo Predio" style="text-align: center" filterBy="#{vmz.predio.tipoPredio}" filterStyle="width: 80%;">
+                    <h:outputText value="#{vmz.predio.tipoPredio}"/>
+                </p:column>
+                <p:column headerText="Parroquia" style="text-align: center" filterBy="#{vmz.predio.catParroquia.descripcion}" filterStyle="width: 80%;">
+                    <h:outputText value="#{vmz.predio.catParroquia.descripcion}"/>
+                </p:column>
+                <!--                <p:column headerText="Valor de Expropiación" style="text-align: center" filterStyle="width: 80%;" sortBy="#{vmz.valortExpropiacion}">-->
+                <!--                    <h:outputText value="#{vmz.valortExpropiacion}"/>-->
+                <!--                </p:column>-->
+                <p:column headerText="Estado" style="text-align: center;width: 5%" filterStyle="width: 80%;" sortBy="#{vmz.estado}">
+                    <h:outputText value="#{vmz.estado}"/>
+                </p:column>
+                <p:column headerText="Opciones" style="text-align: center;width: 10%">
+                    <p:commandLink title="Ver Información" actionListener="#{expropiacionesView.setVer(true)}"
+                                   action="#{expropiacionesView.nuevo(vmz)}">
+                        <i class="fa fa-folder" style="font-size: 1.8em; color: green;"></i>
+                    </p:commandLink>
+                    <p:commandLink title="Imprimir Información" actionListener="#{expropiacionesView.imprimir(vmz)}">
+                        <i class="fa fa-file-pdf-o" style="font-size: 1.8em; color: red;"></i>
+                    </p:commandLink>
+                    <p:commandLink title="Editar Información" action="#{expropiacionesView.nuevo(vmz)}"
+                                   actionListener="#{expropiacionesView.setVer(false)}" disabled="#{vmz.estado eq 'I'}">
+                        <i class="fa fa-fw fa-pencil" style="font-size: 1.8em; margin-right: 4px; color: blue;"></i>
+                    </p:commandLink>
+                    <p:commandLink title="Eliminar" actionListener="#{expropiacionesView.eliminar(vmz)}" disabled="#{vmz.estado eq 'I'}" update="dtValoraManzana">
+                        <i class="fa fa-trash" style="font-size: 1.8em; color: red;"></i>
+                    </p:commandLink>
+                </p:column>
+            </p:dataTable>
+        </h:form>
+    </ui:define>
+</ui:composition>
+

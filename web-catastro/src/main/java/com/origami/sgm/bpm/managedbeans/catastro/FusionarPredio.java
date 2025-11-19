@@ -134,7 +134,7 @@ public class FusionarPredio implements Serializable {
             ss.agregarParametro("numPredio", nuevo.getNumPredio());
             ss.agregarParametro("idPredio", nuevo.getId());
             ss.agregarParametro("edit", true);
-            JsfUtil.redirect("/faces/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
+            JsfUtil.redirect("/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
         }
 
     }

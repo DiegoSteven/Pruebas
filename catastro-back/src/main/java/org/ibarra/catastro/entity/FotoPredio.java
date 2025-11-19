@@ -24,28 +24,20 @@ public class FotoPredio implements Serializable {
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "global_seq")
     @Column(name = "id", nullable = false)
     private Long id;
-
     @Column(name = "file_oid", nullable = false)
     private Long fileOid;
-
     @Column(name = "idinquilino")
     private BigInteger idquilinino;
-
     @Column(name = "nombre", length = 255, nullable = false)
     private String nombre;
-
     @Column(name = "content_type", length = 255, nullable = true)
     private String contentType;
-
     @Column(name = "descripcion", length = 500)
     private String descripcion;
-
     @Column(name = "sis_enabled", nullable = false)
     private Boolean sisEnabled;
-
     @Column(name = "cod_predio")
     private Long codPredio;
-
     @Column(name = "id_predio")
     private Long idPredio;
     @Column(name = "bloque")

@@ -1,0 +1,133 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="primefaces"
+                xmlns:comp="jakarta.faces.composite/dialog"
+                xmlns:f="jakarta.faces.core">
+
+
+    <ui:define name="title">Reporte de predios</ui:define>
+    <ui:param name="tittle" value="Reporte de predios"/>
+    <ui:define name="content">
+        <h:form id="frmPredios">
+            <div class="ui-g">
+                <div class="ui-g-12 ui-md-12">
+                    <div class="ui-card ui-card-body">
+                        <p:panelGrid id="pngReportes" styleClass="ui-responsive ui-panelgrid-blank"
+                                     style="width: 100%">
+                            <center>
+                                <p:selectOneMenu value="#{reporteCatastro.tipoReporte}" style="width:425px;  font-weight: bold;">
+                                    <f:selectItem itemLabel="Seleccione..." itemValue="#{null}"/>
+                                    <f:selectItem itemLabel="TOTAL DE PREDIOS REGISTRADOS POR USUARIO" itemValue="#{1}"/>
+                                    <f:selectItem itemLabel="TOTAL DE PREDIOS INGRESADOS" itemValue="#{2}"/>
+                                    <f:selectItem itemLabel="INFORME DE PREDIOS MODIFICADOS POR USUARIO" itemValue="#{3}"/>
+                                    <f:selectItem itemLabel="INFORME DE MODIFICACIONES POR FECHA" itemValue="#{4}"/>
+                                    <p:ajax update="frmPredios:tbConsultas"/>
+                                </p:selectOneMenu>
+                            </center>
+                        </p:panelGrid>
+                        <!-- tipoReporte ne null -->
+                        <h:panelGrid rendered="#{reporteCatastro.tipoReporte ne null}" id="pUsuarioReporte"
+                                     styleClass="ui-responsive ui-panelgrid-blank" style="width: 100%">
+                            <p:row>
+                                <p:column
+                                        rendered="#{reporteCatastro.tipoReporte eq 4 or reporteCatastro.tipoReporte eq 3 or reporteCatastro.tipoReporte eq 2}">
+                                    <center>
+                                        <p:outputLabel value="Fecha Desde" style="width: 100%;"/>
+                                        <p:calendar value="#{reporteCatastro.fecha}" navigator="true" pattern="dd/MM/yyyy" maxdate="sysdate" style="width: 100%;"/>
+                                        <p:spacer width="11"/>
+                                        <p:outputLabel value="Fecha Hasta" style="width: 100%;"/>
+                                        <p:calendar value="#{reporteCatastro.fecha_hasta}" navigator="true" pattern="dd/MM/yyyy" maxdate="sysdate" style="width: 100%;"/>
+                                    </center>
+                                </p:column>
+                            </p:row>
+                            <p:row>
+                                <p:column colspan="2">
+                                    <center>
+                                        <p:outputLabel value="Usuarios:   " style="font-weight: bolder"/>
+                                        <p:selectOneMenu value="#{reporteCatastro.user}" style="width: 30%"
+                                                         effect="fade" converter="#{utilConverter}"
+                                                         filter="true" filterMatchMode="contains">
+                                            <f:selectItem itemLabel="Todos" itemValue="#{null}"/>
+                                            <f:selectItems value="#{reporteCatastro.usuarios}" var="t"
+                                                           itemLabel="#{t.ente.nombres} #{t.ente.apellidos} - #{t.usuario}"
+                                                           itemValue="#{t}"/>
+                                        </p:selectOneMenu>
+                                    </center>
+                                </p:column>
+                            </p:row>
+                        </h:panelGrid>
+                        <!--tipoReporte 4 o 5-->
+                        <p:panelGrid rendered="#{reporteCatastro.tipoReporte eq 5}" id="pPredioReporte"
+                                     styleClass="ui-responsive ui-panelgrid-blank" style="width: 100%">
+                            <p:row>
+                                <p:column>
+                                    <p:outputLabel value="Nombre Parroquia: " style="font-weight: bolder"/>
+                                </p:column>
+                                <p:column>
+                                    <p:outputLabel value="ZONA" style="font-size: 13px; font-weight: bolder;"/>
+                                </p:column>
+                                <p:column>
+                                    <p:outputLabel value="SECTOR" style="font-size: 13px; font-weight: bolder;"/>
+                                </p:column>
+                                <p:column>
+                                    <p:outputLabel value="MANZANA" style="font-size: 13px; font-weight: bolder;"/>
+                                </p:column>
+                            </p:row>
+                            <p:row>
+                                <p:column>
+                                    <p:selectOneMenu value="#{reporteCatastro.parroquia}" style="width: 80%"
+                                                     effect="fade" converter="#{utilConverter}"
+                                                     filter="true" filterMatchMode="contains">
+                                        <f:selectItem itemLabel="Todos" itemValue="#{null}"/>
+                                        <f:selectItems value="#{reporteCatastro.parroquias}" var="t"
+                                                       itemLabel="#{t.descripcion}" itemValue="#{t}"/>
+                                    </p:selectOneMenu>
+                                </p:column>
+                                <center>
+                                    <p:column>
+                                        <p:inputText onkeypress="validateIntegerValueAndFocusNext(event, '')"
+                                                     maxlength="3" placeholder="Campo  Obligatorio" value="#{reporteCatastro.p.zona}"/>
+                                    </p:column>
+                                    <p:column>
+                                        <p:inputText onkeypress="validateIntegerValueAndFocusNext(event, '')"
+                                                     maxlength="3" placeholder="Campo  Obligatorio" value="#{reporteCatastro.p.sector}"/>
+                                    </p:column>
+                                    <p:column>
+                                        <p:inputText onkeypress="validateIntegerValueAndFocusNext(event, '')"
+                                                     maxlength="3" placeholder="Campo  Obligatorio" value="#{reporteCatastro.p.mz}"/>
+                                    </p:column>
+                                </center>
+                            </p:row>
+                        </p:panelGrid>
+                        <!--tipoReporte eq 6-->
+                        <p:panelGrid rendered="#{reporteCatastro.tipoReporte eq 6}" id="pPredioReporteUsos"
+                                     styleClass="ui-responsive ui-panelgrid-blank" style="width: 100%">
+                            <h:panelGrid columns="2" style="width: 100%">
+                                <comp:compInputSelect id="usoSolar" label="Uso del predio:"
+                                                      catalogo="predio-uso_solar" defaultValue="1"
+                                                      bind="#{fichaPredial.predio.usoSolar}"/>
+
+                            </h:panelGrid>
+                            <p:commandButton id="btnReportere" value="IMPRIMIR"
+                                             style="font-size: 15px; font-weight: bolder;" styleClass="btnStyle"
+                                             actionListener="#{reporteCatastro.generarReportePredios(false)}"/>
+                        </p:panelGrid>
+                        <br/>
+                        <div align="center">
+                            <p:commandButton id="btnReporteIbarra" value="IMPRIMIR"
+                                             style="font-size: 15px; font-weight: bolder;"
+                                             actionListener="#{reporteCatastro.imprimirReporte(reporteCatastro.tipoReporte)}"/>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </h:form>
+
+    </ui:define>
+</ui:composition>

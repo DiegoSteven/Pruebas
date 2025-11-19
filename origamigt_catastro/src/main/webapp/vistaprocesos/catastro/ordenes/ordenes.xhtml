@@ -1,0 +1,351 @@
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                template="/WEB-INF/template/template.xhtml">
+    <ui:define name="metadata">
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    </ui:define>
+    <ui:define name="title">Generación de ordenes</ui:define>
+    <ui:param name="tittle" value="Generación de ordenes" />
+    <ui:define name="content">
+        <div class="ContainerIndent">
+            <br/>
+            <h:form id="frmOrdenes">
+                <p:tabView>
+                    <p:tab title="Ordenes" >
+                        <div class="ui-inputgroup" dir="rtl">
+                            <p:commandButton id="btnNuevo" value="Nueva orden" style="height: 30px" icon="ui-icon-plus"
+                                             oncomplete="PF('dlgNuevo').show()" update=":frmNuevo" actionListener="#{ordenes.ver(null)}"/>
+                        </div>
+                        <div class="ui-inputgroup" >
+                            <p:inputText value="#{ordenes.claveCatastral}" style="width: 150px;" />
+                            <p:commandButton id="btnBuscar" value="Buscar Predio" style="height: 30px" icon="ui-icon-search"
+                                              update="dtOrdenes" actionListener="#{ordenes.buscarClave()}"/>
+                        </div>
+                        <br/>
+                        <p:dataTable id="dtOrdenes" value="#{ordenes.ordenes}" var="ot" lazy="true" reflow="true" paginator="true" widgetVar="ots"
+                                     paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                     rows="20" rowsPerPageTemplate="20,50,100" emptyMessage="No tiene ordenes pendientes" paginatorPosition="top" filterEvent="enter">
+                            <p:column headerText="Num.Orden" style="width: 10%; text-align: left" filterBy="#{ot.numOrden}" sortBy="#{ot.numOrden}" filterStyle="width:80%" filterMatchMode="equals">
+                                <h:outputText value="#{ot.numOrden}"/>
+                            </p:column>
+                            <p:column headerText="Inicio" style="width: 10%; text-align: center" filterBy="#{ot.fecIni}" filterStyle="width:80%" filterMatchMode="equals">
+                                <f:facet name="filter">
+                                    <p:calendar id="ffecIni" pattern="dd/MM/yyyy">
+                                        <p:ajax event="dateSelect" oncomplete="PF('ots').filter()"/>
+                                    </p:calendar>
+                                </f:facet>
+                                <h:outputText value="#{ot.fecIni}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="Finaliza" style="width: 10%; text-align: center" filterBy="#{ot.fecFin}" filterStyle="width:80%" filterMatchMode="equals">
+                                <f:facet name="filter">
+                                    <p:calendar id="ffecFin" pattern="dd/MM/yyyy">
+                                        <p:ajax event="dateSelect" oncomplete="PF('ots').filter()"/>
+                                    </p:calendar>
+                                </f:facet>
+                                <h:outputText value="#{ot.fecFin}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="Parroquia" style="width: 25%; text-align: left" filterBy="#{ot.parroquia}" filterStyle="width:100%">
+                                <f:facet name="filter">
+                                    <p:selectOneMenu id="fUrb" onchange="PF('ots').filter()" converter="#{utilConverter}" filter="true" filterMatchMode="contains" var="cdlas">
+                                        <f:selectItem itemLabel="Todas las Parroquias" itemValue="#{null}" noSelectionOption="true"/>
+                                        <f:selectItems var="urb" value="#{ordenes.parroquias}" itemLabel="#{urb.descripcion}" itemValue="#{urb}"/>
+                                        <p:column>
+                                            <h:outputText value="#{cdlas.descripcion}"/>
+                                        </p:column>
+                                    </p:selectOneMenu>
+                                </f:facet>
+                                <h:outputText value="#{ot.parroquia.descripcion}"/>
+                            </p:column>
+                            <p:column headerText="Zona" style="width: 5%; text-align: center" filterBy="#{ot.zona}" filterStyle="width:80%" filterMatchMode="equals">
+                                <h:outputText value="#{ot.zona}"/>
+                            </p:column>
+                            <p:column headerText="Sector" style="width: 5%; text-align: center" filterBy="#{ot.sector}" filterStyle="width:80%" filterMatchMode="equals">
+                                <h:outputText value="#{ot.sector}"/>
+                            </p:column>
+                            <p:column headerText="Mz" style="width: 5%; text-align: center" filterBy="#{ot.mz}" filterStyle="width:80%" filterMatchMode="equals">
+                                <h:outputText value="#{ot.mz}"/>
+                            </p:column>
+                            <p:column headerText="Responsable" style="width: 15%; text-align: left" filterBy="#{ot.responsable.usuario}" filterStyle="width:80%">
+                                <h:outputText value="#{ot.responsable.usuario}"/>
+                            </p:column>
+                            <p:column headerText="Supervisor" style="width: 15%; text-align: left">
+                                <h:outputText value="#{ot.supervisor.usuario}"/>
+                            </p:column>
+                            <p:column headerText="Estado" style="width: 5%; text-align: center" sortBy="#{ot.estadoOt}">
+                                <h:outputText value="#{ot.estadoOt}"/>
+                            </p:column>
+                            <p:column headerText="Acciones" style="width: 8%; text-align: center">
+                                <p:commandLink id="btnVer" actionListener="#{ordenes.ver(ot)}" update=":frmNuevo" oncomplete="PF('dlgNuevo').show()">
+                                    <i class="fa fa-fw fa-folder" style="font-size: 20px;"></i>
+                                </p:commandLink>
+                                <p:commandLink id="btnImprimir" actionListener="#{ordenes.printOrdenTrabajo('pdf',ot)}" >
+                                    <i class="fa fa-fw fa-file-pdf-o" style="font-size: 20px;"></i>
+                                </p:commandLink>
+                                <p:commandLink id="btnEliminar" actionListener="#{ordenes.eliminarOrden(ot)}" update="frmOrdenes" >
+                                    <p:confirm message="Esta seguro se elimnar la orden de trabajo?" />
+                                    <i class="fa fa-fw fa-trash-o" style="font-size: 20px; color: red;"></i>
+                                </p:commandLink>
+                            </p:column>
+                        </p:dataTable>
+                    </p:tab>
+                    <p:tab title="Reportes" >
+                        <br/>
+                        <center>
+                            <p:panelGrid columns="3" styleClass="ui-panelgrid-blank">
+                                <h:panelGroup>
+                                    <p:fieldset legend="Cronograma de Ordenes Generadas" >
+                                        <p:panelGrid columns="3" styleClass="ui-panelgrid-blank">
+                                            <h:panelGroup>
+                                                <p:outputLabel value="Fecha Desde: *" style="font-weight: bold"/><br/>
+                                                <p:calendar value="#{ordenes.fechaDesde1}" pattern="dd/MM/yyyy"/>
+                                            </h:panelGroup>
+                                            <h:panelGroup>
+                                                <p:outputLabel value="Fecha Hasta: *" style="font-weight: bold"/><br/>
+                                                <p:calendar value="#{ordenes.fechaHasta1}" pattern="dd/MM/yyyy"/>
+                                            </h:panelGroup>
+                                            <h:panelGroup>
+                                                <p:outputLabel value="Responsable: *" style="font-weight: bold"/><br/>
+                                                <p:selectOneMenu id="responsable1" value="#{ordenes.responsable1}" style="width: 100%" converter="#{utilConverter}" filter="true" filterMatchMode="contains" var="fr">
+                                                    <f:selectItem itemLabel="Elija el responsable" itemValue="#{null}"/>
+                                                    <f:selectItems value="#{ordenes.usuarios}" var="resp" itemLabel="#{resp.usuario}" itemValue="#{resp}"/>
+                                                    <p:column>
+                                                        <h:outputText value="#{fr.usuario}"/>
+                                                    </p:column>
+                                                </p:selectOneMenu>
+                                            </h:panelGroup>
+                                        </p:panelGrid>
+                                        <br/>
+                                        <center>
+                                            <p:commandButton value="PDF" icon="fa fa-file-pdf-o" actionListener="#{ordenes.printReport('C','pdf')}" styleClass="btnStyle" process="@form" style="width: 45%"/> <p:spacer width="10px"/>
+                                            <p:commandButton value="EXCEL" icon="fa fa-file-excel-o" actionListener="#{ordenes.printReport('C','xlsx')}" styleClass="btnStyle" process="@form" style="width: 45%"/>
+                                        </center>
+                                        <br/>
+                                    </p:fieldset>
+                                </h:panelGroup>
+                                <h:panelGroup>
+                                    <p:fieldset legend="Ordenes de Trabajo" >
+                                        <p:panelGrid columns="3" styleClass="ui-panelgrid-blank">
+                                            <h:panelGroup>
+                                                <p:outputLabel value="Fecha Desde: *" style="font-weight: bold"/><br/>
+                                                <p:calendar value="#{ordenes.fechaDesde2}" pattern="dd/MM/yyyy"/>
+                                            </h:panelGroup>
+                                            <h:panelGroup>
+                                                <p:outputLabel value="Fecha Hasta: *" style="font-weight: bold"/><br/>
+                                                <p:calendar value="#{ordenes.fechaHasta2}" pattern="dd/MM/yyyy"/>
+                                            </h:panelGroup>
+                                            <h:panelGroup>
+                                                <p:outputLabel value="Responsable: *" style="font-weight: bold"/><br/>
+                                                <p:selectOneMenu id="responsable2" value="#{ordenes.responsable2}" style="width: 100%" converter="#{utilConverter}" filter="true" filterMatchMode="contains" var="fr">
+                                                    <f:selectItem itemLabel="Elija el responsable" itemValue="#{null}"/>
+                                                    <f:selectItems value="#{ordenes.usuarios}" var="resp" itemLabel="#{resp.usuario}" itemValue="#{resp}"/>
+                                                    <p:column>
+                                                        <h:outputText value="#{fr.usuario}"/>
+                                                    </p:column>
+                                                </p:selectOneMenu>
+                                            </h:panelGroup>
+                                        </p:panelGrid>
+                                        <br/>
+                                        <center>
+                                            <p:commandButton value="PDF" icon="fa fa-file-pdf-o" actionListener="#{ordenes.printReport('OT','pdf')}" styleClass="btnStyle" process="@form" style="width: 45%"/> <p:spacer width="10px"/>
+                                            <p:commandButton value="EXCEL" icon="fa fa-file-excel-o" actionListener="#{ordenes.printReport('OT','xlsx')}" styleClass="btnStyle" process="@form" style="width: 45%"/>
+                                        </center>
+                                        <br/>
+                                    </p:fieldset>
+                                </h:panelGroup>
+                                <h:panelGroup>
+                                    <p:fieldset legend="Ordenes de Trabajo Ubicaciones" >
+                                        <p:panelGrid columns="4" styleClass="ui-panelgrid-blank">
+                                            <h:panelGroup>
+                                                <p:outputLabel value="Fecha Desde: *" style="font-weight: bold"/><br/>
+                                                <p:calendar value="#{ordenes.fechaDesde3}" pattern="dd/MM/yyyy"/>
+                                            </h:panelGroup>
+                                            <h:panelGroup>
+                                                <p:outputLabel value="Fecha Hasta: *" style="font-weight: bold"/><br/>
+                                                <p:calendar value="#{ordenes.fechaHasta3}" pattern="dd/MM/yyyy"/>
+                                            </h:panelGroup>
+                                            <h:panelGroup>
+                                                <p:outputLabel value="Responsable: *" style="font-weight: bold"/><br/>
+                                                <p:selectOneMenu id="responsable3" value="#{ordenes.responsable3}" style="width: 100%" converter="#{utilConverter}" filter="true" filterMatchMode="contains" var="fr">
+                                                    <f:selectItem itemLabel="Elija el responsable" itemValue="#{null}"/>
+                                                    <f:selectItems value="#{ordenes.usuarios}" var="resp" itemLabel="#{resp.usuario}" itemValue="#{resp}"/>
+                                                    <p:column>
+                                                        <h:outputText value="#{fr.usuario}"/>
+                                                    </p:column>
+                                                </p:selectOneMenu>
+                                            </h:panelGroup>
+                                            <h:panelGroup>
+                                                <p:outputLabel value="Distancia: *" style="font-weight: bold"/><br/>
+                                                <p:inputText value="#{ordenes.distancia}" />
+                                            </h:panelGroup>
+                                        </p:panelGrid>
+                                        <br/>
+                                        <center>
+                                            <p:commandButton value="PDF" icon="fa fa-file-pdf-o" actionListener="#{ordenes.printReport('OU','pdf')}" styleClass="btnStyle" process="@form" style="width: 45%"/> <p:spacer width="10px"/>
+                                            <p:commandButton value="EXCEL" icon="fa fa-file-excel-o" actionListener="#{ordenes.printReport('OU','xlsx')}" styleClass="btnStyle" process="@form" style="width: 45%"/>
+                                        </center>
+                                        <br/>
+                                    </p:fieldset>
+                                </h:panelGroup>
+                                <br/>
+                            </p:panelGrid>
+                        </center>
+                    </p:tab>
+                </p:tabView>
+            </h:form>
+        </div>
+
+        <p:dialog id="dlgNuevo" widgetVar="dlgNuevo" header="Emisión de ordenes" height="365" appendTo="@(body)"
+                  modal="true" width="65%" closable="true" closeOnEscape="true">
+            <h:form id="frmNuevo">
+                <p:messages  showDetail="true" closable="true"/>
+                <div class="ui-g">
+                    <div class="ui-g-6">
+                        <p:panelGrid columns="2" layout="grid" class="ui-panelgrid-blank">
+                            <h:panelGroup>
+                                <h:outputText value="Número de Trámite" class="FontBold"/><br/>
+                                <p:inputText value="#{ordenes.orden.numTramite}"/>
+                            </h:panelGroup>
+                        </p:panelGrid>
+                        <br/>
+                        <p:panelGrid columns="4" layout="grid" class="ui-panelgrid-blank">
+                            <h:outputText value="Fecha Inicio" class="FontBold"/>
+                            <p:calendar id="inicio" value="#{ordenes.orden.fecIni}" pattern="dd/MM/yyyy" />
+                            <h:outputText value="Fecha Fin" class="FontBold"/>
+                            <p:calendar id="fin" value="#{ordenes.orden.fecFin}" pattern="dd/MM/yyyy"/>
+                            <h:outputText value="Responsable" class="FontBold"/>
+                            <p:selectOneMenu id="responsables" value="#{ordenes.orden.responsable}" style="width: 100%" converter="#{utilConverter}" filter="true" filterMatchMode="contains" var="fr">
+                                <!--<p:ajax update="frmOrdUsr" listener="#{ordenes.verOrdenesInterviniente()}" oncomplete="PF('dlgOrdUsr').show()"/>-->
+                                <f:selectItem itemLabel="Elija el responsable" itemValue="#{null}"/>
+                                <f:selectItems value="#{ordenes.usuarios}" var="resp" itemLabel="#{resp.usuario}" itemValue="#{resp}"/>
+                                <p:column>
+                                    <h:outputText value="#{fr.usuario}"/>
+                                </p:column>
+                            </p:selectOneMenu>
+                            <h:outputText value="Responsable Auxiliar" class="FontBold"/>
+                            <p:selectOneMenu id="responsableAux" value="#{ordenes.orden.responsableAux}" style="width: 100%" converter="#{utilConverter}" filter="true" filterMatchMode="contains" var="fr">
+                                <f:selectItem itemLabel="Elija el responsable" itemValue="#{null}"/>
+                                <f:selectItems value="#{ordenes.usuarios}" var="resp" itemLabel="#{resp.usuario}" itemValue="#{resp}"/>
+                                <p:column>
+                                    <h:outputText value="#{fr.usuario}"/>
+                                </p:column>
+                            </p:selectOneMenu>
+                            <h:outputText value="* Parroquia" class="FontBold"/>
+                            <p:selectOneMenu id="parroquias" value="#{ordenes.orden.parroquia}" style="width: 100%" converter="#{utilConverter}" filter="true" filterMatchMode="contains" var="fr1">
+                                <f:selectItem itemLabel="Elija la parroquia" itemValue="#{null}"/>
+                                <f:selectItems value="#{ordenes.parroquias}" var="resp1" itemLabel="#{resp1.descripcion} (#{resp1.codNac})" itemValue="#{resp1}"/>
+                                <p:column>
+                                    <h:outputText value="#{fr1.descripcion} (#{fr1.codNac})"/>
+                                </p:column>
+                            </p:selectOneMenu>
+                            <h:outputText value="* Zona" class="FontBold"/>
+                            <p:inputText id="zona" value="#{ordenes.zona}" maxlength="6" readonly="#{ordenes.orden.id != null}" onkeypress="return isNumber(event)"/>
+                            <h:outputText value="* Sector" class="FontBold"/>
+                            <p:inputText id="sector" value="#{ordenes.sector}" maxlength="6" readonly="#{ordenes.orden.id != null}" onkeypress="return isNumber(event)"/>
+                            <h:outputText value="* Mz" class="FontBold"/>
+                            <p:inputText id="mz" value="#{ordenes.manzana}" maxlength="6" readonly="#{ordenes.orden.id != null}" onkeypress="return isNumber(event)"/>
+                        </p:panelGrid>
+                        <br/>
+                        <center>
+                            <p:commandButton id="btnBuscarPredios" value="Agregar Predios" actionListener="#{ordenes.buscar()}"
+                                             update="dtPredios" rendered="#{ordenes.orden.id==null}"  icon="ui-icon-plus"/>
+                        </center>
+                        <p:fieldset legend="Datos Adicionales" >
+                            <p:panelGrid columns="2" layout="grid" class="ui-panelgrid-blank">
+                                <h:panelGroup>
+                                    <h:outputText value="Observaciones" class="FontBold"/><br/>
+                                    <p:inputTextarea value="#{ordenes.orden.observacion}" rows="3"/>
+                                </h:panelGroup>
+                                <h:panelGroup>
+                                    <h:outputText value="Actividades" class="FontBold"/><br/>
+                                    <p:inputTextarea value="#{ordenes.orden.actividades}" rows="3"/>
+                                </h:panelGroup>
+                            </p:panelGrid>
+                        </p:fieldset>
+                    </div>
+                    <div class="ui-g-6">
+                        <p:dataTable id="dtPredios" var="pt" value="#{ordenes.predios}" lazy="true" paginator="true" rows="8" rowsPerPageTemplate="8,15,20,50,100" widgetVar="preds"
+                                     paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}" filterEvent="enter"
+                                     selection="#{ordenes.spredios}" rowKey="#{pt.id}" paginatorPosition="top" pageLinks="5"
+                                     emptyMessage="Elija una urbanizacion para listar los predios respectivos" rendered="#{ordenes.orden.id==null}"
+                                     paginatorAlwaysVisible="false" scrollHeight="200" scrollable="true">
+                            <p:column selectionMode="multiple" style="width: 5%; text-align: center"/>
+                            <p:column headerText="Predio" style="width: 15%" filterBy="#{pt.numPredio}" filterMatchMode="equals">
+                                <h:outputText value="#{pt.numPredio}"/>
+                            </p:column>
+                            <p:column headerText="Cod. catastral" style="text-align: center; padding-left: 5px; padding-right: 5px; width: 40%"
+                                      filterBy="#{pt.claveCat}" filterMatchMode="contains" sortBy="#{pt.claveCat}">
+                                <h:outputText value="#{pt.claveCat}"  />
+                            </p:column>
+                            <p:column headerText="Cod. Anterior" style="text-align: center; width: 40%" filterBy="#{pt.predialant}" filterMatchMode="equals">
+                                <h:outputText value="#{pt.predialant}"/>
+                            </p:column>
+                        </p:dataTable>
+                        <p:dataTable id="dtDetOrdenes" value="#{ordenes.orden.ordenDetCollection}" var="d" paginator="true" rows="10" rowsPerPageTemplate="10,15,20" paginatorPosition="top"
+                                     paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                     emptyMessage="No tiene ordenes pendientes" rendered="#{ordenes.orden.id!=null}">
+                            <p:column headerText="# Orden" style="width: 10%">
+                                <h:outputText value="#{d.orden.numOrden}"/>
+                            </p:column>
+                            <p:column headerText="Predio" filterBy="#{d.numPredio}" filterMatchMode="exact" style="width: 22%">
+                                <h:outputText value="#{d.numPredio}"/>
+                            </p:column>
+                            <p:column headerText="Clave Catastral" filterBy="#{d.predio.claveCat}" filterMatchMode="exact" style="width: 45%">
+                                <h:outputText value="#{d.predio.claveCat}"/>
+                            </p:column>
+                            <p:column headerText="Fecha" style="width: 15%">
+                                <h:outputText value="#{d.orden.fecCre}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="Estado" style="width: 8%">
+                                <h:outputText value="#{d.estadoDet}"/>
+                            </p:column>
+                        </p:dataTable>
+                    </div>
+                </div>
+                <br/>
+                <div align="center">
+                    <p:commandButton id="btnGenerar" value="Generar Orden" style="height: 30px" actionListener="#{ordenes.selecPredios()}"
+                                     rendered="#{ordenes.orden.id==null}" icon="fa fa-save"/>
+                    <p:commandButton id="btnReasignar" value="Reasignar" actionListener="#{ordenes.reasignar()}" update="frmOrdenes"
+                                     rendered="#{ordenes.orden.id!=null}" oncomplete="PF('dlgNuevo').hide()" icon="ui-icon-repeat"/>
+                </div>
+            </h:form>
+        </p:dialog>
+
+        <p:dialog id="dlgOrdUsr" widgetVar="dlgOrdUsr" header="Seleccione un predio del listado" appendTo="@(body)" modal="true" width="75%" height="450px" closable="true" closeOnEscape="true">
+            <h:form id="frmOrdUsr">
+                <p:panel id="pDetalle" header="Detalle de ordenes asignadas">
+                    <p:dataTable id="dtDetOrdenes" value="#{ordenes.pendientes}" var="d" paginator="true" rows="10" rowsPerPageTemplate="15,20" paginatorPosition="top"
+                                 paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}" emptyMessage="No tiene ordenes pendientes">
+                        <p:column headerText="# Orden" style="width: 10%">
+                            <h:outputText value="#{d.orden.numOrden}"/>
+                        </p:column>
+                        <p:column headerText="Predio" filterBy="#{d.numPredio}" filterMatchMode="exact">
+                            <h:outputText value="#{d.numPredio}"/>
+                        </p:column>
+                        <p:column headerText="Fecha">
+                            <h:outputText value="#{d.orden.fecCre}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+                        </p:column>
+                        <p:column headerText="Observaciones">
+                            <h:outputText value="#{d.observaciones}"/>
+                        </p:column>
+                        <p:column headerText="Estado">
+                            <h:outputText value="#{d.estadoDet}"/>
+                        </p:column>
+                    </p:dataTable>
+                </p:panel>
+            </h:form>
+        </p:dialog>
+    </ui:define>
+</ui:composition>
+

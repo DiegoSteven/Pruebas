@@ -1,0 +1,19 @@
+/* Error: Undefined variable.
+ *     ,
+ * 389 |         color: $primaryDarkColor !important;
+ *     |                ^^^^^^^^^^^^^^^^^
+ *     '
+ *   src\main\webapp\resources\sass\layout\_utils.scss 389:16                   @import
+ *   src\main\webapp\resources\sass\layout\_layout.scss 4:9                     @import
+ *   src\main\webapp\resources\barcelona-layout\css\layout-dark-blue.scss 16:9  root stylesheet */
+
+body::before {
+  font-family: "Source Code Pro", "SF Mono", Monaco, Inconsolata, "Fira Mono",
+      "Droid Sans Mono", monospace, monospace;
+  white-space: pre;
+  display: block;
+  padding: 1em;
+  margin-bottom: 1em;
+  border-bottom: 2px solid black;
+  content: "Error: Undefined variable.\a     \2577 \a 389 \2502          color: $primaryDarkColor !important;\d\a     \2502                 ^^^^^^^^^^^^^^^^^\a     \2575 \a   src\\main\\webapp\\resources\\sass\\layout\\_utils.scss 389:16                   @import\a   src\\main\\webapp\\resources\\sass\\layout\\_layout.scss 4:9                     @import\a   src\\main\\webapp\\resources\\barcelona-layout\\css\\layout-dark-blue.scss 16:9  root stylesheet";
+}

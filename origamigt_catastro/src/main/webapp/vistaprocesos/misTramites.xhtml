@@ -1,0 +1,157 @@
+<ui:composition
+    xmlns="http://www.w3.org/1999/xhtml"
+    template="/WEB-INF/template/template.xhtml"
+    xmlns:f="jakarta.faces.core"
+    xmlns:h="jakarta.faces.html"
+    xmlns:ui="jakarta.faces.facelets"
+    xmlns:p="primefaces"
+    xmlns:pe="primefaces.extensions"
+    xmlns:dialog="jakarta.faces.composite/dialog">
+    <ui:define name="metadata"> </ui:define>
+    <ui:define name="title">Mis Trámites</ui:define>
+    <ui:param name="tittle" value="Mis Trámites" />
+    <ui:define name="content">
+
+        <h:form id="mainForm"><br/> <br/>
+            <p:remoteCommand actionListener="#{misTramites.filtrar(1)}" name="finalizado" update="mainForm:dtTramites"/>
+            <p:remoteCommand actionListener="#{misTramites.filtrar(2)}" name="eliminados" update="mainForm:dtTramites"  />
+            <p:remoteCommand actionListener="#{misTramites.filtrar(3)}" name="pendientes" update="mainForm:dtTramites"  />
+            <p:remoteCommand actionListener="#{misTramites.filtrar(4)}" name="todos" update="mainForm:dtTramites" />
+            <div class="ui-inputgroup" style="margin-bottom: 20px">
+                <p:spacer width="5" />
+                <div class="estado-finalizado" style="cursor: pointer;border: 0.5px solid gray;border-radius: 5px; width: 65px;" onclick="finalizado();">
+                    <h:outputLabel value="FINALIZADO" style="margin-top: 5px !important; padding-left: 3px; height: 100%;display: block;" />
+                </div>
+                <p:spacer width="5" />
+                <div class="estado-eliminado" style="cursor: pointer;border: 0.5px solid gray;border-radius: 5px; width: 60px;" onclick="eliminados();">
+                    <h:outputLabel value="ELIMINADO" style="margin-top: 5px !important; padding-left: 2px; height: 100%;display: block;" />
+                </div>
+                <p:spacer width="5" />
+                <div class="estado-pendiente" style="cursor: pointer;border: 0.5px solid gray;border-radius: 5px; width: 70px;" onclick="pendientes();">
+                    <h:outputLabel value="PENDIENTE" style="margin-top: 5px !important; padding-left: 6px; height: 100%;display: block;" />
+                </div>
+                <p:spacer width="5" />
+                <div style="cursor: pointer;border: 0.5px solid gray;border-radius: 5px; width: 60px;" onclick="todos();">
+                    <h:outputLabel value="TODOS" style="margin-top: 5px !important; padding-left: 10px; height: 100%;display: block;" /></div>
+            </div>
+            <br/><br/>
+            <p:dataTable id="dtTramites" reflow="true" paginator="true" lazy="true" rows="20" rowsPerPageTemplate="20,50,100"
+                         paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         value="#{misTramites.tramitesLazy}" var="tra" emptyMessage="No se encontró ningún Item." paginatorPosition="bottom" paginatorAlwaysVisible="false"
+                         rowStyleClass="#{tra.estado.toUpperCase() == 'FINALIZADO'? 'estado-finalizado' : (tra.estado.toUpperCase() eq 'ELIMINADO' ? 'estado-eliminado':(tra.estado.toUpperCase() eq 'PENDIENTE' ? 'estado-pendiente':'estado-pendiente')) }" >
+                <p:column headerText="Num. Seguimiento" style="text-align: center; width: 10%;" filterBy="#{tra.id}" sortBy="#{tra.id}" filterMatchMode="contains" >
+                    <p:outputLabel value="#{tra.id}"/>
+                </p:column>
+                <p:column headerText="Num. Trámite" style="text-align: center;; width: 12%;" filterBy="#{tra.carpetaRep}" sortBy="#{tra.carpetaRep}" filterMatchMode="contains">
+                    <p:outputLabel value="#{tra.carpetaRep}" style="text-transform: uppercase"/>
+                </p:column>
+                <p:column headerText="Tipo Trámite" style="text-align: center;" sortBy="#{tra.tipoTramite.descripcion}" filterBy="#{tra.tipoTramite.descripcion}" filterMatchMode="contains">
+                    <p:outputLabel value="#{tra.tipoTramite.descripcion}" style="text-transform: uppercase"/>
+                </p:column>
+                <p:column headerText="Fecha Inicio" style="text-align: center;; width: 11%;">
+                    <p:outputLabel value="#{tra.fecha}"/>
+                </p:column>
+                <p:column headerText="Estado" style="text-align: center;; width: 8%;" filterBy="#{tra.estado}" filterMatchMode="contains">
+                    <p:outputLabel value="#{tra.estado}" style="text-transform: uppercase"/>
+                </p:column>
+                <p:column headerText="Información" style="text-align: center;; width: 5%;">
+                    <p:commandLink title="Ver" actionListener="#{misTramites.visualizarDatos(tra)}" update="dlgdatos" >
+                        <i class="fa fa-folder-open" style="font-size: 1.5em;"  />
+                    </p:commandLink>
+                </p:column>
+
+            </p:dataTable>
+        </h:form>
+
+        <p:dialog id="dlgdatos" header="Información - #{misTramites.ht.carpetaRep}" widgetVar="datosTramite" height="270" width="50%" resizable="false" closeOnEscape="true" modal="true" responsive="true">
+            <h:form id="formTramite">
+                <p:tabView dynamic="true" >
+                    <p:tab title="Informaci&#243;n" titletip="">
+                        <h:panelGrid id="pnlDatosTramite" style="width: 100%" columns="2" cellspacing="3" cellpadding="5" >
+                            <p:outputLabel value="Fecha Ingreso: " style="font-weight: bold; font-size: 14px;" />
+                            #{misTramites.ht.fecha}
+
+                            <p:outputLabel value="# Seguimiento " style="font-weight: bold; font-size: 14px;" />
+                            #{misTramites.ht.id}
+
+                            <p:outputLabel value="Tipo Trámite: " style="font-weight: bold; font-size: 14px;" />
+                            #{misTramites.ht.tipoTramiteNombre}
+
+                            <p:outputLabel value="Número Liquidación: " style="font-weight: bold; font-size: 14px;" />
+                            #{misTramites.ht.numLiquidacion}
+
+                            <p:outputLabel value="Correos: " style="font-weight: bold; font-size: 14px;" />
+                            #{misTramites.ht.correos}
+
+                            <p:outputLabel value="Teléfono: " style="font-weight: bold; font-size: 14px;" />
+                            #{misTramites.ht.telefonos}
+
+                        </h:panelGrid>
+                    </p:tab>
+                    <p:tab title="Observaciones" titletip=""><br/>
+                        <p:dataTable value="#{misTramites.ht.observacionesCollection}" var="sInfo" scrollable="true" paginator="true" 
+                                     paginatorPosition="top" scrollHeight="250" >
+                            <p:column headerText="Usuario" width="15%">
+                                <p:outputLabel value="#{sInfo.userCre}"/>
+                            </p:column>
+                            <p:column headerText="Tarea"  width="30%">
+                                <p:outputLabel value="#{sInfo.tarea}"/>
+                            </p:column>
+                            <p:column headerText="Observaciones">
+                                <p:outputLabel value="#{sInfo.observacion}" rendered="#{!sInfo.tarea.startsWith('Documento')}"/>
+                                <p:panelGrid styleClass="ui-panelgrid-blank" columns="4" rendered="#{sInfo.tarea.startsWith('Documento') and !userSession.roles.contains(99)}">
+                                    <p:outputLabel value="VER:"/>
+                                    <p:commandLink actionListener="#{misTramites.showDocument(sInfo.observacion)}">
+                                        <i class="fa fa-eye" style="font-size: 1.3em; margin-right: 4px; color: red;"></i>
+                                    </p:commandLink>
+                                    <p:outputLabel value="DESCARGAR:"/>
+                                    <p:commandLink actionListener="#{misTramites.descargarDocumento(sInfo.observacion)}">
+                                        <i class="fa fa-download" style="font-size: 1.3em; margin-right: 4px; color: red;"></i>
+                                    </p:commandLink>
+                                </p:panelGrid>
+                            </p:column>
+                            <p:column headerText="Fecha" width="18%">
+                                <p:outputLabel value="#{sInfo.fecCre}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy HH:mm"/>
+                                </p:outputLabel>
+                            </p:column>
+                        </p:dataTable>
+                    </p:tab>
+                    <p:tab title="Tareas" titletip=""><br/>
+                        <p:dataTable value="#{misTramites.task}" var="task" scrollable="true" paginator="true" paginatorPosition="top" scrollRows="8" scrollHeight="250" rows="5">
+                            <p:column headerText="Tarea" width="50%">
+                                <p:outputLabel value="#{task.name}"/>
+                            </p:column>
+                            <p:column headerText="Asignado a" >
+                                <p:outputLabel value="#{task.assignee}" rendered="#{task.assignee ne null}"/>
+                                <p:dataList value="#{solicitudServicioConsulta.getAssignee(task.id)}" var="asig" type="ordered" emptyMessage="Sin Asignación" rendered="#{task.assignee eq null}" >
+                                    #{asig.userId}
+                                </p:dataList>
+                            </p:column>
+                            <p:column headerText="Inicio" width="15%">
+                                <p:outputLabel value="#{task.startTime}" >
+                                    <f:convertDateTime pattern="dd/MM/YYYY"/>
+                                </p:outputLabel>
+                            </p:column>
+                            <p:column headerText="Fin" width="15%">
+                                <p:outputLabel value="#{task.endTime}">
+                                    <f:convertDateTime pattern="dd/MM/YYYY"/>
+                                </p:outputLabel>
+                            </p:column>
+                        </p:dataTable>
+                    </p:tab>
+                    <p:tab title="Flujo">
+                        <p:graphicImage value="#{solicitudServicioConsulta.imageProcessInstance}" stream="false" width="100%"  />
+                    </p:tab>
+                    <p:tab title="Documentos" titletip="">
+                        <dialog:detalleArchivosAct archivos="#{misTramites.documentos}" />
+                    </p:tab>
+                </p:tabView>
+                <br/>
+                <center>
+                    <p:commandButton value="Aceptar" oncomplete="PF('datosTramite').hide();" styleClass="btnStyle" icon="fa fa-floppy-o" />
+                </center>
+            </h:form>
+        </p:dialog>
+    </ui:define>
+</ui:composition>

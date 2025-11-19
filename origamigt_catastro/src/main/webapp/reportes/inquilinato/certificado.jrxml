@@ -1,0 +1,333 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="certificado" language="groovy" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="ac95c22d-b2d1-4821-b814-824fa8e10075">
+	<property name="ireport.zoom" value="1.3310000000000006"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="152"/>
+	<style name="timeBold" fontName="Times New Roman" fontSize="14" isBold="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Times-Bold"/>
+	<style name="timeNormal" fontName="Times New Roman" fontSize="14" isBold="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Times-Roman"/>
+	<style name="style1" hAlign="Left" vAlign="Top"/>
+	<parameter name="LOGO" class="java.lang.String"/>
+	<parameter name="TITULO" class="java.lang.String"/>
+	<parameter name="LOGO_1" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[]]></parameterDescription>
+		<defaultValueExpression><![CDATA["C:\\Users\\SUPERGOLD\\Documents\\NetBeansProjects\\main-reportes\\trunk\\src\\main\\resources\\reportes\\"]]></defaultValueExpression>
+	</parameter>
+	<parameter name="id_inquilinato" class="java.lang.Long"/>
+	<parameter name="FUNCIONARIO" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[select p.area_solar,p.area_declarada_const,p.avaluo_municipal,p.nombre_urb,p.calle,p.calle_s,p.numero_vivienda,inqdet.nivel_construccion, inqdet.numero_bloque,inqdet.area_construccion_arrendada,inqdet.observacion,inqdet.area_terreno_arrendada,inqdet.valor_arriendo,
+inq.codigo,inq.fecha,p.clave_cat,p.nombre_urb,
+pp.ciu_Ced_ruc,pp.nombres_completos,pp.celular,pp.correo,
+serv.tiene_agua_potable,serv.tiene_internet,serv.tiene_electricidad,
+serv.alumbrado,serv.tiene_alcantarillado,serv.tpublico,
+inqdet.nombre_completo_inquilino,inqdet.cedula_inquilino,
+inqdet.nacionalidad_inquilino
+from sgm_app.inquilinato_cabecera as inq
+inner join sgm_app.inquilinato_detalle as inqdet on inq.id=inqdet.inquilinato_cabecera
+inner join sgm_app.cat_predio as p on p.id=inq.predio
+inner join sgm_app.cat_predio_s6 as serv on serv.predio=p.id
+inner join sgm_app.cat_predio_propietario as pp on pp.predio=inq.predio
+where inqdet.id in ($P{id_inquilinato}) and pp.estado='A'and pp.tipo=60]]>
+	</queryString>
+	<field name="area_solar" class="java.math.BigDecimal"/>
+	<field name="area_declarada_const" class="java.math.BigDecimal"/>
+	<field name="avaluo_municipal" class="java.math.BigDecimal"/>
+	<field name="nombre_urb" class="java.lang.String"/>
+	<field name="calle" class="java.lang.String"/>
+	<field name="calle_s" class="java.lang.String"/>
+	<field name="numero_vivienda" class="java.lang.String"/>
+	<field name="nivel_construccion" class="java.lang.Long"/>
+	<field name="numero_bloque" class="java.lang.Long"/>
+	<field name="area_construccion_arrendada" class="java.math.BigDecimal"/>
+	<field name="observacion" class="java.lang.String"/>
+	<field name="area_terreno_arrendada" class="java.math.BigDecimal"/>
+	<field name="valor_arriendo" class="java.math.BigDecimal"/>
+	<field name="codigo" class="java.lang.String"/>
+	<field name="fecha" class="java.sql.Timestamp"/>
+	<field name="clave_cat" class="java.lang.String"/>
+	<field name="ciu_ced_ruc" class="java.lang.String"/>
+	<field name="nombres_completos" class="java.lang.String"/>
+	<field name="celular" class="java.lang.String"/>
+	<field name="correo" class="java.lang.String"/>
+	<field name="tiene_agua_potable" class="java.lang.Boolean"/>
+	<field name="tiene_internet" class="java.lang.Boolean"/>
+	<field name="tiene_electricidad" class="java.lang.Boolean"/>
+	<field name="alumbrado" class="java.lang.Boolean"/>
+	<field name="tiene_alcantarillado" class="java.lang.Boolean"/>
+	<field name="tpublico" class="java.lang.Boolean"/>
+	<field name="nombre_completo_inquilino" class="java.lang.String"/>
+	<field name="cedula_inquilino" class="java.lang.String"/>
+	<field name="nacionalidad_inquilino" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="100" splitType="Stretch">
+			<subreport>
+				<reportElement x="0" y="0" width="555" height="100" uuid="05bad770-a82f-4f08-98c3-61309a4727a7"/>
+				<subreportParameter name="SUB_TITLE">
+					<subreportParameterExpression><![CDATA[$P{TITULO}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="LOGO">
+					<subreportParameterExpression><![CDATA[$P{LOGO}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="LOGO_1">
+					<subreportParameterExpression><![CDATA[$P{LOGO_1}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "titleReporte2.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="51" splitType="Stretch">
+			<staticText>
+				<reportElement style="timeBold" x="0" y="0" width="555" height="51" uuid="17237cb9-bde6-4265-939c-183e37ca423f"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[SOLICITUD DE INSCRIPCIÓN DE ARRENDAMIENTO]]></text>
+			</staticText>
+		</band>
+	</pageHeader>
+	<columnHeader>
+		<band height="40" splitType="Stretch">
+			<staticText>
+				<reportElement style="timeBold" x="0" y="0" width="149" height="20" uuid="de6e8bcb-4c67-46d8-94e5-4f8b374bd3a8"/>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[Nombre del propietario:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="timeBold" x="0" y="20" width="149" height="20" uuid="974e5a98-ce78-41d9-8c12-96382a83af26"/>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[Calle:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="timeBold" x="266" y="20" width="31" height="20" uuid="2c321e9c-9170-4fac-892a-4a209d51a1ad"/>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[No:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="timeBold" x="364" y="0" width="53" height="20" uuid="d8c3f9ef-eb34-4405-895e-8978d5786e63"/>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[C.I.:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="timeBold" x="364" y="20" width="53" height="20" uuid="8a1f6b4f-edce-49fa-a4c8-1fe675cdd683"/>
+				<textElement verticalAlignment="Middle"/>
+				<text><![CDATA[Clave:]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="149" y="0" width="215" height="20" uuid="8145dbcd-796c-4eaf-b38c-2468819672a5"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{nombres_completos}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="149" y="20" width="117" height="20" uuid="f0548cea-36d1-458a-adc8-f36a0462ab50"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{calle}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="297" y="20" width="67" height="20" uuid="92829aa1-b463-45d3-8219-613d5cbb695b"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{numero_vivienda}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="417" y="0" width="138" height="20" uuid="319afeb4-1c37-4e70-8ac3-e23bbd59ea24"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{ciu_ced_ruc}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="417" y="20" width="138" height="20" uuid="9fa57228-6b92-489b-af06-2f41038d8fbe"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{clave_cat}]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnHeader>
+	<summary>
+		<band height="397" splitType="Stretch">
+			<staticText>
+				<reportElement style="timeBold" x="0" y="0" width="555" height="58" uuid="297946fa-9a44-4054-b1ac-ac3b9f8c3066"/>
+				<textElement textAlignment="Center" verticalAlignment="Bottom"/>
+				<text><![CDATA[ELEMENTOS FÍSICOS DE TODO EL INMUEBLE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="76" width="68" height="20" uuid="3b20e021-e2b1-4ce0-92c7-6b216404194f"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[No. Pisos]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="68" y="76" width="68" height="20" uuid="935bad2a-24de-4509-9c0e-b70622dae64d"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Area Solar]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="136" y="76" width="68" height="20" uuid="ab4feb16-794a-4fcb-a605-31984f5ec318"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Area Construccion]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="204" y="76" width="68" height="20" uuid="248b09a4-1ce6-4eef-8810-56175d39fd70"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Avaluo Comercial]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="272" y="76" width="68" height="20" uuid="8510ac18-12ad-4531-b89b-3e686645967c"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Impuestos]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="340" y="76" width="68" height="20" uuid="fdf4cc71-3914-4fdd-bb4a-c4eeaa6a6267"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[No. Piezas]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="408" y="76" width="68" height="20" uuid="888d4d26-b7a8-4e49-837b-981e1503d413"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[S.M]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="476" y="76" width="79" height="20" uuid="7db6fbad-8398-46f9-96c0-900f3c54e736"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="9" isBold="true"/>
+				</textElement>
+				<text><![CDATA[AA.PP]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="68" y="96" width="68" height="20" uuid="67aa56bf-2b25-4c6b-a9fb-e54dc046b20f"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{area_solar}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="136" y="96" width="68" height="20" uuid="ea1dfdf1-284f-4537-b7ec-3eb059cbb9dc"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{area_declarada_const}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="204" y="96" width="68" height="20" uuid="7b943521-8949-451f-a5bb-9a0f6c093831"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="1.0"/>
+					<bottomPen lineWidth="1.0"/>
+					<rightPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{avaluo_municipal}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement style="timeBold" x="0" y="116" width="555" height="58" uuid="6cc5bbaa-c840-40ce-8f40-59fd00ff1a07"/>
+				<textElement textAlignment="Center" verticalAlignment="Bottom"/>
+				<text><![CDATA[DETALLE DE LOCALES ARRENDADOS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="92" y="325" width="128" height="20" uuid="966ba51f-ea1d-4b56-8868-05ed3dcf07c9"/>
+				<box>
+					<topPen lineWidth="1.0"/>
+				</box>
+				<textElement textAlignment="Center"/>
+				<text><![CDATA[EL PETICIONARIO]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="381" y="325" width="128" height="20" uuid="b5d18a4f-220d-4c41-a8e7-6d2c915b5b8a"/>
+				<textElement textAlignment="Center"/>
+				<text><![CDATA[Procesado por:]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="345" width="310" height="52" uuid="13818e15-fcd8-4155-b754-a23aa9fab177"/>
+				<textElement textAlignment="Center"/>
+				<text><![CDATA[NOTA: Para retirar el Certificado de Inscripción, abonará en Tesorería
+Municipal, la respectiva TASA cuyo valor irá marginado en el
+Certificado]]></text>
+			</staticText>
+			<textField pattern="dd MMMMM yyyy">
+				<reportElement x="447" y="250" width="108" height="20" uuid="f638b286-02b1-4f01-b6b7-4326ba51cb17"/>
+				<textElement verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[new java.util.Date()]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="347" y="250" width="100" height="20" uuid="b53c7bc1-815b-4019-b7fa-4e1fe4e98f2f"/>
+				<box rightPadding="3"/>
+				<textElement textAlignment="Right" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA["Ibarra, a "]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="340" y="345" width="215" height="20" uuid="c8bc28f1-0334-4140-85f4-518fb45c2da3"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$P{FUNCIONARIO}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>

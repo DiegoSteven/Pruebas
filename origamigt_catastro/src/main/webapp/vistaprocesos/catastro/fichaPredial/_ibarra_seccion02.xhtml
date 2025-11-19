@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:p="primefaces"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:cs="jakarta.faces.composite/dialog"
+>
+
+<h:form id="frmEscrituras">
+    <div align="right">
+        <br/>
+        <p:commandButton id="btnS2" value="Guardar" rendered="#{fichaPredial.editable}"
+                         icon="fa fa-hdd-o" actionListener="#{fichaPredial.openDialog}"
+                         action="#{fichaPredial.setRemotteCommand('rc2')}" update="frmSubirDocumentosDialog"/>
+        <!--            <p:spacer width="5" />-->
+        <p:commandButton id="btnHTP" value="Historial Trasf." rendered="#{fichaPredial.editable}"
+                         icon="fa fa-list" actionListener="#{fichaPredial.verHistorialTransferencia()}"/>
+    </div>
+
+    <p:fieldset legend="Propietario(s)" toggleable="true">
+        <div align="right">
+            <br/> <p:commandButton icon="ui-icon-plus" value="Agregar propietario" actionListener="#{fichaPredial.propietario(null)}" styleClass="btnStyle"
+                                   rendered="#{fichaPredial.editable}" update="frmEscrituras:dtPropietarios">
+            <p:ajax event="dialogReturn" listener="#{fichaPredial.procesarPropietario}" update="frmEscrituras:dtPropietarios"/>
+        </p:commandButton>
+        </div>
+        <br/>
+        <p:dataTable id="dtPropietarios" value="#{fichaPredial.propietarios}" var="pp" reflow="true"
+                     paginator="true" rows="5" paginatorPosition="top" style="width: 100%"
+                     paginatorAlwaysVisible="false" editMode="cell" editable="#{fichaPredial.editable? 'true' : (not empty fichaPredial.propietarios ? 'true' :'false')}">
+            <p:column headerText="Tipo Propietario">
+                <p:cellEditor>
+                    <f:facet name="output"><h:outputText value="#{pp.tipo.valor}"/></f:facet>
+                    <f:facet name="input">
+                        <p:selectOneMenu value="#{pp.tipo}" converter="#{utilConverter}" class="Wid70">
+                            <f:selectItems value="#{serviceLists.getListado('predio.propietario.tipo')}" var="tp2" itemLabel="#{tp2.valor}" itemValue="#{tp2}"/>
+                        </p:selectOneMenu>
+                    </f:facet>
+                </p:cellEditor>
+            </p:column>
+            <p:column headerText="DNI">
+                <h:outputText value="#{pp.ciuCedRuc}"/>
+            </p:column>
+            <p:column headerText="Descripcion">
+                <h:outputText value="#{pp.extras.ciudadano.ciuNombreCompleto} #{pp.extras.otros}" style="text-transform: uppercase"/>
+            </p:column>
+            <p:column headerText="Porcentaje Posesión (#{fichaPredial.porcentajePosession})" style="text-align:right">
+                <h:outputText value="#{pp.porcentajePosecion}%" style="text-transform: uppercase; text-align:right "/>
+            </p:column>
+            <p:column headerText="Acciones" style="text-align: center; width: 10%;">
+                <p:commandLink title="Editar" actionListener="#{fichaPredial.propietario(pp)}" rendered="#{fichaPredial.editable}">
+                    <p:ajax event="dialogReturn" listener="#{fichaPredial.procesarPropietario}" update="frmEscrituras"/>
+                    <i class="fa fa-fw fa-pencil" style="font-size: 1.3em; margin-right: 4px; color: green;"></i>
+                </p:commandLink>
+                <p:commandLink title="Quitar" update="frmEscrituras:dtPropietarios" process="frmEscrituras" rendered="#{fichaPredial.editable}"
+                               actionListener="#{fichaPredial.observacionesEliminar(1)}" action="#{fichaPredial.setObjectoEliminar(pp)}">
+                    <i class="fa fa-fw fa-trash-o" style="font-size: 1.3em; margin-right: 4px; color: red;"></i>
+                </p:commandLink>
+                <p:commandLink title="Ver" actionListener="#{fichaPredial.propietario(pp)}" rendered="#{!fichaPredial.editable}">
+                    <i class="fa  fa-folder-open" style="font-size: 1.3em; margin-right: 4px; color: #0066cc;"></i>
+                </p:commandLink>
+            </p:column>
+        </p:dataTable><br/>
+    </p:fieldset>
+    <div class="ui-g">
+        <div class="ui-g-6">
+            <br/> <p:fieldset legend="Propietario Anterior">
+            <h:panelGrid columns="2" columnClasses="ui-cols-grid-3, ui-cols-grid-6" class="Wid100">
+                <cs:decorateForm id="ciRucPropAnt" label="Número de Identificación:" bind="#{fichaPredial.predio.cedulaPropAnterior}"
+                                 readonly="#{!userSession.isAdmin}"/>
+                <cs:decorateForm id="nomPropAnt" label="Nombres:" bind="#{fichaPredial.predio.propAnteriorPredio}"
+                                 readonly="#{!userSession.isAdmin}"/>
+            </h:panelGrid>
+        </p:fieldset>
+        </div>
+        <div class="ui-g-6">
+            <br/> <p:fieldset legend="Tenencia" toggleable="true">
+            <p:panelGrid columns="2" layout="grid" style="width: 100%" class="ui-panelgrid-blank">
+                <h:panelGroup layout="block">
+                    <h:outputText value="Tenencia :" style="font-weight: bolder" class="DispBlock Wid100"/>
+                    <p:selectOneMenu value="#{fichaPredial.predio.propiedad}" effect="fade" converter="#{utilConverter}"
+                                     disabled="#{!fichaPredial.editable and !userSession.isAdmin}">
+                        <f:selectItem itemLabel="Seleccionar..." itemValue="#{null}"/>
+                        <f:selectItems value="#{fichaPredial.tiposPropiedad}" var="propiedad" itemLabel="#{propiedad.nombre}" itemValue="#{propiedad}"/>
+                    </p:selectOneMenu>
+                </h:panelGroup>
+                <cs:compInputSelect bind="#{fichaPredial.predio.formaAdquisicion}" catalogo="predio-formaadquisicion"
+                                    label="Forma de Adquisición o Tenencia" defaultValue="15" disabled="#{!fichaPredial.editable and !userSession.isAdmin}"/>
+                <cs:compInputSelect bind="#{fichaPredial.predio.usoPredio}" catalogo="predio-usopredio" rendered="false"
+                                    label="Uso Predio" defaultValue="1" disabled="#{!fichaPredial.editable and !userSession.isAdmin}"/>
+            </p:panelGrid>
+        </p:fieldset>
+        </div>
+    </div>
+
+    <br/> <p:fieldset legend="Financiamiento" toggleable="true" rendered="#{not empty fichaPredial.prestamoPredio}">
+    <p:panelGrid columns="4" layout="grid" class="ui-panelgrid-blank">
+        <cs:decorateForm id="cod_prest" label="Código de prestamo:" bind="#{fichaPredial.prestamoPredio.codigoPrestamo}"
+                         integerValidate="true" readonly="true"/>
+        <cs:decorateForm id="inst_prest" label="Institucion Prestamo:" bind="#{fichaPredial.prestamoPredio.codFinanPrestamo.descripcionFinanPrestamo}"
+                         readonly="true" integerValidate="false" floatValidate="false"/>
+        <cs:decorateForm id="numTra_prest" label="Número de trámite:" bind="#{fichaPredial.prestamoPredio.numeroTramite}"
+                         readonly="true"/>
+        <h:panelGroup layout="block">
+            <h:outputText value="Fecha de prestamo:" style="font-weight: bolder" class="DispBlock Wid100"/>
+            <p:inputText value="#{fichaPredial.prestamoPredio.fechaConsecionPrestamo}" style="width: 50%; " readonly="true">
+                <f:convertDateTime pattern="dd/MM/yyyy"/>
+            </p:inputText>
+        </h:panelGroup>
+        <h:panelGroup layout="block">
+            <h:outputText value="Porcentaje de prestamo:" style="font-weight: bolder" class="DispBlock Wid100"/>
+            <p:inputNumber value="#{fichaPredial.prestamoPredio.porcentajeExonPrestamo}" symbol="%" symbolPosition="s" style="width: 75%; " readonly="true"/>
+        </h:panelGroup>
+        <cs:decorateForm id="plazo_prest" label="Plazo del prestamo:" bind="#{fichaPredial.prestamoPredio.plazoPrestamo}"
+                         readonly="true"/>
+        <cs:decorateForm id="tasa_prest" label="Tasa del trámite:" bind="#{fichaPredial.prestamoPredio.tasaInteresPrestamo}"
+                         readonly="true"/>
+        <cs:decorateForm id="mod_prest" label="Modalidad Prestamo:" bind="#{fichaPredial.prestamoPredio.modalidadPrestamo}"
+                         readonly="true"/>
+        <cs:decorateForm id="valor_prest" label="Valor del prestamo:" bind="#{fichaPredial.prestamoPredio.estadoPrestamo}"
+                         readonly="true"/>
+        <!--                <cs:decorateForm id="mod_prest" label="Modalidad Prestamo:" bind="# {fichaPredial.prestamoPredio.modalidadPrestamo.valor}"
+                                         readonly="true" />
+                        <cs:decorateForm id="valor_prest" label="Valor del prestamo:" bind="# {fichaPredial.prestamoPredio.estadoPrestamo.valor}"
+                                         readonly="true" />-->
+        <cs:decorateForm id="estado_prest" label="Estado del prestamo:" bind="#{fichaPredial.prestamoPredio.comentarioEstadoPrestamo}"
+                         readonly="true"/>
+    </p:panelGrid>
+</p:fieldset>
+    <br/> <p:fieldset legend="Predio Sin Título" toggleable="true">
+    <p:panelGrid columns="3" layout="grid" style="width: 100%">
+        <h:panelGroup layout="block">
+            <h:outputText value="Requiere Perfeccionamiento :" style="font-weight: bolder" class="DispBlock Wid100"/>
+            <p:selectOneMenu value="#{fichaPredial.predio.requierePerfeccionamiento}" effect="fade" disabled="#{!fichaPredial.editable}">
+                <f:selectItem itemLabel="Seleccionar..." itemValue="#{null}"/>
+                <f:selectItem itemLabel="Si" itemValue="#{true}"/>
+                <f:selectItem itemLabel="No" itemValue="#{false}"/>
+            </p:selectOneMenu>
+        </h:panelGroup>
+        <cs:decorateForm id="anio_sinPerf" label="Años sin Perfeccionamiento:" bind="#{fichaPredial.predio.aniosSinPerfeccionamiento}"
+                         readonly="#{!fichaPredial.editable}" integerValidate="true"/>
+        <cs:decorateForm id="anioPoss" label="Años en Posesión:" bind="#{fichaPredial.predio.aniosPosesion}"
+                         readonly="#{!fichaPredial.editable}" integerValidate="true"/>
+        <cs:compInputSelect bind="#{fichaPredial.predio.tipoPoseedor}" catalogo="predio-tipo_poseedor"
+                            label="Tipo de Poseedor" defaultValue="15" next="frmEscrituras:puebloEtnia:puebloEtnia-form" disabled="#{!fichaPredial.editable}"/>
+        <cs:decorateForm id="puebloEtnia" label="Nombre Pueblo/Etnia:" bind="#{fichaPredial.predio.nombrePuebloEtnia}"
+                         readonly="#{!fichaPredial.editable}"/>
+    </p:panelGrid>
+</p:fieldset>
+
+    <div align="right">
+        <br/> <p:commandButton id="btnAddEscritura" value="Agregar Escritura" rendered="#{fichaPredial.editable}" actionListener="#{fichaPredial.saveEscrituraControl(null)}"
+                               icon="ui-icon-plus">
+        <p:ajax event="dialogReturn" listener="#{fichaPredial.procesarEscritura}"
+                update="frmEscrituras:dtEscrituras"/>
+    </p:commandButton>
+    </div>
+    <br/>
+    <p:dataTable id="dtEscrituras" value="#{fichaPredial.predio.catEscrituraCollection}" var="e" scrollable="true" style="width: 100%"
+                 emptyMessage="No se encontraron registros" paginator="true" paginatorPosition="top"
+                 rows="20" rowsPerPageTemplate="20,50,100" filterEvent="enter"
+                 paginatorAlwaysVisible="false"
+                 paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                 rowKey="#{e.idEscritura}" selectionMode="single">
+        <p:column headerText="No. Actualizacion">
+            <h:outputText value="#{e.extras.numeroActualizacion}"/>
+        </p:column>
+        <p:column headerText="Notaria">
+            <h:outputText value="#{e.notaria}"/>
+        </p:column>
+        <p:column headerText="Fecha Escritura">
+            <h:outputText value="#{e.fecEscritura}"><f:convertDateTime pattern="dd-MM-yyyy "/></h:outputText>
+        </p:column>
+        <p:column headerText="Fecha Actualización">
+            <!--<h:outputText value="#{e.extras.fechaAutorizacion}"><f:convertDateTime pattern="dd-MM-yyyy " /></h:outputText>-->
+            <h:outputText value="#{e.extras.fechaAutorizacion}"><f:convertDateTime pattern="dd-MM-yyyy "/></h:outputText>
+        </p:column>
+        <p:column headerText="Fecha Inscripción">
+            <h:outputText value="#{e.fecInscripcion}"><f:convertDateTime pattern="dd-MM-yyyy "/></h:outputText>
+        </p:column>
+        <p:column headerText="Area">
+            <h:outputText value="#{e.areaSolar}"><f:convertNumber pattern="##############.####" locale="us"/></h:outputText>
+        </p:column>
+        <p:column headerText="Estado" style="text-align: center">
+            <h:outputText value="#{e.estado}"/>
+        </p:column>
+        <p:column headerText="Accion" style="text-align: center" rendered="#{fichaPredial.editable}">
+            <p:commandLink title="Editar" actionListener="#{fichaPredial.saveEscrituraControl(e)}"
+                           rendered="#{fichaPredial.editable}">
+                <p:ajax event="dialogReturn" listener="#{fichaPredial.procesarEscritura}" update="frmEscrituras:dtEscrituras"/>
+                <i class="fa fa-fw fa-pencil" style="font-size: 1.3em; margin-right: 4px; color: green;"></i>
+            </p:commandLink>
+        </p:column>
+    </p:dataTable><br/>
+</h:form>
+</html>

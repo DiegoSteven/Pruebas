@@ -1,0 +1,102 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="primefaces"
+      xmlns:f="jakarta.faces.core">
+    <f:metadata >
+        <f:event type="preRenderView" listener="#{propietarios.initView()}"/>
+        <f:viewParam name="idPredio" value="#{propietarios.idPredio}"/>
+        <f:viewParam name="idCatPredioPro" value="#{propietarios.idCatPredioPro}"/>
+        <f:viewParam name="nuevo" value="#{propietarios.esNuevo}"/>
+        <f:viewParam name="editar" value="#{propietarios.editar}"/>
+        <f:viewParam name="persistir" value="#{propietarios.persistir}"/>
+    </f:metadata>
+    <h:head>
+        <title>Propietarios</title>
+        <h:outputScript name="js/nanoscroller.js" library="barcelona-layout" />
+        <h:outputScript name="js/layout.js" library="barcelona-layout" />
+        <h:outputScript name="js/ripple.js" library="barcelona-layout" />
+        <h:outputScript name="js/app.js" library="sigef" />
+        <h:outputStylesheet name="css/nanoscroller.css" library="barcelona-layout" />
+        <h:outputStylesheet name="css/animate.css" library="barcelona-layout" />
+        <h:outputStylesheet name="css/ripple.css" library="barcelona-layout" />
+        <h:outputStylesheet name="css/layout-#{empty themeView.color? 'teal' : themeView.color}.css" library="barcelona-layout" />
+        <h:outputStylesheet name="css/app.css" library="sigef" />
+    </h:head>
+
+    <h:body>
+        <h:form id="formProp">
+            <p:growl globalOnly="true" showDetail="true" showSummary="true">
+                <p:autoUpdate />
+            </p:growl>
+            <h:panelGrid columns="2" cellspacing="2" cellpadding="2" style="width: 100% !important" id="pngInfAcc">
+                <p:selectBooleanCheckbox value="#{propietarios.pro.esResidente}" >
+                    <p:outputLabel value="Es Residente: "/>
+                </p:selectBooleanCheckbox>
+                <p:selectBooleanCheckbox value="#{propietarios.pro.copropietario}" style="width: 250px;" disabled="#{propietarios.existeTitular()}">
+                    <p:outputLabel value="Copropietario: " />
+                    <p:ajax update="formProp:pngInfAcc" listener="#{propietarios.setTipo(3)}" process="formProp"/>
+                </p:selectBooleanCheckbox>
+
+                <p:outputLabel value="Porcentaje Posesión:" rendered="#{propietarios.pro.copropietario}" />
+                <p:spinner id="porcePosession" value="#{propietarios.pro.porcentajePosecion}" min="0.00" max="#{propietarios.porcenjPart}"
+                           rendered="#{propietarios.pro.copropietario}" stepFactor="0.25" disabled="#{empty propietarios.pro.tipo}" >
+<!--                    <p:ajax update="formProp:pngInfAcc" listener="# {propietarios.verificarPorcentajeParticipacion()}" process="formProp" />-->
+                </p:spinner>
+                <p:outputLabel value="Observación coopropietario:" rendered="#{propietarios.pro.copropietario}" />
+                <p:inputText value="#{propietarios.pro.extras.otros}" rendered="#{propietarios.pro.copropietario}" style="width: 250px;"/>
+            </h:panelGrid>
+            <p:tabView id="tdatos" style="width: 99%">
+                <p:tab title="Datos Personales">
+                    <h:panelGrid columns="2" cellspacing="2" cellpadding="2">
+                        <h:panelGroup layout="block">
+                            <p:outputLabel value="(*) Tipo Propietario: " style="font-weight: bold" class="Wd100 DispBlock" />
+                            <p:selectOneMenu value="#{propietarios.pro.tipo}" converter="#{utilConverter}" >
+                                <f:selectItems value="#{serviceLists.getListado('predio.propietario.tipo')}" var="tp" itemLabel="#{tp.valor}" itemValue="#{tp}"/>
+                            </p:selectOneMenu>
+                        </h:panelGroup>
+                        <h:panelGroup>
+                            <p:outputLabel value="(*) Numero de Documento:" />
+                            <div class="ui-inputgroup-addon">
+                                <p:inputText value="#{propietarios.ciuCedRuc}"  maxlength="15" />
+                                <p:commandButton action="#{propietarios.buscarCiudadano()}" update="formProp" icon="fa fa-search"
+                                                 actionListener="#{propietarios.pro.setCiuCedRuc(propietarios.ciuCedRuc)}" >
+                                </p:commandButton>
+                            </div>
+                        </h:panelGroup>
+                        <h:panelGroup>
+                            <p:outputLabel value="(*) Nombres:" />
+                            <p:inputText value="#{propietarios.pro.extras.ciudadano.ciuPrimerNombre} #{propietarios.pro.extras.ciudadano.ciuSegundoNombre}" class="Wid65" readonly="true"/>
+                        </h:panelGroup>
+                        <h:panelGroup>
+                            <p:outputLabel value="(*) Apellidos:" />
+                            <p:inputText value="#{propietarios.pro.extras.ciudadano.ciuApellidoPat} #{propietarios.pro.extras.ciudadano.ciuApellidoMat}" class="Wid65" readonly="true"/>
+                        </h:panelGroup>
+                        <h:panelGroup>
+                            <p:outputLabel value="Fec. Nacimiento:"/>
+                            <p:calendar value="#{propietarios.pro.extras.ciudadano.ciuFechaNacimiento}" />
+                        </h:panelGroup>
+                        <p:outputLabel />
+                    </h:panelGrid>
+                </p:tab>
+            </p:tabView>
+            <br/>
+            <center style="float: bottom; ">
+                <p:commandButton actionListener="#{propietarios.agregarPropietario}" value="Agregar" rendered="#{propietarios.nuevo}" icon="ui-icon-plus" class="green-button" />
+                <p:commandButton actionListener="#{propietarios.modificarPropietario()}" value="Modificar" rendered="#{!propietarios.nuevo and propietarios.edicion}" icon="ui-icon-pencil" class="green-button" />
+                <p:spacer width="5" />
+                <p:commandButton actionListener="#{propietarios.cerrar}" value="Cerrar" icon="ui-icon-close" class="red-button" />
+            </center><br/>
+        </h:form>
+
+        <p:ajaxStatus style="position:fixed; right:15px; bottom:15px" id="statusApp"   >
+            <f:facet name="start">
+                <i class="fa fa-circle-o-notch fa-spin ajax-loader" aria-hidden="true" style="font-size: 80px"></i>
+            </f:facet>
+            <f:facet name="complete">
+                <h:outputText value="" />
+            </f:facet>
+        </p:ajaxStatus>
+    </h:body>
+</html>

@@ -129,8 +129,12 @@ public class LoginMB implements Serializable {
                         sess.setFrase(u.getFrase());
                         asyncServices.guardarAclLog(u);
 
-                        FirmaElectronica firmaElectronica = (FirmaElectronica) service.methodGET(SisVars.wsDocs + "firmaElectronica/find?usuario.referenceId=" + u.getId().toString(), FirmaElectronica.class);
-                        sess.setFirmaElectronica(firmaElectronica);
+                        try{
+                            FirmaElectronica firmaElectronica = (FirmaElectronica) service.methodGET(SisVars.wsDocs + "firmaElectronica/find?usuario.referenceId=" + u.getId().toString(), FirmaElectronica.class);
+                            sess.setFirmaElectronica(firmaElectronica);
+                        } catch (Exception e){
+                            System.out.println("Error al buscar firma: " + e.getMessage());
+                        }
                         sess.setUrlSolicitada(SisVars.urlbase + "procesos/tareasPendientes.xhtml");
                         sess.redirectUrlSolicitada();
                         JsfUtil.setSessionBean("userSession", sess);

@@ -1,0 +1,56 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:cc="jakarta.faces.composite"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces"
+      xmlns:h="jakarta.faces.html">
+
+<!-- INTERFACE -->
+<cc:interface>
+
+</cc:interface>
+
+<!-- IMPLEMENTATION -->
+<cc:implementation>
+    <p:dataTable style="text-align: center;" scrollable="true" lazy="true" var="adj"
+                 value="#{procesosVentanillaMb.adjuntos}"
+                 emptyMessage="Sin elementos..." scrollHeight="300" paginator="true" reflow="true"
+                 rowsPerPageTemplate="8,16,20"
+                 rows="8" paginatorAlwaysVisible="false" id="dtArchivosTramites" paginatorPosition="top"
+                 styleClass="Fs14">
+        <f:facet name="header">
+            <h:outputText value="Documentos" styleClass="Fs15"/>
+        </f:facet>
+        <p:column headerText="Nombre del requisito" style="width: 25%" styleClass="Fs14">
+            <h:outputText value="#{adj.servicioInformacion.descripcion}"/>
+        </p:column>
+        <p:column headerText="Fecha de registro" style="width: 30%" styleClass="Fs14">
+            <h:outputText value="#{adj.fechaRegistro}">
+                <f:convertDateTime pattern="dd-MM-yyyy HH:mm" />
+            </h:outputText>
+        </p:column>
+        <p:column headerText="Estado" style="width: 8%" styleClass="Fs14">
+            <h:outputText value="#{adj.estado}" />
+        </p:column>
+        <p:column headerText="Requerido" style="width: 7%" styleClass="Fs14">
+            <h:outputText value="#{adj.servicioInformacion.requerido ? 'Si' : 'No'}" style="text-align: center"/>
+        </p:column>
+        <p:column headerText="Opciones" style="width: 8%" styleClass="Fs14">
+            <p:commandLink title="Ver documento"
+                           actionListener="#{procesosVentanillaMb.visualizarDocumentoDetalle(adj)}"
+                           rendered="#{(adj.servicioInformacion.formato eq 'PDF' or adj.servicioInformacion.formato eq 'IMG') and
+                           adj.estado eq 'ACTIVO'}">
+                <i class="fa fa-file-pdf-o" style="font-size: 20px; color: blue;"/>
+            </p:commandLink>
+            <p:spacer width="5"/>
+            <p:commandLink title="Descargar documento"
+                           actionListener="#{procesosVentanillaMb.descargarDocumentoDetalle(adj)}"
+                           rendered="#{adj.estado eq 'ACTIVO'}">
+                <i class="fa fa-download" style="font-size: 20px; color: coral;"/>
+            </p:commandLink>
+        </p:column>
+    </p:dataTable>
+</cc:implementation>
+</html>

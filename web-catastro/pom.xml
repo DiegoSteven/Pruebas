@@ -388,11 +388,9 @@
                         <org.apache.myfaces.REFRESH_TRANSIENT_BUILD_ON_PSS>true</org.apache.myfaces.REFRESH_TRANSIENT_BUILD_ON_PSS>
                         <org.apache.myfaces.REFRESH_TRANSIENT_BUILD_ON_PSS_PRESERVE_STATE>true</org.apache.myfaces.REFRESH_TRANSIENT_BUILD_ON_PSS_PRESERVE_STATE>
 
-                        <!-- Deshabilitar verificación de pasivación -->
                         <openejb.owb.passivation-capable.check>false</openejb.owb.passivation-capable.check>
                         <org.apache.webbeans.passivation.check>false</org.apache.webbeans.passivation.check>
 
-                        <!-- Otras variables útiles -->
                         <org.apache.myfaces.ERROR_HANDLING>true</org.apache.myfaces.ERROR_HANDLING>
                         <org.apache.tomee.jul.forceReload>true</org.apache.tomee.jul.forceReload>
 

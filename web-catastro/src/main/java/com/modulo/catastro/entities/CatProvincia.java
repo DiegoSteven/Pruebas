@@ -34,9 +34,16 @@ public class CatProvincia implements Serializable {
     @Expose
     private Short codNac;
 
-    /**
-     *
-     */
+    private java.util.Collection<CatCanton> catCantonCollection;
+
+    public java.util.Collection<CatCanton> getCatCantonCollection() {
+        return catCantonCollection;
+    }
+
+    public void setCatCantonCollection(java.util.Collection<CatCanton> catCantonCollection) {
+        this.catCantonCollection = catCantonCollection;
+    }
+
     public CatProvincia() {
     }
 

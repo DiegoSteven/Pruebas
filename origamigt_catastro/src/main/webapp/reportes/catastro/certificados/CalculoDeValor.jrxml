@@ -1,0 +1,916 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="report02" language="groovy" pageWidth="612" pageHeight="792" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="6a67a7ce-c570-4214-ad34-af3f1170eb33">
+	<property name="ireport.zoom" value="1.1000000000000023"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="1349"/>
+	<style name="table">
+		<box>
+			<pen lineWidth="1.0" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table_TH" mode="Opaque" backcolor="#F0F8FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table_CH" mode="Opaque" backcolor="#BFE1FF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table_TD" mode="Opaque" backcolor="#FFFFFF">
+		<box>
+			<pen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<subDataset name="Table Dataset 1" uuid="be156de6-22ae-478f-8dc1-2ef8c6a93d36"/>
+	<subDataset name="Table Dataset 2" uuid="ab72e433-94c9-4ea5-86f3-478aa7e36f75"/>
+	<subDataset name="Table Dataset 3" uuid="23dc2624-4926-4b73-88ec-4fe6ce996132"/>
+	<subDataset name="dataset1" uuid="42218d39-bea6-4bd7-8fce-80ace50657f1"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="144" splitType="Stretch">
+			<staticText>
+				<reportElement x="-1" y="0" width="572" height="20" uuid="c8d2a7a1-6c86-439a-b2d1-cc0f127660b3"/>
+				<box>
+					<pen lineWidth="1.25"/>
+					<topPen lineWidth="1.25"/>
+					<leftPen lineWidth="1.25"/>
+					<bottomPen lineWidth="1.25"/>
+					<rightPen lineWidth="1.25"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CALCULO DE VALOR DE OBRAS E INVERSIONES ADICIONALES ]]></text>
+			</staticText>
+			<frame>
+				<reportElement x="1" y="20" width="569" height="124" uuid="9643de29-67a1-4c90-8d80-a13610989ebe"/>
+				<box>
+					<pen lineWidth="1.25"/>
+					<topPen lineWidth="1.25"/>
+					<leftPen lineWidth="1.25"/>
+					<bottomPen lineWidth="1.25"/>
+					<rightPen lineWidth="1.25"/>
+				</box>
+				<staticText>
+					<reportElement x="220" y="1" width="142" height="17" uuid="fd352f23-9939-4fa6-82f4-625fd6cf9852"/>
+					<textElement>
+						<font size="12" isBold="true"/>
+					</textElement>
+					<text><![CDATA[DATOS GENERALES]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="15" y="21" width="132" height="15" uuid="a7664d64-6791-4101-a4e3-ebd61d6636db"/>
+					<textElement>
+						<font size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Nombre Propietario:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="14" y="36" width="132" height="15" uuid="32763746-93f0-4843-bdc3-dd2b8591d3ae"/>
+					<textElement>
+						<font size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Clave catastral:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="14" y="51" width="132" height="15" uuid="e0d5d5d4-118d-4fc6-8390-de485f135a05"/>
+					<textElement>
+						<font size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Direccion:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="15" y="66" width="132" height="15" uuid="a7e4c512-b147-4fe4-879e-ffdf7881bd23"/>
+					<textElement>
+						<font size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Barrio:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement x="15" y="81" width="132" height="15" uuid="6860cdf5-57e8-455f-9815-5f490e2e304a"/>
+					<textElement>
+						<font size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[Sector:]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="222" y="21" width="329" height="15" uuid="c7e81d7d-8d0d-471f-bdbd-d7ce7ef9bac7"/>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+				</textField>
+				<textField>
+					<reportElement x="222" y="36" width="329" height="15" uuid="21831d79-0e78-47df-bfcc-a6ad0241098f"/>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+				</textField>
+				<textField>
+					<reportElement x="222" y="51" width="329" height="15" uuid="98075a6e-c010-46bd-a259-49099e1e7703"/>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+				</textField>
+				<textField>
+					<reportElement x="222" y="66" width="329" height="15" uuid="9ea1330b-0d3d-493e-af93-ab8180f90ee9"/>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+				</textField>
+				<textField>
+					<reportElement x="222" y="81" width="329" height="15" uuid="8cf7c079-c659-468e-a8df-466d89a77bd4"/>
+					<box>
+						<pen lineWidth="1.0"/>
+						<topPen lineWidth="1.0"/>
+						<leftPen lineWidth="1.0"/>
+						<bottomPen lineWidth="1.0"/>
+						<rightPen lineWidth="1.0"/>
+					</box>
+				</textField>
+			</frame>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="35" splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band height="457" splitType="Stretch">
+			<staticText>
+				<reportElement x="179" y="0" width="206" height="17" uuid="b8906ad0-c4cb-437e-8bbb-44cd3d1a9001"/>
+				<textElement>
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[1.- Cerramiento, Puertas y Aceras]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="timeBold" x="0" y="171" width="132" height="17" uuid="f897c850-7b3b-426c-913d-9321e1228543"/>
+				<textElement>
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[1.1.- Cerramientos ]]></text>
+			</staticText>
+			<componentElement>
+				<reportElement x="0" y="188" width="901" height="103" uuid="753df3d0-be2f-456b-b336-f30386fb1d76"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="dataset1" uuid="fad68c85-1e81-4a48-80ff-4ffb6457e976">
+						<dataSourceExpression><![CDATA[new net.sf.jasperreports.engine.JREmptyDataSource(1)]]></dataSourceExpression>
+					</datasetRun>
+					<jr:listContents height="103" width="901">
+						<staticText>
+							<reportElement style="timeBold" x="38" y="0" width="93" height="15" uuid="cb77b6dc-40e4-464c-a85e-618f95994a12"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Descripcion]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="0" y="44" width="93" height="30" uuid="49d770c2-f3d1-43c3-83fd-70aeb322ae6e"/>
+							<textElement verticalAlignment="Middle">
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Cerramiento de bloque]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="0" y="14" width="93" height="30" uuid="f9f82987-9efa-4a33-b286-ff270b20d56b"/>
+							<textElement verticalAlignment="Middle">
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Cerramiento de ladrillo]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="0" y="74" width="93" height="29" uuid="5a23580a-3e5b-433e-bca4-956249f74caa"/>
+							<textElement verticalAlignment="Middle">
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Verja metalica]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="131" y="0" width="67" height="15" uuid="2faed8e7-d95c-4359-893a-6301a62a5360"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[LONG. (m)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="198" y="0" width="70" height="15" uuid="16af7a0a-d7f9-4b2d-a17c-72bd180e8711"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[ALTURA(m)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="268" y="0" width="70" height="15" uuid="ae541cb5-1ddd-44be-8881-b8c8ce9d66da"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[AREA(m2)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="338" y="0" width="62" height="15" uuid="a06e1581-8a04-4cf0-9650-4d7c88ce75e2"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[VOL(m3)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="405" y="0" width="59" height="15" uuid="1b8df14c-fd58-4574-acdc-d29316a6e7fb"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[CANT.(u)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="464" y="0" width="58" height="15" uuid="765e5a42-054f-4bb8-8553-b0500933ec82"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[PESO(kg)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="524" y="0" width="101" height="15" uuid="ebe60cad-0c01-403f-92eb-6b2b60d1867c"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[P.U./ (m2,m3,u,kg)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="625" y="0" width="101" height="15" uuid="2eb05d7b-f5fe-478b-b73b-61689586150a"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[COSTO ACTUAL]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="726" y="0" width="83" height="15" uuid="b22573d8-23d9-4bf5-8e5d-a624974098ce"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[DEPRECIACION]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="809" y="0" width="92" height="15" uuid="4d200d14-2532-4851-94a8-e1a911380de4"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[VALOR]]></text>
+						</staticText>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+			<staticText>
+				<reportElement x="-1" y="310" width="175" height="17" uuid="dc938182-f6a0-4a71-88ee-51d00a96f0b4"/>
+				<textElement>
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[1.2 Puertas]]></text>
+			</staticText>
+			<componentElement>
+				<reportElement x="0" y="327" width="587" height="117" uuid="3f3e05d1-6fad-4677-b375-2edb83cd9f6c"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="dataset1" uuid="e6dc7699-2b26-4674-83af-746b36e276d6">
+						<dataSourceExpression><![CDATA[new net.sf.jasperreports.engine.JREmptyDataSource(1)]]></dataSourceExpression>
+					</datasetRun>
+					<jr:listContents height="117" width="587">
+						<staticText>
+							<reportElement style="timeBold" x="0" y="0" width="77" height="15" uuid="e58a45e9-23f4-4ced-a58c-d10a601253f1"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Descripcion]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="1" y="14" width="77" height="84" uuid="ba6af8c2-7016-483a-a417-d1f40b61de14"/>
+							<textElement verticalAlignment="Middle">
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Porton metalico tubo y paneles galvanizados pintados]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="77" y="0" width="70" height="15" uuid="b1f56176-ea30-4c72-96bb-c7c734ecfb1b"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[LONG.(M)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="147" y="0" width="70" height="15" uuid="0a12b393-b75f-417a-8a03-528b664a467b"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[ALTURA(m)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="222" y="0" width="70" height="15" uuid="e004c545-e4c4-46e5-a067-19a1074028bc"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[AREA(m2)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="286" y="0" width="58" height="15" uuid="2453a4cc-9e18-4ad3-8fe9-fd232054a710"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[P.U./m2]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="344" y="0" width="51" height="15" uuid="bea68384-66a5-4285-bce3-c23f9873ef72"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[COSTO]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="402" y="0" width="101" height="15" uuid="cda97f47-8b2d-40c9-8ed6-457d097f096d"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[DEPRECIACION]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="503" y="0" width="69" height="15" uuid="6d2eb3ca-4af8-4d96-a7d2-f8225ee8361b"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[VALOR]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="1" y="102" width="93" height="15" uuid="86fa8af5-3981-46fa-aa00-6fca89ff18c9"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[SUMAN TOTALES]]></text>
+						</staticText>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+			<image>
+				<reportElement x="203" y="31" width="165" height="125" uuid="f76218c7-3d15-4939-ae9c-a291b89e1a91"/>
+			</image>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="161" splitType="Stretch">
+			<componentElement>
+				<reportElement x="1" y="17" width="572" height="82" uuid="707f8dfb-3734-470a-ad09-ab7c80ef7f90"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="dataset1" uuid="884bd1b5-30a6-487d-a1fa-60aa14c9dc66">
+						<dataSourceExpression><![CDATA[new net.sf.jasperreports.engine.JREmptyDataSource(1)]]></dataSourceExpression>
+					</datasetRun>
+					<jr:listContents height="82" width="572">
+						<staticText>
+							<reportElement style="timeBold" x="0" y="0" width="77" height="15" uuid="edf1179d-e4b2-42c4-91c6-d3ad2431eddd"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Descripcion]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="399" y="24" width="171" height="58" uuid="bf34ab97-2e1a-4703-9125-a4f051e36157"/>
+							<textElement>
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="77" y="0" width="70" height="15" uuid="961e22db-4d41-4464-b9e4-d8d062d4a4ae"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[LARG.(m)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="145" y="0" width="70" height="15" uuid="e59115b4-6d4c-4895-a0be-e306f1b02199"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[ANCH.(m)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="218" y="0" width="70" height="15" uuid="47ba1609-cf85-415d-8b30-310d1db65741"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[AREA(m2)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="348" y="0" width="57" height="15" uuid="7ac06b44-506a-4957-b7f7-8288fcecc561"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[P.U./m2]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="286" y="0" width="59" height="15" uuid="fbcfc089-e422-4693-a517-b74bbd207e7d"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[COSTO]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="405" y="0" width="96" height="15" uuid="87359d26-bb5a-4a73-bf57-5232724d64f4"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[DEPRECIACION]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="512" y="0" width="60" height="15" uuid="97149f2a-5374-45f0-a0ce-302353f934a4"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[VALOR]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="3" y="67" width="212" height="15" uuid="82e4c0d9-c32c-4c61-a532-0c7db888fae0"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[SUMAN TOTALES]]></text>
+						</staticText>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+			<staticText>
+				<reportElement style="timeBold" x="1" y="0" width="175" height="17" uuid="aba97cfa-8aa5-470e-9af6-acf8abce5540"/>
+				<textElement>
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[1.3 Aceras]]></text>
+			</staticText>
+		</band>
+	</detail>
+	<columnFooter>
+		<band height="45" splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band height="54" splitType="Stretch">
+			<staticText>
+				<reportElement style="timeBold" x="-1" y="-45" width="175" height="17" uuid="6ef7e937-50bd-4bb3-aa86-62d3f566cc31"/>
+				<textElement>
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[2.1.- Cultivos Ciclo Largo]]></text>
+			</staticText>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="752" splitType="Stretch">
+			<componentElement>
+				<reportElement x="3" y="436" width="806" height="82" uuid="aeaadd86-3d79-440d-b2b1-a64eca30aeff"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="dataset1" uuid="be31afc3-818e-4ab6-88db-d0bb8d9d0181">
+						<dataSourceExpression><![CDATA[new net.sf.jasperreports.engine.JREmptyDataSource(1)]]></dataSourceExpression>
+					</datasetRun>
+					<jr:listContents height="82" width="806">
+						<staticText>
+							<reportElement x="0" y="0" width="77" height="15" uuid="809e834b-2fea-4263-9a74-8553aa17221d"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Descripcion]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="414" y="21" width="147" height="58" uuid="34ee32e5-60a8-4e79-ba0a-a8ecc763b3ff"/>
+							<textElement>
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="77" y="0" width="60" height="15" uuid="4f45659d-26e9-4b24-8d06-bd684026e79f"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[LARG.(m)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="146" y="0" width="70" height="15" uuid="e46380d5-c16c-4adc-b9de-8d1a852cb28a"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[ANCH.(m)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="216" y="0" width="70" height="15" uuid="f2210679-8a2b-4e2a-9687-f9b7e47d9b85"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[AREA(m2)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="344" y="0" width="70" height="15" uuid="988e198e-fa99-4559-a6a5-c793c62001c4"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[CANT.(u)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="286" y="0" width="70" height="15" uuid="7d0e5b65-ce7b-4124-bd69-2c762980a675"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[VOL(m3)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="402" y="0" width="70" height="15" uuid="01ffe3a1-a86f-4644-809c-771131dd06b7"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[PESO(kg)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="465" y="0" width="122" height="15" uuid="f2ba2752-0d9b-4f44-89a8-dddbe16e3335"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[P.U./(m,m2,m3,u,kg]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="587" y="0" width="53" height="15" uuid="2f1d7b7f-12ec-4972-8aa9-b40b42e25bfc"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[COSTO]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="640" y="0" width="101" height="15" uuid="74683893-842d-402a-8e27-fa1007bcf290"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[DEPRECIACION]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="741" y="0" width="54" height="15" uuid="0e38e4ff-5a59-4575-9222-e75be6bd6e5c"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[VALOR]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="0" y="64" width="77" height="15" uuid="8978a1b5-9d69-4c37-bd9e-9ccc45853e0e"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[SUMAN TOTALES]]></text>
+						</staticText>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+			<staticText>
+				<reportElement style="timeBold" x="2" y="419" width="77" height="17" uuid="ceff4335-186d-41fb-b97f-ebabe307e7cd"/>
+				<textElement>
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[3.1.-Varios]]></text>
+			</staticText>
+			<componentElement>
+				<reportElement x="3" y="326" width="572" height="79" uuid="4328fe1d-bf96-4f98-9b8f-3f87f0e625a9"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="dataset1" uuid="ea4df7e1-92eb-49e7-b8f3-d2be60a306ca">
+						<dataSourceExpression><![CDATA[new net.sf.jasperreports.engine.JREmptyDataSource(1)]]></dataSourceExpression>
+					</datasetRun>
+					<jr:listContents height="79" width="572">
+						<staticText>
+							<reportElement style="timeBold" x="0" y="0" width="77" height="15" uuid="8b55a161-805c-45c2-b64e-f36c26b9251f"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Descripcion]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="423" y="14" width="147" height="58" uuid="c49dc225-e33d-43ca-8954-81605b26ebab"/>
+							<textElement>
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="105" y="0" width="70" height="15" uuid="c45546de-7391-44b7-abcf-86c3e9dcc47d"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[DIAM.(m)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="175" y="0" width="70" height="15" uuid="a99b5f41-e5f6-4131-9a5c-26640735967a"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[ALTURA(m)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="255" y="0" width="70" height="15" uuid="37c8aab3-9569-43f1-b539-40113e1a96e1"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[CANT.(u)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="414" y="0" width="70" height="15" uuid="34c1b0e0-4357-40d6-a1f4-a951dc3f9dfb"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[VALOR\]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="344" y="0" width="70" height="15" uuid="3d448060-33d0-4770-b524-695012f51fb1"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[P.U.]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="0" y="64" width="245" height="15" uuid="ecffba8c-5d8d-42fe-9a9e-94954e779c47"/>
+							<textElement textAlignment="Center">
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[SUMAN TOTALES]]></text>
+						</staticText>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+			<componentElement>
+				<reportElement x="2" y="523" width="572" height="229" uuid="71c96fb9-b94e-419e-ab33-bfac20ce818a"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="dataset1" uuid="c02c36b3-3512-4173-bdab-fdd9cfc11508">
+						<dataSourceExpression><![CDATA[new net.sf.jasperreports.engine.JREmptyDataSource(1)]]></dataSourceExpression>
+					</datasetRun>
+					<jr:listContents height="229" width="572">
+						<staticText>
+							<reportElement x="0" y="0" width="572" height="16" uuid="bc948d5b-3cd6-4fe2-891b-49d0697b56cb"/>
+							<textElement>
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[RESUMEN DE COSTOS (OBRAS E INVERSIONES ADICIONALES)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="414" y="40" width="147" height="58" uuid="23bc6f74-6d68-4509-b1c1-2745bf57710c"/>
+							<textElement>
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="58" y="22" width="197" height="16" uuid="d4fbe0a1-1975-48d9-aacd-d9667db12732"/>
+							<textElement textAlignment="Center">
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[DESCRIPCION]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="0" y="22" width="60" height="16" uuid="7e97500a-3d8c-4f36-9171-64523f2a21f4"/>
+							<textElement textAlignment="Center">
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[N°]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="254" y="22" width="146" height="16" uuid="9c79ee92-eaae-475d-9fd8-fc728e76db3b"/>
+							<textElement textAlignment="Center">
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[VALOR ]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="60" y="40" width="195" height="16" uuid="78fc7116-09d2-4e30-87e5-5c520c673b6f"/>
+							<textElement>
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[1.-Cerraminetos, Puertas y Aceras]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="60" y="58" width="195" height="16" uuid="055bd9f1-2898-49ae-9bc3-bc3d44c831ae"/>
+							<textElement>
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[1.1.-Cerramientos]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="60" y="76" width="195" height="16" uuid="160b0c79-fa62-498c-8134-12c3e967a615"/>
+							<textElement>
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[1.2.-Puertas]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="60" y="94" width="195" height="16" uuid="b5069e5c-a3d9-4a3b-9e86-104c81abfcab"/>
+							<textElement>
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[1.3.-Aceras]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="60" y="112" width="195" height="16" uuid="47adce23-36ac-4810-9c6a-1d2fac6530c6"/>
+							<textElement>
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[2.-Cultivos]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="60" y="130" width="195" height="16" uuid="08f85fda-cb74-4e0a-823e-6745518748a7"/>
+							<textElement>
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[2.1.-Cultivos Ciclo Corto]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="60" y="148" width="195" height="16" uuid="ecde944e-9a06-4114-a141-b67354d72288"/>
+							<textElement>
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[2.2.-Cultivos Ciclo Largo]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="60" y="166" width="195" height="16" uuid="fc302025-5885-4027-a840-624cb97d7c89"/>
+							<textElement>
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[3.-Obras Internas]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="60" y="184" width="195" height="16" uuid="e956e445-89fc-4a53-96cc-bf2f87659357"/>
+							<textElement>
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[3.1.-Varios]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="0" y="58" width="60" height="16" uuid="432adb5c-f0b5-4c7f-ac2c-5a61286f80d0"/>
+							<textElement textAlignment="Center">
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[1]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="0" y="76" width="60" height="16" uuid="c45c8992-948d-412f-84de-8b80ee485809"/>
+							<textElement textAlignment="Center">
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[2]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="0" y="94" width="60" height="16" uuid="9ec68c6f-84c7-4d74-81cf-4472469eb5c0"/>
+							<textElement textAlignment="Center">
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[3]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="0" y="130" width="60" height="16" uuid="04112086-eb9d-4fcc-b838-ffb4f9d81d7d"/>
+							<textElement textAlignment="Center">
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[4]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="0" y="148" width="60" height="16" uuid="6321ef75-329d-4917-aa0a-acb8bb8b115b"/>
+							<textElement textAlignment="Center">
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[5]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="0" y="183" width="60" height="16" uuid="fa43a423-e0db-453a-92cf-757c3ab6953d"/>
+							<textElement textAlignment="Center">
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[6]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="1" y="202" width="254" height="16" uuid="2411231a-6928-4d2a-bd16-a940425aa83f"/>
+							<textElement textAlignment="Center">
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[COSTO TOTAL]]></text>
+						</staticText>
+						<textField>
+							<reportElement x="259" y="58" width="145" height="16" uuid="cf166df3-aa74-4a28-9c22-33be3ac60d90"/>
+						</textField>
+						<textField>
+							<reportElement x="259" y="76" width="145" height="16" uuid="8a6d52ad-470b-477c-9531-0035d8f6e38a"/>
+						</textField>
+						<textField>
+							<reportElement x="259" y="94" width="145" height="16" uuid="29b293d7-f9f0-436d-8178-192880809826"/>
+						</textField>
+						<textField>
+							<reportElement x="259" y="150" width="145" height="16" uuid="cc3d6994-db15-4a44-b924-1af6ca200f2b"/>
+						</textField>
+						<textField>
+							<reportElement x="259" y="130" width="145" height="16" uuid="36a11654-5c6e-466e-b367-38339e0e8f51"/>
+						</textField>
+						<textField>
+							<reportElement x="259" y="202" width="145" height="16" uuid="44c73759-8eac-42b2-bbaa-3f5f8421cf87"/>
+						</textField>
+						<textField>
+							<reportElement x="259" y="182" width="145" height="16" uuid="bd65475d-132c-42a0-9951-c08d25b2a62b"/>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+			<image>
+				<reportElement x="203" y="157" width="231" height="144" uuid="7e0b7112-5e0e-454e-b236-57ad9f4bd7e0"/>
+			</image>
+			<componentElement>
+				<reportElement x="0" y="0" width="570" height="82" uuid="f96122c8-c59d-4ef9-bec7-03deb5b48fe7"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="dataset1" uuid="4f293ca2-c3f9-46b0-ab5d-d451186fa5a2">
+						<dataSourceExpression><![CDATA[new net.sf.jasperreports.engine.JREmptyDataSource(1)]]></dataSourceExpression>
+					</datasetRun>
+					<jr:listContents height="82" width="570">
+						<staticText>
+							<reportElement x="0" y="0" width="93" height="15" uuid="c31d220e-125f-4c38-a369-e93802693b41"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[Descripcion]]></text>
+						</staticText>
+						<staticText>
+							<reportElement style="timeBold" x="419" y="24" width="147" height="58" uuid="034f8605-a273-4c37-925b-837389efb1cc"/>
+							<textElement>
+								<font size="12" isBold="true"/>
+							</textElement>
+							<text><![CDATA[]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="104" y="0" width="70" height="15" uuid="ecae9541-de7c-4bbd-aff1-19eafaf89edf"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[LARG.(m)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="191" y="0" width="70" height="15" uuid="19972773-872e-4451-8f23-9bdf5d84461d"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[ANCH.(m)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="273" y="0" width="70" height="15" uuid="688dd2ab-b74c-41d9-91e0-55c6e2d3fb14"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[AREA(m2)]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="478" y="0" width="84" height="15" uuid="b17fb5cc-c5ae-4aa2-b056-6adee2165ec4"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[VALOR]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="363" y="0" width="82" height="15" uuid="3f4d8730-3ed8-42c0-ae36-a36a3e9073ce"/>
+							<textElement>
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[C.PROD./m2]]></text>
+						</staticText>
+						<staticText>
+							<reportElement x="0" y="58" width="273" height="15" uuid="73845da4-5eec-4dcb-8c21-8106332b619e"/>
+							<textElement textAlignment="Center">
+								<font size="10" isBold="true"/>
+							</textElement>
+							<text><![CDATA[SUMAN TOTALES]]></text>
+						</staticText>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+			<staticText>
+				<reportElement style="timeBold" x="223" y="140" width="95" height="16" uuid="70ece6c0-6bbc-43b2-87c1-c8ee0acca9bb"/>
+				<textElement>
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[2.-Cultivos]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="2" y="310" width="129" height="15" uuid="b867b691-9ff2-4046-9d24-c12d1bd940c4"/>
+				<textElement>
+					<font isBold="true"/>
+				</textElement>
+				<text><![CDATA[2.2.- Cultivos ciclo largo]]></text>
+			</staticText>
+		</band>
+	</summary>
+</jasperReport>

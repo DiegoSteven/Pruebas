@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:p="primefaces"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+    <h:form id="frmDocPredio" prependId="false">
+        <br/>
+        <div align="right" style="width: 80%;">
+            <p:commandButton value="Agregar Documento" actionListener="#{fichaPredial.setTipoDocumentoAdj('Documento Adjunto')}"
+                             oncomplete="PF('dlgAdjDoc').show()" rendered="#{fichaPredial.editable}" icon="ui-icon-plus"/>
+        </div>
+        <br/>
+        <div align="center">
+            <p:dataTable value="#{fichaPredial.documentos}" var="doc1" reflow="true" paginator="true"
+                         rows="2" paginatorPosition="top" lazy="true" 
+                         style="width: 60%" paginatorAlwaysVisible="false" id="docAdj"
+                         rowsPerPageTemplate="2,6,12,18" emptyMessage="No se encontraron registros">
+                <p:column headerText="Tipo de Documento">
+                    <h:outputText value="#{doc1.identDocum}" rendered="#{not empty doc1.identDocum}"/>
+                    <h:outputText value="No definido" rendered="#{empty doc1.identDocum}"/>
+                </p:column>
+                <p:column headerText="Nombre del Documento">
+                    <h:outputText value="#{doc1.nombre}"/>
+                </p:column>
+                <p:column headerText="Fecha Ingreso" style="width: 20%">
+                    <h:outputText value="#{doc1.fechaCreacion}">
+                        <f:convertDateTime pattern="dd/MM/YYYY HH:mm"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Opciones." style="text-align: center; width: 12%">
+                    <p:commandLink title=" Ver documento" actionListener="#{documentos.showDocument1(doc1.tipoLegal, doc1.descripcion, doc1.nombre)}">
+                        <i class="fa fa-folder-open" style="font-size: 1.3em; margin-right: 4px; color: blue;"></i>
+                    </p:commandLink>
+                    <p:commandLink title="Descargar documento" actionListener="#{documentos.descargarDocumento(doc1.tipoLegal, doc1.descripcion, doc1.nombre)}">
+                        <i class="fa fa-download" style="font-size: 1.3em; margin-right: 4px; color: green;"></i>
+                    </p:commandLink>
+                    <p:commandLink title="Eliminar documento" actionListener="#{documentos.eliminar(doc1)}"
+                                   rendered="#{userSession.isAdmin}">
+                        <i class="fa fa-fw fa-trash-o" style="font-size: 1.3em; margin-right: 4px; color: red;"></i>
+                    </p:commandLink>
+                </p:column>
+            </p:dataTable>
+        </div>
+        <br/>
+    </h:form>
+</html>

@@ -1,0 +1,93 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="primefaces"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets">
+    <h:panelGroup>
+        <h3 style="font-weight: bolder; color: black">Firma electrónica</h3>
+    </h:panelGroup>
+    <h:panelGroup rendered="#{dlgComunicacionMB.entity.id ne null}">
+        <div align="right">
+            <p:commandButton value="Nueva comunicación" icon="fa fa-plus"
+                             styleClass="success-button" style="width: 14%;"
+                             process="formDlgComunicacion" actionListener="#{dlgComunicacionMB.nuevaComunicacion()}"
+            />
+        </div>
+    </h:panelGroup>
+    <br/>
+    <p:scrollPanel mode="native" style="width:75vw; height: 65vh; border: none" >
+        <p:outputLabel value="Nro. Documento:" style="font-weight: bolder;font-size: 16px;"/>
+        <p:spacer width="5px"/>
+        <p:outputLabel value="#{dlgComunicacionMB.entity.numeroDocumento}"
+                       style="font-size: 16px;"/>
+        <br/>
+        <div align="center">
+            <p:commandButton id="btnSearchDialog" styleClass="help-button" icon="fa fa-check-circle" update="formDlgComunicacion"
+                             value="Registrar documento" style="width: 14%;"
+                             actionListener="#{dlgComunicacionMB.registrarArchivo()}">
+                <p:confirm header="¿Está seguro de Registrar el documento de Comunicación?"
+                           message="A continuación procederá a guardar el archivo" />
+            </p:commandButton>
+            <p:spacer width="20" height="1" />
+            <p:commandButton value="Aprobar comunicación" icon="pi pi-check-circle"
+                             styleClass="info-button" style="width: 14%;"
+                             rendered="#{dlgComunicacionMB.entity.estado ne 'ENVIADO'}"
+                             actionListener="#{dlgComunicacionMB.enviarNotificacion()}" >
+                <p:confirm header="¿Está seguro de enviar la comunicación?"
+                           message="A continuación se procederá a enviar el documento a los destinatarios." />
+            </p:commandButton>
+        </div><br/>
+        <p:dataTable id="dtFirma" widgetVar="dtFirma" value="#{dlgComunicacionMB.firmaDocumentos}" var="firma"
+                     lazy="false" rows="10" paginator="true" paginatorPosition="bottom" showGridlines="true"
+                     emptyMessage="No se ha generado la firma de responsabilidad" filterEvent="enter"
+                     paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                     rowsPerPageTemplate="10, 20, 30"  >
+            <p:column headerText="Fecha documento"  width="120">
+                <p:outputLabel value="#{firma.fecha}"  style="color: black">
+                    <f:convertDateTime pattern="yyyy-MM-dd HH:mm:ss" />
+                </p:outputLabel>
+            </p:column>
+            <p:column headerText="Referencia">
+                <p:outputLabel value="#{firma.tramite}" style="color: black"/>
+            </p:column>
+            <p:column headerText="Asunto" >
+                <p:outputLabel value="#{firma.motivo}" style="color: black"/>
+            </p:column>
+            <p:column headerText="Estado" width="100" >
+                <p:outputLabel rendered="#{firma.estado.codigo eq 'FIRMA_ESTADO_PENDIENTE'}"
+                               value="REGISTRADO" style="font-weight: bolder;" />
+                <p:outputLabel rendered="#{firma.estado.codigo eq 'FIRMA_ESTADO_FINALIZADA'}"
+                               value="FIRMADO" style="font-weight: bolder;" />
+            </p:column>
+            <p:column headerText="***" width="100" style="text-align: center;">
+                <div align="center">
+<!--                    <p:commandLink rendered="#{firma.servidor eq dlgComunicacionMB.idUSerLogeado}"-->
+<!--                                   actionListener="#{dlgComunicacionMB.firmarDocumentoSinBloquear(firma)}"-->
+<!--                                   disabled="#{firma.estado.codigo ne 'FIRMA_ESTADO_PENDIENTE'}"-->
+<!--                                   icon="fa fa-edit" title="Firmar Documento" update="dtFirma">-->
+                        <!--disabled="# {firma.servidor ne userSession.servidor.id}"-->
+                        <!--rendered="# {firma.estado.codigo eq 'FIRMA_ESTADO_PENDIENTE'}"-->
+<!--                        <i class="fa fa-pencil-square-o" style="font-size: 20px; color: green"/>-->
+<!--                        <p:ajax listener="#{dlgComunicacionMB.archivoFirmado}" event="dialogReturn" oncomplete="window.location.reload();"-->
+<!--                                update="formDlgComunicacion"/>-->
+<!--                    </p:commandLink>-->
+
+                    <p:spacer width="5px"/>
+                    <p:commandLink actionListener="#{dlgComunicacionMB.verArchivoDocumental(firma)}"
+                                   title="Visualizar documento" process="dtFirma">
+                        <i class="fa fa-file-pdf-o" style="font-size: 20px; color: #9C27B0;"/>
+                    </p:commandLink>
+
+                </div>
+            </p:column>
+
+        </p:dataTable>
+    </p:scrollPanel>
+    <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+        <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes" icon="fa fa-check"/>
+        <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no" icon="fa fa-times"/>
+    </p:confirmDialog>
+
+</html>

@@ -247,7 +247,7 @@ public class Afectaciones extends BpmManageBeanBaseRoot implements Serializable 
             ss.agregarParametro("idTramite", this.ht.getIdTramite());
             ss.agregarParametro("taskName", currentTask.getName());
             ss.agregarParametro("formEdicion", currentTask.getFormKey());
-            JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
+            JsfUtil.redirectFaces("/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
         }
     }
 
@@ -272,7 +272,7 @@ public class Afectaciones extends BpmManageBeanBaseRoot implements Serializable 
             ss.agregarParametro("idTramite", this.ht.getIdTramite());
             ss.agregarParametro("taskName", currentTask.getName());
             ss.agregarParametro("formRevision", this.getVariable(this.getTaskId(), "formRevision"));
-            JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
+            JsfUtil.redirectFaces("/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
         }
 
     }

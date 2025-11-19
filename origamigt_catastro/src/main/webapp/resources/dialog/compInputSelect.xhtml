@@ -1,0 +1,65 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:cc="jakarta.faces.composite"
+      xmlns:c="jakarta.tags.core"
+      xmlns:p="primefaces"
+      xmlns:pass="jakarta.faces.passthrough"
+      xmlns:f="jakarta.faces.core">
+
+    <cc:interface >
+        <cc:attribute name="catalogo" required="true" />
+        <cc:attribute name="label" required="true"/>
+        <cc:attribute name="showlabel" required="false" default="true"/>
+        <cc:attribute name="disabled" required="false" default="false"/>
+        <cc:attribute name="required" required="false" default="false"/>
+        <cc:attribute name="accionListenerUpdate" required="false" method-signature="void metodo()" default="#{compView.update()}"/>
+        <cc:attribute name="defaultValue" required="true"/>
+        <cc:attribute name="changeOnEnter" required="false" default="true"/>
+        <cc:attribute name="next" required="false" default="true"/>
+        <cc:attribute name="bind" required="true" type="com.origami.sgm.entities.CtlgItem" />
+        <cc:attribute name="update" required="false" default="@this"/>
+        <cc:attribute name="process" required="false" default="@this"/>
+         <cc:clientBehavior name="valueChange" event="itemSelect" targets="#{cc.attrs.catalogo}-select"  />
+    </cc:interface>
+    <cc:implementation>
+        <h:panelGroup layout="block" class="compContainer" id="#{cc.attrs.catalogo}-container" style="width: 180px !important;">
+            <table style="border-spacing: initial !important;">
+                <tr>
+                    <td colspan="2" style="border: none !important;">
+                        <h:outputLabel for="#{cc.attrs.catalogo}-input" value="#{cc.attrs.label}" class="DispBlock Wid100 FontBold" style="margin-bottom: 3px;"/>
+                    </td>
+                </tr>
+                <tr>
+                    <td style="border: none !important;">
+                        <p:inputText id="#{cc.attrs.catalogo}-input" class="compInput" converter="ctlgItemConverter"
+                                     disabled="#{cc.attrs.disabled}" value="#{cc.attrs.bind}" required="#{cc.attrs.required}"
+                                     style="width: 17px; display: block; margin-top: -1px;"
+                                     pass:data-field="#{cc.attrs.catalogo}"
+                                     pass:data-default-value="#{cc.attrs.defaultValue}"
+                                     pass:data-all-values="#{compView.rangoOrdenes(cc.attrs.catalogo)}"
+                                     pass:data-id="#{cc.attrs.bind}"
+                                     onkeypress="validateIntegerValueAndFocusNext(event, '#{cc.attrs.next}');">
+                            <c:if test="#{cc.attrs.update != '@this'}">
+                                <p:ajax update="#{cc.attrs.update}" process="#{cc.attrs.process}" />
+                            </c:if>
+                        </p:inputText>
+                    </td>
+                    <td style="border: none !important;">
+                        <p:selectOneMenu id="#{cc.attrs.catalogo}-select" value="#{cc.attrs.bind}" disabled="#{cc.attrs.disabled}" required="#{cc.attrs.required}"
+                                         style="display: block; margin-top: -1px; width: 170px" filter="true" filterMatchMode="contains"  autoWidth="false"
+                                         pass:data-field="#{cc.attrs.catalogo}" effect="fade" converter="#{utilConverter}" 
+                                         pass:data-all-values="#{compView.rangoOrdenes(cc.attrs.catalogo)}"
+                                         >
+                            <f:selectItem itemLabel="Seleccione..." itemValue="#{null}" />
+                            <f:selectItems value="#{compView.valoresByCatalogo(cc.attrs.catalogo)}" var="item" itemLabel="#{item.valor}" itemValue="#{item}" />
+                            <c:if test="#{cc.attrs.update != '@this'}">
+                                <p:ajax update="#{cc.attrs.update}" listener="#{cc.attrs.accionListenerUpdate}" />
+                            </c:if>
+                        </p:selectOneMenu>
+                    </td>
+                </tr>
+            </table>
+        </h:panelGroup>
+    </cc:implementation>
+</html>

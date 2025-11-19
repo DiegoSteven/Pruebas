@@ -1,9 +1,11 @@
 package org.ibarra.catastro.entity;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.google.gson.annotations.Expose;
 import com.origami.annotations.ReportField;
 import com.origami.enums.FieldType;
 import jakarta.persistence.*;
+import org.ibarra.catastro.config.CatPredioDeserializer;
 import org.ibarra.catastro.util.EsquemaConfig;
 
 import java.io.Serializable;
@@ -44,6 +46,7 @@ public class CatPredioCultivo implements Serializable {
     private Date fecha;
     @JoinColumn(name = "predio", referencedColumnName = "id", nullable = false)
     @ManyToOne
+    @JsonSerialize(using = CatPredioDeserializer.class)
     private CatPredio predio;
     @JoinColumn(name = "tipo", referencedColumnName = "id")
     @ManyToOne(fetch = FetchType.LAZY)

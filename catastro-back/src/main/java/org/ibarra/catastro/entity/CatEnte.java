@@ -25,7 +25,6 @@ import java.util.concurrent.TimeUnit;
 @Entity
 @Table(name = "cat_ente", schema = EsquemaConfig.APP1, uniqueConstraints = {
         @UniqueConstraint(columnNames = {"ci_ruc"})})
-
 public class CatEnte implements Serializable {
 
     private static final long serialVersionUID = 8799656478674716638L;
@@ -36,14 +35,11 @@ public class CatEnte implements Serializable {
     @Column(name = "id", nullable = false)
     @Expose
     private Long id;
-
-
     @Column(name = "es_persona", nullable = false)
     @Expose
     private Boolean esPersona = Boolean.TRUE;
     @Column(name = "cod_usuario")
     private BigInteger codUsuario;
-
     @Column(name = "ci_ruc")
     @Expose
     private String ciRuc;
@@ -57,7 +53,7 @@ public class CatEnte implements Serializable {
     private String direccion;
     @Column(name = "representante_legal")
     @JsonIgnore
-    private BigInteger representanteLegal;
+    private Long representanteLegal;
     @Column(name = "fecha_nacimiento")
     @Temporal(TemporalType.TIMESTAMP)
     private Date fechaNacimiento;
@@ -114,7 +110,7 @@ public class CatEnte implements Serializable {
     @Column(name = "personeria_juridica")
     private Boolean personeriaJuridica = false;
     @Column(name = "conyuge")
-    private BigInteger conyuge;
+    private Long conyuge;
 
     @Column(name = "lleva_contabilidad")
     private Boolean llevaContabilidad;
@@ -236,14 +232,14 @@ public class CatEnte implements Serializable {
     /**
      * @return
      */
-    public BigInteger getRepresentanteLegal() {
+    public Long getRepresentanteLegal() {
         return representanteLegal;
     }
 
     /**
      * @param representanteLegal
      */
-    public void setRepresentanteLegal(BigInteger representanteLegal) {
+    public void setRepresentanteLegal(Long representanteLegal) {
         this.representanteLegal = representanteLegal;
     }
 
@@ -700,14 +696,14 @@ public class CatEnte implements Serializable {
     /**
      * @return
      */
-    public BigInteger getConyuge() {
+    public Long getConyuge() {
         return conyuge;
     }
 
     /**
      * @param conyuge
      */
-    public void setConyuge(BigInteger conyuge) {
+    public void setConyuge(Long conyuge) {
         this.conyuge = conyuge;
     }
 
@@ -730,10 +726,6 @@ public class CatEnte implements Serializable {
      */
     public String getIdentificacion() {
         return this.ciRuc;
-    }
-
-    public CatEnte getPersona() {
-        return this;
     }
 
     public String getCondicionCiudadano() {

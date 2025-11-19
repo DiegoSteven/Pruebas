@@ -5,6 +5,8 @@
  */
 package com.modulo.catastro.entities;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.google.gson.annotations.Expose;
 import com.origami.annotations.ReportField;
 import com.origami.catastro.extras.entities.CatEdfCategPropExtras;
@@ -17,7 +19,7 @@ import java.util.Collection;
  * @author AngelNavarro
  */
 
-
+@JsonIgnoreProperties(value = {"extras"}, ignoreUnknown = true)
 public class CatEdfCategProp implements Serializable {
 
     private static final long serialVersionUID = 1L;
@@ -51,6 +53,7 @@ public class CatEdfCategProp implements Serializable {
      */
 
     @Expose
+    @JsonIgnore  // Ignorar durante serialización Jackson (RestTemplate usa Jackson, no Gson)
     protected CatEdfCategPropExtras extras;
 
 
@@ -180,6 +183,7 @@ public class CatEdfCategProp implements Serializable {
     /**
      * @return
      */
+    @JsonIgnore  // Ignorar durante serialización Jackson
     public CatEdfCategPropExtras getExtras() {
         return extras != null ? extras : new CatEdfCategPropExtras();
     }

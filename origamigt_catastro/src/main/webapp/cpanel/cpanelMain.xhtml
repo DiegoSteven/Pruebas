@@ -1,0 +1,71 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:f="jakarta.faces.core"
+                xmlns:h="jakarta.faces.html" xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="primefaces">
+
+    <ui:define name="title">Panel de Control</ui:define>
+    <ui:param name="tittle" value="Panel de Control" />
+    <ui:define name="content">
+        <h:form>
+            <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes" icon="ui-icon-check" />
+                <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no" icon="ui-icon-close" />
+            </p:confirmDialog>
+            <center>
+                <p:panelGrid columns="3" styleClass="ui-panelgrid-blank" style="text-align: center;">
+                    <h:panelGroup style="border-color: #252525; border-width: 1px; ">
+                        <p:outputLabel value="Actualizar Menu" style="font-size: 14px; font-weight: bold; padding: 0px; "/><br/>
+                        <p:commandLink title="Actualizar Menu" actionListener="#{cPanelMain.iniciarMenu()}"   >
+                            <i class="fa fa-fw fa-refresh" style="font-size: 10em; margin-right: 4px; color: #0066cc;"></i>
+                        </p:commandLink>
+                    </h:panelGroup>
+                    <h:panelGroup style="border-color: #252525; border-width: 1px; ">
+                        <p:outputLabel value="Menu" style="font-size: 14px; font-weight: bold; padding: 0px; "/><br/>
+                        <p:commandLink title="Permiso de Acceso e ingreso de nuevos menu" actionListener="#{cPanelMain.mostrarDialog('/admin/general/menuRol', '450', '')}"   >
+                            <i class="fa fa-fw fa-list-alt" style="font-size: 10em; margin-right: 4px; color: #0066cc;"></i>
+                        </p:commandLink>
+                    </h:panelGroup>
+                    <h:panelGroup style="border-color: #252525; border-width: 1px; " rendered="#{!appConfig.mainConfig.fichaPredial.libertad}">
+                        <p:outputLabel value="Tipo Trámites" style="font-size: 14px; font-weight: bold; padding: 0px; "/><br/>
+                        <p:commandLink title="Tipo Trámites" actionListener="#{cPanelMain.mostrarDialog('/admin/catastro/tramiteTipos', '550', '1100')}"  >
+                            <i class="fa fa-fw fa-tasks" style="font-size: 10em; margin-right: 4px; color: #0066cc;"></i>
+                        </p:commandLink>
+                    </h:panelGroup>
+                    <h:panelGroup style="border-color: #252525; border-width: 1px; ">
+                        <p:outputLabel value="Parroquias" style="font-size: 14px; font-weight: bold; padding: 0px; "/><br/>
+                        <p:commandLink title="Parroquias" actionListener="#{cPanelMain.mostrarDialog('/admin/catastro/parroquias', '550', '')}"   >
+                            <i class="fa fa-fw fa-reorder" style="font-size: 10em; margin-right: 4px; color: #0066cc;"></i>
+                        </p:commandLink>
+                    </h:panelGroup>
+
+                    <h:panelGroup style="border-color: #252525; border-width: 1px; ">
+                        <p:outputLabel value="Conjuntos" style="font-size: 14px; font-weight: bold; padding: 0px; "/><br/>
+                        <p:commandLink title="Tipos de Conjuntos " actionListener="#{cPanelMain.mostrarDialog('/admin/catastro/conjuntoTipos', '550', '')}"   >
+                            <i class="fa fa-fw fa-list" style="font-size: 10em; margin-right: 4px; color: #0066cc;"></i>
+                        </p:commandLink>
+                    </h:panelGroup>
+
+                    <h:panelGroup style="border-color: #252525; border-width: 1px; " rendered="#{!appConfig.mainConfig.fichaPredial.libertad}">
+                        <p:outputLabel value="Parametros Trámites" style="font-size: 14px; font-weight: bold; padding: 0px; "/><br/>
+                        <p:commandLink title="Edicion de parametros de los flujos" actionListener="#{cPanelMain.mostrarDialog('/admin/catastro/disparadorParametros', '550', '')}"   >
+                            <i class="fa fa-fw fa-cubes" style="font-size: 10em; margin-right: 4px; color: #0066cc;"></i>
+                        </p:commandLink>
+                    </h:panelGroup>
+
+                    <h:panelGroup style="border-color: #252525; border-width: 1px; " >
+                        <p:outputLabel value="Recargar Propertis" style="font-size: 14px; font-weight: bold; padding: 0px; "/><br/>
+                        <p:commandLink title="Recargar Propertis" actionListener="#{cPanelMain.iniciarProp()}"  >
+                            <i class="fa fa-fw fa-refresh" style="font-size: 10em; margin-right: 4px; color: #0066cc;"></i>
+                        </p:commandLink>
+                    </h:panelGroup>
+
+                </p:panelGrid>
+            </center>
+        </h:form>
+
+
+    </ui:define>
+</ui:composition>

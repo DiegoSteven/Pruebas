@@ -5,12 +5,14 @@
  */
 package org.ibarra.catastro.entity;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.google.gson.annotations.Expose;
 import com.origami.annotations.Report;
 import com.origami.annotations.ReportField;
 import com.origami.enums.FieldType;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Where;
+import org.ibarra.catastro.config.CatPredioEdificacionDeserializer;
 import org.ibarra.catastro.util.EsquemaConfig;
 
 import java.io.Serializable;
@@ -37,6 +39,7 @@ public class CatPredioEdificacionProp implements Serializable {
     @JoinColumn(name = "edificacion", referencedColumnName = "id", nullable = false)
     @ManyToOne
     @ReportField(description = "Edificacion", type = FieldType.COLLECTION_ONE_TO_ONE)
+    @JsonSerialize(using = CatPredioEdificacionDeserializer.class)
     private CatPredioEdificacion edificacion;
     @JoinColumn(name = "prop", referencedColumnName = "id", nullable = false)
     @ManyToOne

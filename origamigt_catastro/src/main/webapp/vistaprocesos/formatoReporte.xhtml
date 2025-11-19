@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html" xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="primefaces"
+>
+
+    <ui:define name="content">
+        <h:form id="frmDescuento">
+
+            <!--            <div align="right">
+                            <p:commandButton value="Agregar Nuevo" actionListener="#{formatoReporteBean.nuevo()}" oncomplete="PF('dlgGuardar').show()"/>
+                        </div>-->
+            <p:dataTable id="dtDescuentos" value="#{formatoReporteBean.formatos}" var="d1" style="width: 100%"
+                         emptyMessage="No se encontraron registro" paginator="true" paginatorPosition="top"
+                         rows="20" lazy="true" rowsPerPageTemplate="20,50,100">
+                <p:column headerText="Detalle" width="15%">
+                    <p:outputLabel value="Código: #{d1.codigo}"/>
+                    <br/>
+                    <p:outputLabel value="Reporte: #{d1.reporte}"/>
+                </p:column>
+                <p:column headerText="Formato" >
+                    <p:outputLabel value="#{d1.formato}"/>
+                </p:column>
+                <p:column headerText=" Action" width="8%">
+                    <p:commandLink title="Editar" actionListener="#{formatoReporteBean.editar(d1)}" update="frmguardar">
+                        <i class="fa fa-edit" style="color: blue; font-size: 18px; margin-right: 5px; margin-left: 5px;"/>
+                    </p:commandLink>
+                    <p:commandLink title="Eliminar" actionListener="#{formatoReporteBean.eliminar(d1)}">
+                        <p:confirm message="Esta seguro de eliminar el formato?" />
+                        <i class="fa fa-close" style="color: blue; font-size: 18px; margin-right: 5px; margin-left: 5px;"/>
+                    </p:commandLink>
+                </p:column>
+            </p:dataTable>
+        </h:form>
+
+        <p:dialog id="dlgGuadar" header="Formato de reporte" widgetVar="dlgGuardar" closable="true" width="75%" resizable="false" modal="true" height="65%">
+
+            <h:form id="frmguardar">
+                <p:panelGrid columns="2">
+                    <p:outputLabel value="Código"/>
+                    <p:inputText value="#{formatoReporteBean.formato.codigo}"/>
+                    <p:outputLabel value="Reporte"/>
+                    <p:inputText value="#{formatoReporteBean.formato.reporte}"/>
+                </p:panelGrid>
+                <br/>
+                <br/>
+                <p:editor value="#{formatoReporteBean.formato.formato}" secure="false"/>
+                <div align="center">
+                    <p:commandButton value="Guardar" actionListener="#{formatoReporteBean.guardar()}"
+                                     oncomplete="PF('dlgGuardar').hide()" update="frmDescuento"/>
+                </div>
+
+            </h:form>
+        </p:dialog>
+    </ui:define>
+
+</ui:composition>

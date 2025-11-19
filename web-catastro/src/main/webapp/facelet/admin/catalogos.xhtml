@@ -8,7 +8,7 @@
 
     <ui:define name="title">Catálogos</ui:define>
 
-    <ui:param name="tittle" value="Catalogo Generales del Sistema" />
+    <ui:param name="tittle" value="Catalogo Generales del Sistema" /> 
     <ui:define name="content">
         <h:form id="formMain" prependId="false">
             <div class="ui-fluid">
@@ -20,14 +20,14 @@
                                 <p:commandButton value="Adicionar Catálogo"
                                                  icon="ui-icon-plus" actionListener="#{catalogoView.form(null)}" update="formCatalogo"
                                                  styleClass="Fs16" style="width: auto; margin-bottom: 15px;"/>
-                                <p:commandButton value="Limpiar filtros"  process="@this"
+                                <p:commandButton value="Limpiar filtros"  process="@this" 
                                                  icon="ui-icon-refresh" onclick="PF('catalogos').clearFilters()" update="catalogos"
                                                  styleClass="Fs16" style="width: auto; margin-left: 15px;"/>
 
                                 <p:commandButton id="mostrarColumnas" type="button" value="Columnas visibles" style="width: auto; float: right;" icon="fa fa-align-justify" />
                                 <p:columnToggler datasource="catalogos" trigger="mostrarColumnas" />
 
-                                <p:dataTable  id="catalogos" widgetVar="catalogos" var="item" value="#{catalogoView.lazy}" paginator="true" rows="50"
+                                <p:dataTable  id="catalogos" widgetVar="catalogos" var="item" value="#{catalogoView.lazy}" paginator="true" rows="50" 
                                               style="width: 100%;" paginatorPosition="bottom"
                                               currentPageReportTemplate="Mostrando {startRecord}-{endRecord} de {totalRecords}"
                                               paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
@@ -67,7 +67,7 @@
         </h:form>
 
 
-        <p:dialog id="catalogoDialog" header="Formulario Catálogos" widgetVar="catalogoDialog" modal="true" showEffect="fade"
+        <p:dialog id="catalogoDialog" header="Formulario Catálogos" widgetVar="catalogoDialog" modal="true" showEffect="fade" 
                   hideEffect="fade" resizable="false" width="70%" height="500">
             <div class="ui-g-12">
                 <h:form id="formCatalogo" prependId="false">
@@ -106,20 +106,20 @@
                                         <h:panelGroup layout="block" style="width: 100%;" class="panelInput" >
                                             <p:commandButton value="Guardar" id="guardar" update="formCatalogo,catalogos"
                                                              icon="ui-icon-save" actionListener="#{catalogoView.save()}"
-                                                             styleClass="Fs16" style="width: 100%"/>
+                                                             styleClass="Fs16" style="width: 100%"/> 
                                         </h:panelGroup>
                                         <h:panelGroup layout="block" style="width: 100%;" class="panelInput" >
                                             <p:commandButton value="Adicionar Items" id="guardar2"
                                                              icon="ui-icon-plus" actionListener="#{catalogoView.fmAddAniadiritem(null)}"
-                                                             styleClass="Fs16" style="width: 100%"/>
+                                                             styleClass="Fs16" style="width: 100%"/> 
                                         </h:panelGroup>
-                                    </p:panelGrid>
+                                    </p:panelGrid> 
                                 </p:fieldset>
                             </div>
                         </div>
                         <div class="ui-g-12">
                             <div class="ui-g-12">
-                                <p:dataTable  id="cuentas" widgetVar="cuentas" var="item" value="#{catalogoView.listaItem}"
+                                <p:dataTable  id="cuentas" widgetVar="cuentas" var="item" value="#{catalogoView.listaItem}" 
                                               paginator="true" rows="15" style="width: 100%;" rowIndexVar="index"
                                               paginatorPosition="bottom" currentPageReportTemplate="Mostrando {startRecord}-{endRecord} de {totalRecords}"
                                               paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"

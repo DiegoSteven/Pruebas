@@ -1,0 +1,160 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="primefaces"
+      xmlns:f="jakarta.faces.core">
+
+    <f:metadata >
+        <f:event type="preRenderView" listener="#{mantRestriccionPredio.initView()}"/>
+        <f:viewParam name="idRestriccion" value="#{mantRestriccionPredio.idRestriccion}"/>
+        <f:viewParam name="ver" value="#{mantRestriccionPredio.ver}"/>
+        <f:viewParam name="transitorio" value="#{mantRestriccionPredio.noPersist}"/>
+    </f:metadata>
+
+    <h:head>
+        <title>Restricción Predio</title>
+        <script src="#{appConfig.urlbase}resources/js/app.js"></script>
+        <h:outputScript name="js/nanoscroller.js" library="barcelona-layout" />
+        <h:outputScript name="js/layout.js" library="barcelona-layout" />
+        <h:outputScript name="js/ripple.js" library="barcelona-layout" />
+        <h:outputScript name="js/app.js" library="sigef" />
+        <h:outputStylesheet name="css/nanoscroller.css" library="barcelona-layout" />
+        <h:outputStylesheet name="css/animate.css" library="barcelona-layout" />
+        <h:outputStylesheet name="css/ripple.css" library="barcelona-layout" />
+        <h:outputStylesheet name="css/layout-#{empty themeView.color? 'teal' : themeView.color}.css" library="barcelona-layout" />
+        <h:outputStylesheet name="css/app.css" library="sigef" />
+    </h:head>
+    <h:body>
+
+        <h:form id="frmRestriccion">
+            <p:growl  showDetail="true" />
+            <p:panelGrid layout="grid" columns="2" style="width: 95%" class="ui-panelgrid-blank">
+                <h:panelGroup layout="block" class="Wid100">
+                    <h:outputText value="Codigo restriccion:" style="font-weight: bolder" class="DispBlock Wid100"/>
+                    <p:selectOneMenu id="lazy" value="#{mantRestriccionPredio.restriccion.restricciones}" effect="fade" converter="#{utilConverter}"
+                                     disabled="#{mantRestriccionPredio.esVer}" class="Wid95" autoWidth="false">
+                        <f:selectItem itemLabel="Seleccionar..." itemValue="#{null}"/>
+                        <f:selectItems value="#{mantRestriccionPredio.listRestricciones}" var="ci1" itemLabel="#{ci1.descripcionRestriccion}" itemValue="#{ci1}" />
+                    </p:selectOneMenu>
+                </h:panelGroup>
+                <h:panelGroup id="predio" layout="block" class="Responsive100 Responsive Wid100">
+                    <h:outputText value="Clave Catastral:" style="font-weight: bolder" class="FontBold DispBlock Wid100"/>
+                    <div class="ui-inputgroup">
+                        <p:inputText id="itClavecat" value="#{mantRestriccionPredio.claveCat}" onkeypress="return validateIntegerValueAndFocusNext(event, null)" placeholder="Clave Catastral de 24 digitos"
+                                     readonly="#{mantRestriccionPredio.esVer}" class="Wid85" title="#{mantRestriccionPredio.predio.numPredio}">
+                            <p:ajax listener="#{mantRestriccionPredio.verificarPredio()}" async="true" update="frmRestriccion:itClavecat" />
+                        </p:inputText>
+                        <p:commandButton icon="fa fa-navicon" actionListener="#{mantRestriccionPredio.buscarPredio()}" update="frmPredios" oncomplete="PF('dlgPredios').show()" styleClass="white" rendered="#{!mantRestriccionPredio.esVer}" />
+                    </div>
+                </h:panelGroup>
+                <h:panelGroup  layout="block" class="Responsive100 Responsive Wid100">
+                    <h:outputText value="Fecha de Inicio:" style="font-weight: bolder" class="FontBold DispBlock Wid100"/>
+                    <p:calendar value="#{mantRestriccionPredio.restriccion.fechaInicio}" placeholder="DÍA-MES-AÑO" maxdate="sysdate"
+                                pattern="dd-MM-yyyy" mask="true" navigator="true" styleClass="calendarClass" readonly="#{mantRestriccionPredio.esVer}" readonlyInput="#{mantRestriccionPredio.esVer}" />
+                </h:panelGroup>
+                <h:panelGroup  layout="block" class="Responsive100 Responsive Wid100">
+                    <h:outputText value="Fecha de Finalización:" style="font-weight: bolder" class="FontBold DispBlock Wid100"/>
+                    <p:calendar value="#{mantRestriccionPredio.restriccion.fechaFinal}" placeholder="DÍA-MES-AÑO"
+                                pattern="dd-MM-yyyy" mask="true" navigator="true" styleClass="calendarClass" readonly="#{mantRestriccionPredio.esVer}" readonlyInput="#{mantRestriccionPredio.esVer}" />
+                </h:panelGroup>
+                <h:panelGroup  layout="block" class="Responsive100 Responsive Wid100">
+                    <h:outputText value="Número de Trámite:" style="font-weight: bolder" class="FontBold DispBlock Wid100"/>
+                    <p:inputText value="#{mantRestriccionPredio.restriccion.numeroTramite}" readonly="#{mantRestriccionPredio.esVer}"
+                                 placeholder="Número de Trámite" class="Wid95" />
+                </h:panelGroup>
+                <h:panelGroup  layout="block" class="Responsive100 Responsive Wid100">
+                    <h:outputText value="Valor:" style="font-weight: bolder" class="FontBold DispBlock Wid100"/>
+                    <p:inputText value="#{mantRestriccionPredio.restriccion.valor}" maxlength="19" readonly="#{mantRestriccionPredio.esVer}"
+                                 onkeypress="return validateIntegerValueAndFocusNext(event, null)" class="Wid95" />
+                </h:panelGroup>
+                <h:panelGroup  layout="block" class="Responsive100 Responsive Wid100">
+                    <h:outputText value="Porcentaje no paga:" style="font-weight: bolder" class="FontBold DispBlock Wid100"/>
+                    <p:spinner value="#{mantRestriccionPredio.restriccion.porcentajeNopaga}" maxlength="3" min="0" max="100" readonly="#{mantRestriccionPredio.esVer}" />
+                </h:panelGroup>
+                <h:panelGroup  layout="block" class="Responsive100 Responsive Wid100">
+                    <h:outputText value="Porcentaje paga:" style="font-weight: bolder" class="FontBold DispBlock Wid100"/>
+                    <p:spinner value="#{mantRestriccionPredio.restriccion.porcentajePaga}" maxlength="3" min="0" max="100" readonly="#{mantRestriccionPredio.esVer}" />
+                </h:panelGroup>
+
+                <h:panelGroup layout="block" class="Wid100">
+                    <h:outputText value="Exonerado:" style="font-weight: bolder" class="DispBlock Wid100"/>
+                    <p:selectOneMenu id="lazy1" value="#{mantRestriccionPredio.restriccion.exonerado}" effect="fade"
+                                     disabled="#{mantRestriccionPredio.esVer}" class="Wid95" autoWidth="false" >
+                        <f:selectItem itemLabel="Seleccionar..." itemValue="#{null}"/>
+                        <f:selectItems value="#{mantRestriccionPredio.listexonerado}" var="ex" itemLabel="#{ex.valor}" itemValue="#{ex.id}" />
+                    </p:selectOneMenu>
+                </h:panelGroup>
+            </p:panelGrid>
+            <br/>
+            <h:panelGroup  layout="block" class="Responsive100 Responsive Wid97">
+                <h:outputText value="Comentario:" style="font-weight: bolder" class="FontBold DispBlock Wid100"/>
+                <p:inputTextarea value="#{mantRestriccionPredio.restriccion.comentario}" style="height: 100px; width: 100%" placeholder="Ingrese las observaciones de la Restricción"
+                                 rows="5" readonly="#{mantRestriccionPredio.esVer}"/>
+            </h:panelGroup>
+            <center>
+                <p:commandButton value="#{mantRestriccionPredio.restriccion.id eq null ? 'Guardar' : 'Modificar'}" actionListener="#{mantRestriccionPredio.guardar()}"
+                                 rendered="#{!mantRestriccionPredio.esVer}"
+                                 styleClass="white" icon="fa fa-save"/>
+                <p:spacer width="10" />
+                <p:commandButton value="Cerrar" actionListener="#{mantRestriccionPredio.cerrar()}" icon="fa fa-external-link" styleClass="white" />
+            </center>
+        </h:form>
+
+        <p:ajaxStatus style="position:fixed; right:15px; bottom:15px" id="statusApp"   >
+            <!--            <f:facet name="default">
+                            <i class="fa fa-circle-o-notch fa-spin ajax-loader" aria-hidden="true" style="font-size: 10px"></i>
+                        </f:facet>-->
+            <f:facet name="start">
+                <i class="fa fa-circle-o-notch fa-spin ajax-loader" aria-hidden="true" style="font-size: 80px"></i>
+            </f:facet>
+            <f:facet name="complete">
+                <h:outputText value="" />
+            </f:facet>
+        </p:ajaxStatus>
+
+        <p:dialog widgetVar="dlgPredios" id="dlgPredios" modal="true" closable="true" closeOnEscape="true" header="Listado de predios"
+                  height="250" width="85%" position="center">
+            <h:form id="frmPredios">
+                <p:dataTable id="dtPredios" lazy="true" value="#{mantRestriccionPredio.predioLazy}" reflow="true"
+                             var="predio1" rows="5" paginator="true" paginatorPosition="top" filterEvent="enter"
+                             emptyMessage="No tiene datos">
+                    <p:column headerText="Número de predio" filterBy="#{predio1.numPredio}">
+                        <center><h:outputText value="#{predio1.numPredio}"/></center>
+                    </p:column>
+                    <p:column headerText="Clave Catastral" filterBy="#{predio1.claveCat}" style="text-align: center" >
+                        <h:outputText value="#{predio1.claveCat}"/>
+                    </p:column>
+                    <p:column headerText="Clave Anterior 1" filterBy="#{predio1.predialant}" style="text-align: center" >
+                        <h:outputText value="#{predio1.predialant}"/>
+                    </p:column>
+<!--                    <p:column headerText="Sector" style="text-align: center;" filterBy="#{predio1.sector}" filterStyle="width: 50%">
+                        <h:outputText value="#{predio1.sector}"/>
+                    </p:column>
+                    <p:column headerText="MZ" style="text-align: center;" filterBy="#{predio1.mz}" sortBy="#{predio1.mz}" filterStyle="width: 50%">
+                        <h:outputText value="#{predio1.mz}"/>
+                    </p:column>
+                    <p:column headerText="Lote" style="text-align: center;" filterBy="#{predio1.solar}"  sortBy="#{predio1.solar}" filterStyle="width: 50%">
+                        <h:outputText value="#{predio1.solar}"/>
+                    </p:column>
+                    <p:column headerText="Bloque" width="8%" style="text-align: center;" filterBy="#{predio1.bloque}"  sortBy="#{predio1.bloque}" filterStyle="width: 50%">
+                        <h:outputText value="#{predio1.bloque}"/>
+                    </p:column>
+                    <p:column headerText="Piso" style="text-align: center;" filterBy="#{predio1.piso}"  sortBy="#{predio1.piso}" filterStyle="width: 50%">
+                        <h:outputText value="#{predio1.piso}"/>
+                    </p:column>
+                    <p:column headerText="Unidad" style="text-align: center;" filterBy="#{predio1.unidad}"  sortBy="#{predio1.unidad}" filterStyle="width: 50%">
+                        <h:outputText value="#{predio1.unidad}"/>
+                    </p:column>-->
+                    <p:column headerText="Acción" width="5%" style="text-align: center;" >
+                        <p:commandLink actionListener="#{mantRestriccionPredio.seleccionarPredio(predio1)}" update="frmRestriccion:itClavecat"
+                                       oncomplete="PF('dlgPredios').hide()" async="true">
+                            <i class="fa fa-paper-plane-o" style="font-size: 15px"></i>
+                        </p:commandLink>
+                    </p:column>
+                </p:dataTable>
+            </h:form>
+        </p:dialog>
+    </h:body>
+</html>
+

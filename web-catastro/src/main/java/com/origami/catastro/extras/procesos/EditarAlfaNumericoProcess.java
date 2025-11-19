@@ -508,7 +508,7 @@ public class EditarAlfaNumericoProcess extends BpmManageBeanBaseRoot implements 
             LOG.log(Level.SEVERE, "", e);
             JsfUtil.addErrorMessage("Error", " Hubo un error al procesar la inforamción. " + e.getMessage());
             JsfUtil.update("growl");
-            JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/gestionarPH/gestionarPH.xhtml");
+            JsfUtil.redirectFaces("/vistaprocesos/catastro/gestionarPH/gestionarPH.xhtml");
         }
     }
 

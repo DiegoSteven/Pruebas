@@ -5,11 +5,13 @@
  */
 package org.ibarra.catastro.entity;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.google.gson.annotations.Expose;
 import com.origami.annotations.Report;
 import com.origami.annotations.ReportField;
 import com.origami.enums.FieldType;
 import jakarta.persistence.*;
+import org.ibarra.catastro.config.CatPredioDeserializer;
 import org.ibarra.catastro.util.EsquemaConfig;
 
 import java.io.Serializable;
@@ -36,6 +38,7 @@ public class CatPredioClasificRural implements Serializable {
     @JoinColumn(name = "predio", referencedColumnName = "id", nullable = false)
     @ManyToOne
     @ReportField(description = "Predio", type = FieldType.COLLECTION_ONE_TO_ONE)
+    @JsonSerialize(using = CatPredioDeserializer.class)
     private CatPredio predio;
     @JoinColumn(name = "sector_homogeneo", referencedColumnName = "id")
     @ManyToOne(fetch = FetchType.LAZY)

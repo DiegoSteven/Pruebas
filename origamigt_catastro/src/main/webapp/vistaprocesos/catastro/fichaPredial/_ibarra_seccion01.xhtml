@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:p="primefaces"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:dialog="jakarta.faces.composite/dialog">
+
+<h:form id="frmDatosPredio">
+    <div align="right">
+        <p:selectBooleanButton value="#{fichaPredial.editarClave}" offLabel="Editar Clave" onLabel="Cancelar"
+                               offIcon="ui-icon-pencil white"
+                               onIcon="ui-icon-close" rendered="#{fichaPredial.editable}">
+            <p:ajax update="frmDatosPredio:tvUbicacion:pngClaveCat, frmDatosPredio:tvUbicacion:pngClaveEdit"
+                    process="frmDatosPredio:tvUbicacion"/>
+        </p:selectBooleanButton>
+        <p:commandButton id="btnS1" value="Guardar" rendered="#{fichaPredial.edita_localizacion}" ajax="true"
+                         icon="fa fa-hdd-o" actionListener="#{fichaPredial.openDialog}" style="vertical-align: top;"
+                         action="#{fichaPredial.setRemotteCommand('rc1')}" update="frmSubirDocumentosDialog"/>
+    </div>
+    <br/>
+    <p:tabView id="tvUbicacion" style="width: 100%" cache="false">
+        <p:tab id="tcodActual" title="Clave Catastral del Predio">
+            <br/>
+            <p:panelGrid columns="4" layout="grid" style="width: 100%">
+                <h:panelGroup layout="block">
+                    <h:outputText value="Tipo de predio:" style="font-weight: bolder" class="DispBlock Wid100"/>
+                    <p:selectOneMenu id="tipoPredio" value="#{fichaPredial.predio.tipoPredio}"
+                                     disabled="#{(!userSession.isAdmin or !fichaPredial.esTarea) and !fichaPredial.editable}"
+                                     style="width: 90%">
+                        <f:selectItem itemLabel="Urbano" itemValue="U"/>
+                        <f:selectItem itemLabel="Rural" itemValue="R"/>
+                        <f:selectItem itemLabel="Historico" itemValue="H"/>
+                    </p:selectOneMenu>
+                </h:panelGroup>
+                <h:panelGroup layout="block">
+                    <h:outputText value=" Estado Predio:" style="font-weight: bolder" class="DispBlock Wid100"/>
+                    <p:selectOneMenu id="estadoPredio" value="#{fichaPredial.predio.estado}"
+                                     disabled="#{!userSession.isAdmin || !fichaPredial.editable}" effect="fade">
+                        <f:selectItem itemLabel="Seleccionar..." itemValue="#{null}"/>
+                        <f:selectItem itemLabel="Activo" itemValue="A"/>
+                        <f:selectItem itemLabel="Pendiente" itemValue="P"/>
+                        <f:selectItem itemLabel="Historico" itemValue="H"/>
+                        <f:selectItem itemLabel="Inactivo" itemValue="I"/>
+                    </p:selectOneMenu>
+                </h:panelGroup>
+                <h:panelGroup layout="block">
+                    <h:outputText value="Es Ficha Madre:" style="font-weight: bolder" class="DispBlock Wid100"/>
+                    <p:inputText id="fichaMad" value="#{fichaPredial.predio.fichaMadre ? 'SI' : 'NO'}" readonly="true"/>
+                </h:panelGroup>
+                <h:panelGroup layout="block">
+                    <h:outputText value="Regimen de Propiedad:" style="font-weight: bolder" class="DispBlock Wid100"/>
+                    <p:selectOneRadio id="regimenProp" value="#{fichaPredial.predio.propiedadHorizontal}">
+                        <f:selectItem itemLabel="Unipropiedad" itemValue="#{false}"/>
+                        <f:selectItem itemLabel="Propiedad Horizontal" itemValue="#{true}"/>
+                        <p:ajax update="pngClaveCat"/>
+                    </p:selectOneRadio>
+                </h:panelGroup>
+            </p:panelGrid>
+            <!--<br/>-->
+            <div class="ui-g">
+                <div class="ui-g-8">
+                    <br/>
+                    <p:panelGrid columns="10" id="pngClaveCat" rendered="#{!fichaPredial.editarClave}">
+                        <dialog:customImputText label="Provincia:" readonly="true"
+                                                value="#{fichaPredial.completarCeros(fichaPredial.predio.provincia, 2) == 99 ? fichaPredial.completarCeros(fichaPredial.codProvincia, 2) : fichaPredial.completarCeros(fichaPredial.predio.provincia, 2)}"/>
+                        <dialog:customImputText label="Cantón:" readonly="true"
+                                                value="#{fichaPredial.completarCeros(fichaPredial.predio.canton, 2)}"/>
+                        <dialog:customImputText label="Parroquia:" readonly="true"
+                                                value="#{fichaPredial.completarCeros(fichaPredial.predio.parroquia, 2)}"/>
+                        <dialog:customImputText label="Zona:" readonly="true"
+                                                value="#{fichaPredial.completarCeros(fichaPredial.predio.zona, 1)}"/>
+                        <dialog:customImputText label="Sector:" readonly="true"
+                                                value="#{fichaPredial.completarCeros(fichaPredial.predio.sector, 1)}"/>
+                        <dialog:customImputText label="Mz.:" readonly="true"
+                                                value="#{fichaPredial.completarCeros(fichaPredial.predio.mz, 3)}"/>
+                        <dialog:customImputText label="Lote:" readonly="true"
+                                                value="#{fichaPredial.completarCeros(fichaPredial.predio.lote, 3)}"/>
+                        <dialog:customImputText label="Bloque:" readonly="true"
+                                                value="#{fichaPredial.completarCeros(fichaPredial.predio.bloque, 3)}"/>
+                        <dialog:customImputText label="Piso:" readonly="true"
+                                                value="#{fichaPredial.completarCeros(fichaPredial.predio.piso, 3)}"/>
+                        <dialog:customImputText label="Unidad:" readonly="true"
+                                                value="#{fichaPredial.completarCeros(fichaPredial.predio.unidad, 3)}"/>
+                    </p:panelGrid>
+                    <p:panelGrid columns="10" id="pngClaveEdit" rendered="#{fichaPredial.editarClave}">
+                        <dialog:customImputText label="Provincia:" readonly="false"
+                                                value="#{fichaPredial.predio.provincia}"/>
+                        <dialog:customImputText label="Cantón:" readonly="false" value="#{fichaPredial.predio.canton}"/>
+                        <dialog:customImputText label="Parroquia:" readonly="false"
+                                                value="#{fichaPredial.predio.parroquia}"/>
+                        <dialog:customImputText label="Zona:" readonly="false" value="#{fichaPredial.predio.zona}"/>
+                        <dialog:customImputText label="Sector:" readonly="false" value="#{fichaPredial.predio.sector}"/>
+                        <dialog:customImputText label="Mz.:" readonly="false" value="#{fichaPredial.predio.mz}"/>
+                        <dialog:customImputText label="Lote:" readonly="false" value="#{fichaPredial.predio.solar}"/>
+                        <dialog:customImputText label="Bloque:" readonly="false" value="#{fichaPredial.predio.bloque}"/>
+                        <dialog:customImputText label="Piso:" readonly="false" value="#{fichaPredial.predio.piso}"/>
+                        <dialog:customImputText label="Unidad:" readonly="false" value="#{fichaPredial.predio.unidad}"/>
+                    </p:panelGrid>
+                </div>
+                <div class="ui-g-4">
+                    <p:panelGrid id="codigosAnteriores" columns="2" layout="grid" style="width: 100%"
+                                 class="ui-panelgrid-blank">
+                        <h:outputText value="Clave Catastral del Predio Matriz:" style="font-weight: bolder"
+                                      rendered="#{fichaPredial.predioRaiz.claveCat ne null}" id="clavePredMatr"/>
+                        <p:commandLink value="#{fichaPredial.predioRaiz.claveCat}"
+                                       rendered="#{fichaPredial.predioRaiz.claveCat ne null}"
+                                       actionListener="#{fichaPredial.redirectFichaPredial(fichaPredial.predioRaiz)}"/>
+                        <h:outputText value="Clave Anterior 1:" style="font-weight: bolder"/>
+                        <p:inputText value="#{fichaPredial.predio.predialant}" style="width: 100%"
+                                     readonly="#{!fichaPredial.editarClave}" id="claveAnte"/>
+                        <h:outputText value="Clave Anterior 2:" style="font-weight: bolder"/>
+                        <p:inputText value="#{fichaPredial.predio.predialantAnt}" style="width: 100%" readonly="true" id="claveAnte2"/>
+                    </p:panelGrid>
+                </div>
+            </div>
+
+            <br/>
+            <p:fieldset legend="Ubicación Grafica del predio o lote" toggleable="true">
+                <center>
+                    <p:commandLink type="text/html" actionListener="#{fichaPredial.redirecGeoportal()}"
+                                   immediate="true">
+                        <p:graphicImage alt="Ubicación Gráfica" value="#{appConfig.imagePredio}" width="900"
+                                        cache="false"
+                                        style="border-radius: 2px 2px 2px 2px; box-shadow: 6px 10px 10px -6px black;border: 1px solid #6161614d;">
+                            <f:param id="a" name="codigoCat" value="#{fichaPredial.predio.claveCat}"/>
+                            <f:param id="a1" name="idPredioTx" value="#{fichaPredial.predioGraficoServ.predio.gid}"/>
+                            <f:param id="b" name="esPh" value="#{fichaPredial.predio.propiedadHorizontal}"/>
+                        </p:graphicImage>
+                    </p:commandLink>
+                </center>
+            </p:fieldset>
+        </p:tab>
+        <p:tab id="tInfUrb" title="Localizacion del predio">
+            <div class="ui-g">
+                <div class="ui-g-3">
+                    <br/>
+                    <p:fieldset legend="Calles" toggleable="true">
+                        <p:panelGrid id="pgCalles" columns="2" layout="grid" style="width: 100%"
+                                     class="ui-panelgrid-blank">
+                            <h:outputText value="(*)Calle Principal :" style="font-weight: bolder"/>
+                            <p:selectOneMenu value="#{fichaPredial.predio.calle}" id="callePrinc"
+                                             disabled="#{!fichaPredial.edita_localizacion}" class="Wid95"
+                                             autoWidth="false">
+                                <f:selectItem itemLabel="Seleccione..." itemValue="#{null}"/>
+                                <f:selectItems value="#{fichaPredial.predioGraficoServ.vias}" var="gv1"
+                                               itemLabel="#{gv1.nombre}" itemValue="#{gv1.nombre}"/>
+                            </p:selectOneMenu>
+                            <h:outputText value="Calle Sec. :" style="font-weight: bolder"/>
+                            <p:selectOneMenu value="#{fichaPredial.predio.calleS}" id="calleSec"
+                                             disabled="#{!fichaPredial.edita_localizacion}" class="Wid95"
+                                             autoWidth="false">
+                                <f:selectItem itemLabel="Seleccione..." itemValue="#{null}"/>
+                                <f:selectItems value="#{fichaPredial.predioGraficoServ.vias}" var="gv2"
+                                               itemLabel="#{gv2.nombre}" itemValue="#{gv2.nombre}"/>
+                            </p:selectOneMenu>
+                            <h:outputText value="Placa Domiciliaria :" style="font-weight: bolder"/>
+                            <p:inputText value="#{fichaPredial.predio.numeroVivienda}" id="placaDomi"
+                                         readonly="#{!fichaPredial.edita_localizacion}"/>
+                        </p:panelGrid>
+                    </p:fieldset>
+                </div>
+                <div class="ui-g-9">
+                    <br/>
+                    <p:fieldset legend="Ubicación" toggleable="true">
+                        <p:panelGrid id="infoUrbanistica" columns="4" layout="grid" style="width: 100%"
+                                     class="ui-panelgrid-blank">
+                            <h:outputText value="(*)Espacio Urbano / Rural:" style="font-weight: bolder"/>
+                            <p:selectOneMenu value="#{fichaPredial.predio.tipoConjunto}" effect="fade"
+                                             converter="#{utilConverter}" disabled="#{!fichaPredial.edita_localizacion}"
+                                             class="Wid95" autoWidth="false">
+                                <f:selectItem itemLabel="Seleccionar..." itemValue="#{null}"/>
+                                <f:selectItems value="#{serviceLists.tiposConjunto}" var="tconj"
+                                               itemLabel="#{tconj.nombre}" itemValue="#{tconj}"/>
+                                <p:ajax update="frmDatosPredio:tvUbicacion:nombEspUR"/>
+                            </p:selectOneMenu>
+                            <h:outputText value="" style="font-weight: bolder"/>
+                            <h:outputText value="" style="font-weight: bolder"/>
+                            <h:outputText value="(*)Nombre del espacio urbano / rural :"
+                                          style="font-weight: bolder; font-size: 12px;"/>
+                            <p:selectOneMenu id="nombEspUR" value="#{fichaPredial.predio.ciudadela}" effect="fade"
+                                             converter="#{utilConverter}" filter="true"
+                                             filterMatchMode="contains" disabled="#{!fichaPredial.edita_localizacion}"
+                                             class="Wid95" autoWidth="false">
+                                <f:selectItem itemLabel="Seleccionar..." itemValue="#{null}"/>
+                                <f:selectItems value="#{serviceLists.getCiudadelaTipo(fichaPredial.predio.tipoConjunto)}"
+                                               var="cdla1" itemLabel="#{cdla1.nombre}" itemValue="#{cdla1}"/>
+                            </p:selectOneMenu>
+                            <h:outputText value="Nombre del Predio o Edificación :" style="font-weight: bolder; "/>
+                            <p:inputText value="#{fichaPredial.predio.nombreEdificio}"
+                                         readonly="#{!fichaPredial.editable}"/>
+                            <h:outputText value="(*) Sector de Valor :" style="font-weight: bolder"/>
+                            <p:inputText value="#{fichaPredial.predioGraficoServ.ctSectoresValor.NZona}"
+                                         readonly="true"/>
+                            <h:outputText value="Mz (Plano Aprobado):" style="font-weight: bolder"/>
+                            <p:inputText value="#{fichaPredial.predio.urbMz}" readonly="#{!fichaPredial.editable}"/>
+                            <h:outputText value="Eje de Valor :" style="font-weight: bolder"/>
+                            <p:inputText value="#{fichaPredial.predioGraficoServ.ejeC.descripcion}" readonly="true"/>
+                            <h:outputText value="Lote (Plano Aprobado):" style="font-weight: bolder"/>
+                            <p:inputText value="#{fichaPredial.predio.urbSolarnew}"
+                                         readonly="#{!fichaPredial.editable}"/>
+                            <!--                                    <h:outputText value="Division :" style="font-weight: bolder"/>
+                                                                <p:inputText value="#{fichaPredial.predio.divisionUrb}"/>-->
+                            <h:outputText value="Descripcion (PH):" style="font-weight: bolder"/>
+                            <p:inputText value="#{fichaPredial.predio.numDepartamento}" style="width: 90%;"
+                                         readonly="#{!fichaPredial.editable}"/>
+                            <h:outputText value="Planta (Piso PH):" style="font-weight: bolder"/>
+                            <!--<p:inputText value="#{fichaPredial.predio.piso}" readonly="#{!fichaPredial.editable}"/>-->
+                            <p:inputText value="#{fichaPredial.predio.piso}" readonly="true"/>
+                            <h:outputText value="Coordenadas X (Latitud) :" style="font-weight: bolder"/>
+                            <p:inputText value="#{fichaPredial.predio.coordx}" title="Coordenadas geográficas"
+                                         readonly="#{!fichaPredial.editable}">
+                                <f:convertNumber pattern="##############.####" locale="us"/>
+                            </p:inputText>
+                            <h:outputText value="Coordenada Y (Longitud) :" style="font-weight: bolder"/>
+                            <p:inputText value="#{fichaPredial.predio.coordy}" title="Coordenadas geográficas"
+                                         readonly="#{!fichaPredial.editable}">
+                                <f:convertNumber pattern="##############.####" locale="us"/>
+                            </p:inputText>
+                            <p:outputLabel value=""/>
+                            <p:outputLabel value=""/>
+                        </p:panelGrid>
+                    </p:fieldset>
+                </div>
+            </div>
+            <p:fieldset legend="(*) Uso del predio" toggleable="true">
+                <p:selectManyCheckbox id="usoSolar" value="#{fichaPredial.usosA}" layout="responsive" columns="4"
+                                      converter="#{utilConverter}" style="display:block; border-collapse: separate;"
+                                      disabled="#{!fichaPredial.editable}">
+                    <f:selectItems value="#{serviceLists.getListado('predio.uso_solar')}" var="uso1"
+                                   itemLabel="#{uso1.valor}" itemValue="#{uso1}"/>
+                </p:selectManyCheckbox>
+            </p:fieldset>
+            <br/>
+        </p:tab>
+        <p:tab id="tavaluos" title="Áreas y Avaluos">
+            <!-- MODF -->
+            <br/>
+            <div align="right">
+                <p:commandButton value="Años Anteriores" actionListener="#{fichaPredial.aniosAnteriores()}" rendered="true"/>
+                <!--                    <p:spacer width="5" />-->
+                <!--                    <p:commandButton value="Simulación Nuevo Bienio" actionListener="#{fichaPredial.simValoracionPredio()}" rendered="true"/>-->
+            </div>
+            <br/>
+            <p:panelGrid>
+                <p:fieldset id="fdsAreas" legend="Área Total" toggleable="true">
+                    <p:panelGrid columns="3" layout="grid" class="ui-panelgrid-blank">
+                        <!--#{fichaPredial.esPredioRural()? 'HA' : 'M2'}-->
+                        <dialog:customImputNumber id="aEscritura" label="Escritura :"
+                                                  value="#{fichaPredial.escritura.areaSolar}" readonly="true"
+                                                  decimalPlaces="#{fichaPredial.esPredioRural()? 6 : 2}"/><!-- userSession.name_user ne 'MQuinde' or userSession.name_user ne 'RLozada' -->
+                        <dialog:customImputNumber id="asolar" label="Terreno :" value="#{fichaPredial.predio.areaSolar}"
+                                                  symbol="#{fichaPredial.esPredioRural()? 'ha' : 'm2'}"
+                                                  readonly="#{!userSession.hasRole('editar_area')}"
+                                                  decimalPlaces="#{fichaPredial.esPredioRural()? 6 : 2}"/>
+                        <dialog:customImputNumber id="asac" label="Construcción :"
+                                                  value="#{fichaPredial.predio.areaDeclaradaConst}" readonly="true"
+                                                  decimalPlaces="#{fichaPredial.esPredioRural()? 6 : 2}"/>
+                        <dialog:customImputNumber id="aobras" label="Obras Complementarias :"
+                                                  value="#{fichaPredial.predio.areaObras}" readonly="true"
+                                                  decimalPlaces="#{fichaPredial.esPredioRural()? 6 : 2}"/>
+                        <dialog:customImputNumber id="acult" label="Cultivos :"
+                                                  value="#{fichaPredial.predio.areaCultivos}" readonly="true"
+                                                  decimalPlaces="#{fichaPredial.esPredioRural()? 6 : 2}"/>
+                        <dialog:customImputNumber id="aTcomunal" label="Area Terreno Comunal :"
+                                                  value="#{fichaPredial.predio.areaTerrenoComunal}" readonly="true"
+                                                  decimalPlaces="#{fichaPredial.esPredioRural()? 6 : 2}"/>
+
+                        <dialog:customImputNumber id="aCC" label="Area Construccion Comunal :"
+                                                  value="#{fichaPredial.predio.areaCubiertaConstrComunal}" readonly="true"
+                                                  decimalPlaces="#{fichaPredial.esPredioRural()? 6 : 2}"/> </p:panelGrid>
+                </p:fieldset>
+                <br/>
+                <p:fieldset id="fdsAvaluos" legend="Avalúo" toggleable="true">
+                    <p:panelGrid id="pgAvaluos" columns="3" layout="grid" class="ui-panelgrid-blank">
+                        <dialog:customImputNumber label="Terreno :" id="avalSolar"
+                                                  value="#{fichaPredial.predio.avaluoSolar}" decimalPlaces="2"
+                                                  readonly="true"/>
+                        <dialog:customImputNumber label="Construcción :"
+                                                  value="#{fichaPredial.predio.avaluoConstruccion}" decimalPlaces="2"
+                                                  readonly="true"/>
+                        <dialog:customImputNumber label="Obras Complementarias :"
+                                                  value="#{fichaPredial.predio.avaluoObraComplement}" decimalPlaces="2"
+                                                  readonly="true"/>
+                        <dialog:customImputNumber label="Cultivos :" value="#{fichaPredial.predio.avaluoCultivos}"
+                                                  decimalPlaces="2" readonly="true"/>
+                        <dialog:customImputNumber label="Valor de la Propiedad :" id="avalMunicipal"
+                                                  value="#{fichaPredial.predio.avaluoMunicipal}" decimalPlaces="2"
+                                                  readonly="true"/>
+                        <dialog:customImputNumber label="Base Imponible :" id="avalBaseImp"
+                                                  value="#{fichaPredial.predio.baseImponible}" decimalPlaces="2"
+                                                  readonly="true"/>
+                        <dialog:customImputNumber label="Comunal :" id="areaComunal1"
+                                                  value="#{fichaPredial.predio.areaCubiertaConstr}" decimalPlaces="2"
+                                                  readonly="true"/>
+                    </p:panelGrid>
+                </p:fieldset>
+                <br/>
+                <p:fieldset legend="Avalúo Ley de Plusvalía" toggleable="true">
+                    <p:panelGrid id="pgAvaluosPlusvalia" columns="3" layout="grid" style="width: 100%"
+                                 class="ui-panelgrid-blank">
+                        <dialog:customImputNumber label="Terreno :" value="#{fichaPredial.predio.avaluoPlussolar}"
+                                                  decimalPlaces="2" readonly="true"/>
+                        <dialog:customImputNumber label="Construcción :"
+                                                  value="#{fichaPredial.predio.avaluoPlusconstruccion}"
+                                                  decimalPlaces="2" readonly="true"/>
+                        <dialog:customImputNumber label="Obras Complementarias :"
+                                                  value="#{fichaPredial.predio.avaluoPluObraComplement}"
+                                                  decimalPlaces="2" readonly="true"/>
+                        <dialog:customImputNumber label="Cultivos :" value="#{fichaPredial.predio.avaluoPluscultivos}"
+                                                  decimalPlaces="2" readonly="true"/>
+                        <dialog:customImputNumber label="Base Imponible :"
+                                                  value="#{fichaPredial.predio.avaluoPlusmunicipal}" decimalPlaces="2"
+                                                  readonly="true"/>
+                    </p:panelGrid>
+                </p:fieldset>
+                <br/>
+                <p:fieldset legend="Informacion adicional de areas y actualizacion" toggleable="true"
+                            rendered="#{fichaPredial.esProcesoActualizacionAreasLind()}" id="fieldSInfAdicc">
+                    <p:panelGrid id="infAdcActAreasLinderos" columns="2" layout="grid" style="width: 100%"
+                                 class="ui-panelgrid-blank">
+
+                        <dialog:customImputNumber id="actActAxcedenteDiferencia" label="Suma :"
+                                                  value="#{fichaPredial.sumaAreaPredioDesmenbraciones}"
+                                                  decimalPlaces="5" readonly="true"
+                                                  tooltip="Suma de area de plano + area de desmenbaciones"/>
+                        <dialog:customImputNumber id="difExcd" label="Diferencia o excedente :"
+                                                  value="#{fichaPredial.calcularExcedenteDiferencia}" decimalPlaces="5"
+                                                  readonly="true" tooltip="Diferencia o excedente"/>
+                        <dialog:customImputNumber id="difExcdPorc" label="Diferencia o excedente (%):"
+                                                  value="#{fichaPredial.porcentajeExcedenteDiferencia}"
+                                                  decimalPlaces="5" readonly="true"
+                                                  tooltip="Porcentaje Diferencia o excedente" symbol="%"/>
+                    </p:panelGrid>
+                </p:fieldset>
+                <h:outputLabel rendered="#{!fichaPredial.esProcesoActualizacionAreasLind()}"/>
+            </p:panelGrid>
+        </p:tab>
+    </p:tabView>
+</h:form>
+</html>

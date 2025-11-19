@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html" xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="primefaces"
+                xmlns:pe="primefaces.extensions"
+                xmlns:f="jakarta.faces.core"
+                xmlns:dlg="jakarta.faces.composite/dialog">
+
+    <ui:define name="title">Iniciar transacciones al predio</ui:define>
+    <ui:param name="tittle" value="Iniciar transacciones al predio" />
+
+    <ui:define name="content">
+        <h:form id="frmMain" prependId="false">
+            <br/>
+            <p:growl id="growl" sticky="true" showDetail="true"  life="200"/>
+            <p:wizard id="wizardFlow" flowListener="#{iniciarTransaccionFlow.onFlowProcessWizard}" nextLabel="Siguiente" backLabel="Anterior">
+                <p:tab id="responsables" title="Responsables de la transacción">
+                    <ui:include src="_responsables.xhtml" />
+                </p:tab>
+                <p:tab id="predio" title="Seleccionar predio">
+                    <ui:include src="_seleccionarPredio.xhtml" />
+                    <div dir="rtl" class="ui-inputgroup"  >
+                        <h:panelGroup id="btn_iniciarTramite" >
+                            <p:commandButton id="btn_init" value="Iniciar Trámite" actionListener="#{iniciarTransaccionFlow.iniciarTramite()}" style="margin-top: 15px;" update="frmMain" disabled="#{iniciarTransaccionFlow.disabledIniciar}"/>
+                        </h:panelGroup>
+                    </div>
+                </p:tab>
+            </p:wizard>
+        </h:form>
+
+    </ui:define>
+</ui:composition>

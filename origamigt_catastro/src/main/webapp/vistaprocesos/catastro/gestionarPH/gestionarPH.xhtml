@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="primefaces"
+                xmlns:pe="primefaces.extensions"
+                xmlns:f="jakarta.faces.core"
+                xmlns:dlg="jakarta.faces.composite/dialog">
+    <head>
+        <link href="#{appConfig.urlbase}resources/css/main.css" rel="stylesheet" type="text/css" />
+
+    </head>
+    <ui:define name="title">Registro de cuadro de alícuotas</ui:define>
+    <ui:param name="tittle" value="Registro de cuadro de alícuotas" />
+    <ui:define name="content">
+        <style type="text/css">
+            .label {
+                width: 20%;
+                padding: 4px;
+            }
+
+            .value {
+                width: 80%;
+                padding: 4px;
+            }
+
+            .grid {
+                width: 100%;
+            }
+
+            .error {
+                color: red;
+            }
+
+            .outputLabel {
+                font-weight: bold;
+            }
+
+            .grid {
+                width: 33%;
+                padding: 4px;
+            }
+        </style>
+        <br/> <h:panelGroup layout="block" class="Wid100 Responsive100">
+            <h:form id="registroPHForm" prependId="false" enctype="multipart/form-data">
+
+                <p:growl id="growl" sticky="true" showDetail="true"  life="1200"/>
+                <h:panelGroup layout="block" class="MarRight10 MarLeft10" id="wizarContainer">
+                    <p:wizard id="wizardFlow" flowListener="#{registrarCuadroAlicuotas.onFlowProcess}" nextLabel="Siguiente" backLabel="Anterior"  >
+                        <p:tab id="ficha_madre" title="Seleccionar Ficha Matriz">
+                            <ui:include src="_phListadoPredios.xhtml" />
+                        </p:tab>
+                        <p:tab id="registro_bloques" title="Registrar bloque en Ficha Matriz">
+                            <ui:include src="_phRegistroBloques.xhtml" />
+                        </p:tab>
+                        <p:tab id="escritura_ficha_madre" title="Declaratotia propiedad horizontal" >
+                            <ui:include src="_phDatosEscritura.xhtml" />
+                        </p:tab>
+                        <p:tab id="generar_phs" title="Generar Cuadro Alícuotas">
+                            <ui:include src="_phConfigGenerarPHs.xhtml" />
+                        </p:tab>
+                        <p:tab id="predios_generados" title="Predios generados">
+                            <ui:include src="_phPrediosGenerados.xhtml" />
+                            <br/>
+                            <h:panelGroup layout="block" class="Wid100">
+                                <div dir="rtl">
+                                    <p:commandButton id="guardarPhs" icon="fa fa-save" actionListener="#{registrarCuadroAlicuotas.grabarCuadroAlicuotas()}"
+                                                     value="Grabar cuadro alícuotas" styleClass="white Fright">
+                                    </p:commandButton>
+                                </div>
+                            </h:panelGroup>
+                            <br/><br/>
+                        </p:tab>
+                    </p:wizard>
+                    <script type="text/javascript">
+                        wizardTransform();
+                    </script>
+                </h:panelGroup>
+            </h:form>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

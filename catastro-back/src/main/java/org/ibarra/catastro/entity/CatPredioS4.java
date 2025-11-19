@@ -5,10 +5,12 @@
  */
 package org.ibarra.catastro.entity;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.google.gson.annotations.Expose;
 import com.origami.annotations.ReportField;
 import com.origami.enums.FieldType;
 import jakarta.persistence.*;
+import org.ibarra.catastro.config.CatPredioDeserializer;
 import org.ibarra.catastro.entities.CatPredioS4Extras;
 import org.ibarra.catastro.util.EsquemaConfig;
 
@@ -127,6 +129,7 @@ public class CatPredioS4 implements Serializable {
     private BigDecimal areaMejora;
     @JoinColumn(name = "predio", referencedColumnName = "id", nullable = false)
     @OneToOne
+    @JsonSerialize(using = CatPredioDeserializer.class)
     private CatPredio predio;
 
     @JoinColumn(name = "riesgo", referencedColumnName = "id")

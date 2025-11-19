@@ -25,7 +25,7 @@
                                      style="width: 250px;"/>
                         <!--<p:commandButton value="Seleccionar Predio" icon="fa fa-search" style="width:  200px;" />-->
                     </p:panelGrid>
-                    <p:panelGrid columns="10" >
+                    <p:panelGrid columns="12" >
                         <dialog:customImputText label="Provincia:" readonly="true"
                                                 value="#{fichaCementerio.completarCeros(fichaCementerio.cementerio.predio.provincia, 2)}"/>
                         <dialog:customImputText label="Cantón:" readonly="true"
@@ -62,7 +62,7 @@
                     </p:fieldset>
                 </p:panel>
                 <p:panel header="Datos de la Bóveda, Nicho o Piso" >
-                    <h:panelGrid columns="8" style="font-weight: bolder;font-size: 16px; width: 100%;">
+                    <h:panelGrid columns="6" style="font-weight: bolder;font-size: 16px; width: 100%;">
                         <p:outputLabel value="Lugar:" />
                         <p:selectOneMenu value="#{fichaCementerio.cementerio.cemLugar}" 
                                          style="width: 90%;" converter="#{utilConverter}" >

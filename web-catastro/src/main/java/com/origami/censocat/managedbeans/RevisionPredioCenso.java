@@ -133,7 +133,7 @@ public class RevisionPredioCenso implements Serializable {
         try {
             if (!JsfUtil.isAjaxRequest()) {
                 if (ss.getParametros() == null) {
-                    JsfUtil.redirect("/faces/vistaprocesos/catastro/ordenes/revision.xhtml");
+                    JsfUtil.redirect("/vistaprocesos/catastro/ordenes/revision.xhtml");
                     return;
                 }
                 if (ss.getParametros().get("idDetOrden") != null) {
@@ -156,10 +156,10 @@ public class RevisionPredioCenso implements Serializable {
                         predioCenso.setSolar(predioAct.getSolar());
                         predioCenso.setLote(predioAct.getSolar());
                     } else {
-                        JsfUtil.redirect("/faces/vistaprocesos/catastro/ordenes/revision.xhtml");
+                        JsfUtil.redirect("/vistaprocesos/catastro/ordenes/revision.xhtml");
                     }
                 } else {
-                    JsfUtil.redirect("/faces/vistaprocesos/catastro/ordenes/revision.xhtml");
+                    JsfUtil.redirect("/vistaprocesos/catastro/ordenes/revision.xhtml");
                 }
             }
         } catch (NumberFormatException e) {
@@ -192,7 +192,7 @@ public class RevisionPredioCenso implements Serializable {
                 ordenDet.setEstadoDet(EstadoMovil.FINALIZADO);
                 ots.guardarDetOrden(ordenDet);
                 JsfUtil.addInformationMessage("Información", "Detalle de la orden fue procesada correctamente.");
-                JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/ordenes/revision.xhtml");
+                JsfUtil.redirectFaces("/vistaprocesos/catastro/ordenes/revision.xhtml");
             } else {
                 JsfUtil.addErrorMessage("Error", "Ocurrio un error al procesar el detalle de la orden.");
             }
@@ -211,7 +211,7 @@ public class RevisionPredioCenso implements Serializable {
             ordenDet.getOrden().setEstadoOt(EstadoMovil.PENDIENTE);
             ots.guardarOrden(ordenDet.getOrden());
             JsfUtil.addInformationMessage("Información", "Detalle de la orden # " + ordenDet.getOrden().getNumOrden() + " rechazada correctamente.");
-            JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/ordenes/revision.xhtml");
+            JsfUtil.redirectFaces("/vistaprocesos/catastro/ordenes/revision.xhtml");
         } catch (Exception e) {
             LOG.log(Level.SEVERE, "rechazar", e);
             JsfUtil.addErrorMessage("Error", "Ocurrio un error al rechazar el detalle de la orden.");

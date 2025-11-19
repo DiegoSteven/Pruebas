@@ -218,7 +218,7 @@ public class IntegracionParcelaria extends BpmManageBeanBaseRoot implements Seri
             ss.agregarParametro("idTramite", this.ht.getIdTramite());
             ss.agregarParametro("formEdicion", currentTask.getFormKey());
             ss.agregarParametro("proceso", TipoProceso.FUSIONAR_PREDIOS);
-            JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
+            JsfUtil.redirectFaces("/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
         }
 
     }
@@ -243,7 +243,7 @@ public class IntegracionParcelaria extends BpmManageBeanBaseRoot implements Seri
             ss.agregarParametro("taskName", currentTask.getName());
             ss.agregarParametro("formRevision", this.getVariable(this.getTaskId(), "formRevision"));
             ss.agregarParametro("proceso", TipoProceso.FUSIONAR_PREDIOS);
-            JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
+            JsfUtil.redirectFaces("/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
         }
 
     }

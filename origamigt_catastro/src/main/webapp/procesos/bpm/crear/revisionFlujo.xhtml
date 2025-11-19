@@ -1,0 +1,113 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                xmlns:f="jakarta.faces.core"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="primefaces"
+                xmlns:dlg="jakarta.faces.composite/dialog"
+                xmlns:comp="jakarta.faces.composite/comp">
+    <head>
+        <ui:define name="title">Proceso #{crearFlowSubproceso.ht.tipoTramiteNombre}</ui:define>
+        <ui:param name="tittle" value="Proceso #{crearFlowSubproceso.ht.tipoTramiteNombre}"/>
+
+    </head>
+    <ui:define name="content">
+        <comp:titleTaskVentanilla task="#{updateDataFlowSubproceso.taskDataByTaskID}"
+                                  tramite="#{updateDataFlowSubproceso.ht}"
+                                  subproceso="Creación de predio"/>
+        <h:panelGroup layout="block" class="Wid100 Responsive100">
+
+            <h:form id="registroPHForm" prependId="false">
+                <div class="ui-g">
+                    <div class="ui-g-6">
+                        <p:dataTable var="p" value="#{crearFlowSubproceso.predios}" rows="10"
+                                     emptyMessage="No existe un predio asociado a este trámite.">
+                            <f:facet name="header">
+                                <p:outputLabel value="Detalle del predio a revisar" styleClass="Fs15"/>
+                            </f:facet>
+                            <p:column style="width:16px">
+                                <p:rowToggler/>
+                            </p:column>
+                            <p:column headerText="#PREDIO" style="text-align: center; width: 5%;">
+                                <p:outputLabel value="#{p.numPredio}"/>
+                            </p:column>
+                            <p:column headerText="PARROQUIA" style="text-align: center; width: 6%">
+                                <p:outputLabel value="#{p.parroquia}"/>
+                            </p:column>
+                            <p:column headerText="ZONA." style="text-align: center; width: 3%">
+                                <p:outputLabel value="#{p.zona}"/>
+                            </p:column>
+                            <p:column headerText="SECTOR" style="text-align: center; width:4%">
+                                <p:outputLabel value="#{p.sector}"/>
+                            </p:column>
+                            <p:column headerText="MZ" style="text-align: center; width: 3%">
+                                <p:outputLabel value="#{p.mz}"/>
+                            </p:column>
+                            <p:column headerText="LOTE" style="text-align: center; width: 3%">
+                                <p:outputLabel value="#{p.solar}"/>
+                            </p:column>
+                            <p:column headerText="BLOQUE" style="text-align: center; width: 4%">
+                                <p:outputLabel value="#{p.bloque}"/>
+                            </p:column>
+                            <p:column headerText="PISO" style="text-align: center; width: 3%">
+                                <p:outputLabel value="#{p.piso}"/>
+                            </p:column>
+                            <p:column headerText="UNIDAD" style="text-align: center; width: 4%">
+                                <p:outputLabel value="#{p.unidad}"/>
+                            </p:column>
+                            <p:column headerText="CLAVE CATASTRAL" style="text-align: center;">
+                                <p:outputLabel value="#{p.claveCat}"/>
+                            </p:column>
+                            <p:column style="text-align: center; width: 8%" headerText="Acciones">
+                                <p:commandLink title="Revisar información alfanumérica"
+                                               action="#{crearFlowSubproceso.revisarPredio(p)}" process="@this">
+                                    <i class="fa fa-external-link"
+                                       style="font-size: 1.3em; margin-right: 4px; color: green;"/>
+                                </p:commandLink>
+                            </p:column>
+                        </p:dataTable>
+
+                    </div>
+                    <div class="ui-g-6">
+                        <p:outputPanel id="observaciones">
+                            <comp:obsListTask obs="#{updateDataFlowSubproceso.observacionesGenerales}"/>
+                        </p:outputPanel>
+                    </div>
+                </div>
+
+                <div align="center">
+                    <br/>
+                    <p:commandButton icon="fa fa-check-circle-o"
+                                     title="Continuar tarea"
+                                     value="Continuar tarea"
+                                     process="@this" onclick="PF('obs').show();"
+                                     styleClass="teal-btn"/>
+                </div>
+
+                <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                    <h:panelGroup layout="block" class="Wid100">
+                        <p:outputLabel value="¿Está seguro de completar la revisión del predio?"
+                                       style="display:block; text-align: center; padding-bottom: 5px;"
+                                       styleClass="FontBold"/>
+                        <hr/>
+                        <p:outputLabel value="Código del LOTE: #{crearFlowSubproceso.predio.claveCat}"
+                                       style="display:block; text-align: center; padding-bottom: 3px;"/>
+                        <hr/>
+                        <p:outputLabel value="#{crearFlowSubproceso.mensajeConfirmarRevision()}"
+                                       style="display:block; padding-bottom: 10px;" styleClass="FontBold"/>
+                    </h:panelGroup>
+                    <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes" icon="ui-icon-check"/>
+                    <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no" icon="ui-icon-close"/>
+                </p:confirmDialog>
+            </h:form>
+            <dlg:observaciones observaciones="#{crearFlowSubproceso.observacion}"
+                               actionButton="#{crearFlowSubproceso.completarRevision()}"
+                               confirm="true"
+                               confirmMessages="Confirmación de revisión"
+                               titulo="Observaciones en la revisión"/>
+        </h:panelGroup>
+
+    </ui:define>
+</ui:composition>

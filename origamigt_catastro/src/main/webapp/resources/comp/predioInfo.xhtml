@@ -1,0 +1,114 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:cc="jakarta.faces.composite"
+      xmlns:p="primefaces"
+      xmlns:f="jakarta.faces.core"
+      xmlns:h="jakarta.faces.html">
+
+<cc:interface>
+    <cc:attribute name="predio" type="com.origami.sgm.entities.CatPredio" required="true"/>
+</cc:interface>
+
+<cc:implementation>
+    <div class="ui-g">
+        <div class="ui-g-12">
+            <h:panelGroup rendered="#{cc.attrs.predio ne null}">
+                <div class="ui-g-8 ui-md-8">
+                    <h:panelGroup class="Wid99 TaskProperty" layout="block">
+                        <p:outputLabel value="CLAVE CATASTRAL:    " class="FontBold Fs14"/>
+                        <p:outputLabel value="#{cc.attrs.predio.claveCat}" class="Fs14"/>
+                    </h:panelGroup>
+                </div>
+                <div class="ui-g-4 ui-md-4">
+                    <p:spacer width="10" />
+                    <p:commandButton
+                            styleClass="teal-btn"
+                            value="Ficha predial"
+                            icon="fa fa-location-arrow"
+                            onclick="window.open('https://catastro.ibarra.gob.ec/sgmEE/faces/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml?claveCat=#{cc.attrs.predio.claveCat}', '_blank'); return false;"/>
+                    <p:spacer width="5" />
+                    <p:commandButton
+                            styleClass="cyan-btn"
+                            value="GISIMI"
+                            icon="fa fa-globe"
+                            actionListener="#{procesosVentanillaMb.abrirGisimi()}"/>
+                </div>
+
+                <div class="ui-g-6 ui-md-6">
+                    <p:panelGrid columns="2" layout="grid" columnClasses="ui-grid-col-4, ui-grid-col-8" style="width: 100%">
+                        <f:facet name="header">
+                            <p:outputLabel value="Identificación predial" styleClass="Fs15"/>
+                        </f:facet>
+                        <p:outputLabel value="#Predio:" class="FontBold Fs12"/>
+                        <p:outputLabel value="#{cc.attrs.predio.numPredio}" class="Fs12"/>
+                        <p:outputLabel value="Parroquia:" class="FontBold Fs12"/>
+                        <p:outputLabel value="#{cc.attrs.predio.parroquia}"/>
+                        <p:outputLabel value="Zona:" class="FontBold Fs12"/>
+                        <p:outputLabel value="#{cc.attrs.predio.zona}"/>
+                        <p:outputLabel value="Sector:" class="FontBold Fs12"/>
+                        <p:outputLabel value="#{cc.attrs.predio.sector}"/>
+                        <p:outputLabel value="Mz.:" class="FontBold Fs12"/>
+                        <p:outputLabel value="#{cc.attrs.predio.mz}"/>
+                        <p:outputLabel value="Lote:" class="FontBold Fs12"/>
+                        <p:outputLabel value="#{cc.attrs.predio.solar}"/>
+                        <p:outputLabel value="Bloque:" class="FontBold Fs12"/>
+                        <p:outputLabel value="#{cc.attrs.predio.bloque}"/>
+                        <p:outputLabel value="Piso:" class="FontBold Fs12"/>
+                        <p:outputLabel value="#{cc.attrs.predio.piso}"/>
+                        <p:outputLabel value="Unidad:" class="FontBold Fs12"/>
+                        <p:outputLabel value="#{cc.attrs.predio.unidad}"/>
+                        <p:outputLabel value="Dirección:" class="FontBold Fs12"/>
+                        <p:outputLabel value="#{cc.attrs.predio.direccion}"/>
+                        <p:outputLabel value="Nombre propietario:" class="FontBold Fs12"/>
+                        <p:outputLabel value="#{cc.attrs.predio.nombrePropietarios}"/>
+                    </p:panelGrid>
+                </div>
+
+                <div class="ui-g-6 ui-md-6">
+                    <p:panel>
+                        <p:panelGrid columns="2" layout="grid" style="width: 100%">
+                            <f:facet name="header">
+                                <p:outputLabel value="Áreas total" styleClass="Fs15"/>
+                            </f:facet>
+                            <p:outputLabel value="Terreno:" class="FontBold Fs12"/>
+                            <p:inputNumber id="asolar" value="#{cc.attrs.predio.areaSolar}" decimalPlaces="5"
+                                           readonly="true"/>
+                            <p:outputLabel value="Construcción:" class="FontBold Fs12"/>
+                            <p:inputNumber id="asac" value="#{cc.attrs.predio.areaDeclaradaConst}" decimalPlaces="5"
+                                           readonly="true"/>
+                        </p:panelGrid>
+                        <p:panelGrid id="pgAvaluos" columns="2" layout="grid" style="width: 100%">
+                            <f:facet name="header">
+                                <p:outputLabel value="Avalúos" styleClass="Fs15"/>
+                            </f:facet>
+                            <p:outputLabel value="Terreno:" class="FontBold Fs12"/>
+                            <p:inputNumber id="avalSolar" value="#{cc.attrs.predio.avaluoSolar}" decimalPlaces="2"
+                                           readonly="true"/>
+                            <p:outputLabel value="Construcción:" class="FontBold Fs12"/>
+                            <p:inputNumber value="#{cc.attrs.predio.avaluoConstruccion}" decimalPlaces="2"
+                                           readonly="true"/>
+                            <p:outputLabel value="Valor de la propiedad:" class="FontBold Fs12"/>
+                            <p:inputNumber id="avalMunicipal" value="#{cc.attrs.predio.avaluoMunicipal}"
+                                           decimalPlaces="2" readonly="true"/>
+                            <p:outputLabel value="Base imponible:" class="FontBold Fs12"/>
+                            <p:inputNumber id="avalBaseImp" value="#{cc.attrs.predio.baseImponible}" decimalPlaces="2"
+                                           readonly="true"/>
+                        </p:panelGrid>
+                    </p:panel>
+                </div>
+            </h:panelGroup>
+
+            <div class="ui-g-12 ui-md-12">
+                <h:panelGroup class="Wid99 TaskProperty" layout="block" rendered="#{cc.attrs.predio eq null}" >
+                    <i class="fa fa-info-circle" style="color: #0a84ff; font-size: 18px;"/>
+                    <p:spacer width="7"/>
+                    <p:outputLabel value="Información" class="FontBold Fs16"/>
+                    <br/>
+                    <br/>
+                    <p:outputLabel value="No se ha vinculado ningún predio a esta solicitud." class="Fs16"/>
+                </h:panelGroup>
+            </div>
+        </div>
+    </div>
+</cc:implementation>
+</html>

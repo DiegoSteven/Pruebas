@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="fichaMiduviBloquesMd" language="groovy" columnCount="2" printOrder="Horizontal" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="275" columnSpacing="5" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="58e6a1bc-253c-4d3a-b00c-d2d615ffebb1">
+	<property name="ireport.zoom" value="2.3579476910000086"/>
+	<property name="ireport.x" value="62"/>
+	<property name="ireport.y" value="0"/>
+	<style name="Crosstab Data Text" hAlign="Center"/>
+	<style name="propiedadEditada" mode="Opaque" forecolor="#FF0000" backcolor="#C0C0C0">
+		<conditionalStyle>
+			<style mode="Opaque" forecolor="#FF0000" backcolor="#C0C0C0" fill="Solid" scaleImage="FillFrame" isBold="false" isItalic="false" isUnderline="false"/>
+		</conditionalStyle>
+	</style>
+	<style name="edadSt" mode="Opaque" forecolor="#FFC800" backcolor="#FF0000" fill="Solid" scaleImage="FillFrame">
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$F{edadCon}.size.equals($F{edadCon}.type)]]></conditionExpression>
+			<style mode="Opaque" forecolor="#FF0000" backcolor="#C0C0C0" fill="Solid" scaleImage="FillFrame"/>
+		</conditionalStyle>
+	</style>
+	<style name="valEdSy" mode="Opaque" forecolor="#000000" backcolor="#C0C0C0">
+		<conditionalStyle>
+			<conditionExpression><![CDATA[$F{valEdif}.size.equals($F{valEdif}.type)]]></conditionExpression>
+			<style mode="Opaque" backcolor="#C0C0C0"/>
+		</conditionalStyle>
+	</style>
+	<subDataset name="caracteristicas" uuid="d96b3f11-3c29-4c60-8a4c-aa212efd8138">
+		<parameter name="edificaciones" class="java.lang.String">
+			<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+		</parameter>
+		<parameter name="predio" class="java.lang.Long"/>
+		<queryString>
+			<![CDATA[]]>
+		</queryString>
+		<field name="name" class="java.lang.String"/>
+		<field name="size" class="java.lang.String"/>
+		<field name="type" class="java.lang.String"/>
+	</subDataset>
+	<parameter name="predio" class="java.lang.Long">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<parameter name="edificaciones" class="java.util.List"/>
+	<parameter name="predioActual" class="java.lang.Object"/>
+	<queryString>
+		<![CDATA[SELECT id FrOM sgm_app.cat_predio WHERE id = $P{predio} limit 1]]>
+	</queryString>
+	<field name="noEdifi" class="java.lang.Object"/>
+	<field name="noPisos" class="java.lang.Object"/>
+	<field name="estCons" class="java.lang.Object"/>
+	<field name="edadCon" class="java.lang.Object"/>
+	<field name="valEdif" class="java.lang.Object"/>
+	<field name="props" class="java.util.List"/>
+	<field name="areaEdif" class="java.lang.Object"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="20" splitType="Stretch">
+			<staticText>
+				<reportElement positionType="Float" mode="Transparent" x="0" y="0" width="556" height="20" forecolor="#000000" backcolor="#FFFFFF" uuid="5d5b7085-5133-4341-8f42-4d6850e4c6dd"/>
+				<box>
+					<topPen lineWidth="1.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="1.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[CARACTERIZACIÓN Y ELEMENTOS CONSTRUCTIVOS DE LA EDIFICACIÓN]]></text>
+			</staticText>
+		</band>
+	</title>
+	<pageHeader>
+		<band splitType="Stretch"/>
+	</pageHeader>
+	<columnHeader>
+		<band splitType="Stretch"/>
+	</columnHeader>
+	<detail>
+		<band height="445">
+			<textField isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="18" width="96" height="13" uuid="e692e0e3-0c73-4b93-9365-fd6142a5c91c"/>
+				<box>
+					<topPen lineWidth="1.5"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.15"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="6" isBold="true"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{noEdifi}.name]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement positionType="Float" mode="Transparent" x="96" y="18" width="90" height="13" uuid="ac20cb36-8002-468d-9449-8f9130131c7f"/>
+				<box>
+					<topPen lineWidth="1.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.15"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="styled">
+					<font size="7"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[Objects.equals($F{noEdifi}.size, $F{noEdifi}.type)? $F{noEdifi}.size : "<style backcolor=\"yellow\"> <b>" + $F{noEdifi}.size + "</b> </style>"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement positionType="Float" mode="Transparent" x="186" y="18" width="90" height="13" uuid="7049b2ec-c001-4ed3-b83d-6f8ae3c032b3"/>
+				<box>
+					<topPen lineWidth="1.5"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.15"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="styled">
+					<font size="7"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[Objects.equals($F{noEdifi}.size, $F{noEdifi}.type)? $F{noEdifi}.type : "<style backcolor=\"yellow\"> <b>" + $F{noEdifi}.type + "</b> </style>"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement positionType="Float" mode="Opaque" x="186" y="44" width="90" height="13" uuid="d1d66091-0af6-442c-b95e-d07c2ee3cc33"/>
+				<box>
+					<topPen lineWidth="0.2"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.2"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="styled">
+					<font size="7"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[Objects.equals($F{noPisos}.size, $F{noPisos}.type)? $F{noPisos}.type : "<style backcolor=\"yellow\"> <b>" + $F{noPisos}.type + "</b> </style>"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement positionType="Float" mode="Opaque" x="96" y="44" width="90" height="13" uuid="258ee1dd-1732-4d06-90ef-e573fe6cedef"/>
+				<box>
+					<topPen lineWidth="0.2"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.2"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="styled">
+					<font size="7"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[Objects.equals($F{noPisos}.size, $F{noPisos}.type)? $F{noPisos}.size : "<style backcolor=\"yellow\"> <b>" + $F{noPisos}.size + "</b> </style>"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="44" width="96" height="13" uuid="7b5a38c6-434a-4ab0-b907-e38c7882d8ca"/>
+				<box>
+					<topPen lineWidth="0.2"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.2"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="6" isBold="true"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{noPisos}.name]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement positionType="Float" mode="Opaque" x="186" y="70" width="90" height="13" forecolor="#000000" backcolor="#FFFFFF" uuid="2405746d-133d-40b1-91ea-ccbb3fe78836"/>
+				<box>
+					<topPen lineWidth="0.15"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="styled">
+					<font size="7"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[Objects.equals($F{edadCon}.size, $F{edadCon}.type)? $F{edadCon}.type : "<style backcolor=\"yellow\"> <b>" + $F{edadCon}.type + "</b> </style>"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement positionType="Float" mode="Opaque" x="96" y="70" width="90" height="13" forecolor="#000000" backcolor="#FFFFFF" uuid="4ad156cd-9302-417b-968d-412464fdf143"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="styled">
+					<font size="7"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[Objects.equals($F{edadCon}.size, $F{edadCon}.type)? $F{edadCon}.size : "<style backcolor=\"yellow\"> <b>" + $F{edadCon}.size + "</b> </style>"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Transparent" x="0" y="70" width="96" height="13" uuid="65138622-4a82-40a4-9af1-abbdbee8cfe0"/>
+				<box>
+					<topPen lineWidth="0.15"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="6" isBold="true"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{edadCon}.name]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Auto" isBlankWhenNull="true">
+				<reportElement positionType="Float" mode="Opaque" x="186" y="96" width="90" height="13" forecolor="#000000" backcolor="#FFFFFF" uuid="a8c512c1-7c15-4d07-8de6-8443434984f3"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="1.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="styled">
+					<font size="7"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[Objects.equals($F{valEdif}.size, $F{valEdif}.type)? $F{valEdif}.type : "<style backcolor=\"yellow\"> <b>" + $F{valEdif}.type + "</b> </style>"]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" x="0" y="96" width="96" height="13" uuid="35f0b623-81b4-49f4-a1f7-4cf4dcc36e2f"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="1.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="6" isBold="true"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{valEdif}.name]]></textFieldExpression>
+			</textField>
+			<textField evaluationTime="Auto" isBlankWhenNull="true">
+				<reportElement positionType="Float" mode="Opaque" x="96" y="96" width="90" height="13" forecolor="#000000" backcolor="#FFFFFF" uuid="6679c64d-145a-4058-988e-61b1d7ff9a14"/>
+				<box>
+					<topPen lineWidth="0.25"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="1.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="styled">
+					<font size="7"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[Objects.equals($F{valEdif}.size, $F{valEdif}.type)? ($F{valEdif}.size == null || "".equals($F{valEdif}.size)? "0.00" : $F{valEdif}.size) : "<style backcolor=\"yellow\"> <b>" + ($F{valEdif}.size == null || "".equals($F{valEdif}.size)? "0.00" : $F{valEdif}.size) + "</b> </style>"]]></textFieldExpression>
+			</textField>
+			<componentElement>
+				<reportElement positionType="Float" mode="Opaque" x="0" y="83" width="276" height="13" isPrintWhenDetailOverflows="true" uuid="884f3f11-bcdb-4199-ae2c-aa12f4d6f272"/>
+				<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+					<datasetRun subDataset="caracteristicas" uuid="05cdcdc1-039b-42ba-92c8-554dbbd91ac0">
+						<dataSourceExpression><![CDATA[new net.sf.jasperreports.engine.data.JRBeanCollectionDataSource($F{props})]]></dataSourceExpression>
+					</datasetRun>
+					<jr:listContents height="13" width="276">
+						<textField isStretchWithOverflow="true">
+							<reportElement positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="96" y="0" width="90" height="13" uuid="a62ba8e3-00d2-4807-bd6f-72d86cccedde"/>
+							<box>
+								<pen lineWidth="0.15"/>
+								<topPen lineWidth="0.15"/>
+								<leftPen lineWidth="0.15"/>
+								<bottomPen lineWidth="0.15"/>
+								<rightPen lineWidth="0.15"/>
+							</box>
+							<textElement verticalAlignment="Middle" markup="styled">
+								<font size="5"/>
+								<paragraph leftIndent="2"/>
+							</textElement>
+							<textFieldExpression><![CDATA[Objects.equals($F{size}, $F{type})? $F{size} : "<style backcolor=\"yellow\"> <b>" + $F{size} + "</b> </style>"]]></textFieldExpression>
+						</textField>
+						<textField isStretchWithOverflow="true">
+							<reportElement positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="186" y="0" width="90" height="13" uuid="a2038308-ab86-4ed7-99af-310c7b307977"/>
+							<box>
+								<topPen lineWidth="0.15"/>
+								<leftPen lineWidth="0.5"/>
+								<bottomPen lineWidth="0.15"/>
+								<rightPen lineWidth="1.5"/>
+							</box>
+							<textElement verticalAlignment="Middle" markup="styled">
+								<font size="5"/>
+								<paragraph leftIndent="2"/>
+							</textElement>
+							<textFieldExpression><![CDATA[Objects.equals($F{size}, $F{type})? $F{type} : "<style backcolor=\"yellow\"> <b>" + $F{type} + "</b> </style>"]]></textFieldExpression>
+						</textField>
+						<textField isStretchWithOverflow="true">
+							<reportElement positionType="Float" stretchType="RelativeToTallestObject" x="0" y="0" width="96" height="13" uuid="45e1e7eb-4b49-448b-b6f0-4c081d486c48"/>
+							<box>
+								<topPen lineWidth="0.15"/>
+								<leftPen lineWidth="1.5"/>
+								<bottomPen lineWidth="0.15"/>
+								<rightPen lineWidth="0.5"/>
+							</box>
+							<textElement verticalAlignment="Middle">
+								<font size="6" isBold="true"/>
+								<paragraph leftIndent="2"/>
+							</textElement>
+							<textFieldExpression><![CDATA[$F{name}]]></textFieldExpression>
+						</textField>
+					</jr:listContents>
+				</jr:list>
+			</componentElement>
+			<staticText>
+				<reportElement x="186" y="0" width="90" height="18" uuid="e424ddb8-8ea4-473c-8132-9585a6825f8a"/>
+				<box>
+					<topPen lineWidth="1.5"/>
+					<leftPen lineWidth="0.5"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<text><![CDATA[Datos Actualizados]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="96" y="0" width="90" height="18" uuid="3f217f52-4b2c-4110-a7fa-e7854dc19fc2"/>
+				<box>
+					<topPen lineWidth="1.5"/>
+					<leftPen lineWidth="0.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<text><![CDATA[Datos Anteriores]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="0" width="96" height="18" uuid="03ef6653-5504-473f-8390-fd202b4cdc95"/>
+				<box>
+					<topPen lineWidth="1.5"/>
+					<leftPen lineWidth="1.5"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="8" isBold="true"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<text><![CDATA[Descripción]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement positionType="Float" mode="Opaque" x="96" y="31" width="90" height="13" uuid="a9be26bd-4588-44a8-bb63-c7df4bbcb00d"/>
+				<box>
+					<topPen lineWidth="0.2"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.2"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="styled">
+					<font size="7"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[Objects.equals($F{areaEdif}.size, $F{areaEdif}.type)? $F{areaEdif}.size : "<style backcolor=\"yellow\"> <b>" + $F{areaEdif}.size + "</b> </style>"]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement positionType="Float" stretchType="RelativeToBandHeight" mode="Opaque" x="0" y="31" width="96" height="13" uuid="4d428d85-9d0e-42e5-846c-774e4b9aa536"/>
+				<box>
+					<topPen lineWidth="0.2"/>
+					<leftPen lineWidth="1.5"/>
+					<bottomPen lineWidth="0.2"/>
+					<rightPen lineWidth="0.5"/>
+				</box>
+				<textElement verticalAlignment="Middle">
+					<font size="6" isBold="true"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{areaEdif}.name]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement positionType="Float" mode="Opaque" x="186" y="31" width="90" height="13" uuid="241fa52d-e318-4990-8b29-8d1e1756a037"/>
+				<box>
+					<topPen lineWidth="0.2"/>
+					<leftPen lineWidth="0.5"/>
+					<bottomPen lineWidth="0.2"/>
+					<rightPen lineWidth="1.5"/>
+				</box>
+				<textElement verticalAlignment="Middle" markup="styled">
+					<font size="7"/>
+					<paragraph leftIndent="2"/>
+				</textElement>
+				<textFieldExpression><![CDATA[Objects.equals($F{areaEdif}.size, $F{areaEdif}.type)? $F{areaEdif}.type : "<style backcolor=\"yellow\"> <b>" + $F{areaEdif}.type + "</b> </style>"]]></textFieldExpression>
+			</textField>
+			<elementGroup>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="0" y="57" width="96" height="13" uuid="8375237e-745f-4b02-a8a0-f3a16a82fb2b"/>
+					<box>
+						<topPen lineWidth="0.2"/>
+						<leftPen lineWidth="1.5"/>
+						<bottomPen lineWidth="0.2"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle">
+						<font size="6" isBold="true"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{estCons}.name]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="186" y="57" width="90" height="13" uuid="714cd3c0-03a0-4eb7-aa2a-20242b92589e"/>
+					<box>
+						<topPen lineWidth="0.2"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.2"/>
+						<rightPen lineWidth="1.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="styled">
+						<font size="7"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[Objects.equals($F{estCons}.size, $F{estCons}.type)? $F{estCons}.type : "<style backcolor=\"yellow\"> <b>" + $F{estCons}.type + "</b> </style>"]]></textFieldExpression>
+				</textField>
+				<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+					<reportElement positionType="Float" stretchType="RelativeToTallestObject" mode="Opaque" x="96" y="57" width="90" height="13" uuid="41660093-ada2-415c-b19e-c1cd2a73d92f"/>
+					<box>
+						<topPen lineWidth="0.2"/>
+						<leftPen lineWidth="0.5"/>
+						<bottomPen lineWidth="0.2"/>
+						<rightPen lineWidth="0.5"/>
+					</box>
+					<textElement verticalAlignment="Middle" markup="styled">
+						<font size="7"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[Objects.equals($F{estCons}.size, $F{estCons}.type)? $F{estCons}.size : "<style backcolor=\"yellow\"> <b>" + $F{estCons}.size + "</b> </style>"]]></textFieldExpression>
+				</textField>
+			</elementGroup>
+		</band>
+	</detail>
+	<columnFooter>
+		<band splitType="Stretch"/>
+	</columnFooter>
+	<pageFooter>
+		<band splitType="Stretch"/>
+	</pageFooter>
+</jasperReport>

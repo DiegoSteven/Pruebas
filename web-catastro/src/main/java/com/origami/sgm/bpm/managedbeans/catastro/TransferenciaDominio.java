@@ -490,7 +490,7 @@ public class TransferenciaDominio implements Serializable {
             eventHistorico.fire(new GenerarHistoricoPredioPost(predioAnterior, Utils.generarJson(predio), "Tranferencia de dominio", sess.getNameUser(), predio));
             ss.borrarParametros();
             revisarTenencia();
-            JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/predios.xhtml");
+            JsfUtil.redirectFaces("/vistaprocesos/catastro/predios.xhtml");
         } catch (Exception e) {
             Logger.getLogger(TransferenciaDominio.class.getName()).log(Level.SEVERE, null, e);
         }
@@ -722,7 +722,7 @@ public class TransferenciaDominio implements Serializable {
             ss.setTieneDatasource(Boolean.FALSE);
             ss.setDataSource(Arrays.asList(ep));
             JsfUtil.redirectFacesNewTab("/Documento");
-            JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/transferenciaDominio/transferenciasDominios.xhtml");
+            JsfUtil.redirectFaces("/vistaprocesos/catastro/transferenciaDominio/transferenciasDominios.xhtml");
         } catch (Exception e) {
             Logger.getLogger(TransferenciaDominio.class.getName()).log(Level.SEVERE, null, e);
         }

@@ -18,14 +18,21 @@
     <ui:define name="content">
         
         <h:form id="mainForm">
-            <p:dataTable id="dtTramites" reflow="true" paginator="true" lazy="true" rows="20" rowsPerPageTemplate="20,50,100" 
+            <p:dataTable id="dtTramites" widgetVar="dtTramites" reflow="true" paginator="true" lazy="true" rows="20" rowsPerPageTemplate="20,50,100" 
                          paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
                          value="#{tramitesIngresados.tramitesLazy}" var="tra" emptyMessage="No se encontró ningún Item.">
                 <p:column headerText="Num. Trámite" style="text-align: center; width: 10%;" filterBy="#{tra.carpetaRep}" sortBy="#{tra.id}">
                     <p:outputLabel value="#{tra.carpetaRep}"/>
                 </p:column>
-                <p:column headerText="Fecha Trámite" style="text-align: center; width: 12%;" filterBy="#{tra.fecha}" sortBy="#{tra.fecha}">
-                    <p:outputLabel value="#{tra.fecha}"/>
+                <p:column headerText="Fecha Trámite" style="text-align: center; width: 12%;" filterBy="#{tra.fecha}" sortBy="#{tra.fecha}" field="fecha">
+                    <f:facet name="filter">
+                        <p:calendar navigator="true" pattern="dd/MM/yyyy" locale="es">
+                            <p:ajax event="dateSelect" update="dtTramites" oncomplete="PF('dtTramites').filter()" />
+                        </p:calendar>
+                    </f:facet>
+                    <p:outputLabel value="#{tra.fecha}">
+                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm" locale="es"/>
+                    </p:outputLabel>
                 </p:column>
                 <p:column headerText="Instancia" style="text-align: center; width: 12%;" filterBy="#{tra.idProceso}" sortBy="#{tra.idProceso}">
                     <p:outputLabel value="#{tra.idProceso}"/>
@@ -33,7 +40,7 @@
                 <p:column headerText="Solicitante" style="text-align: center;" filterBy="#{tra.nombrePropietario}" sortBy="#{tra.nombrePropietario}" filterMatchMode="contains">
                     <p:outputLabel value="#{tra.nombrePropietario}" style="text-transform: uppercase"/>
                 </p:column>
-                <p:column headerText="Tipo Trámite" style="text-align: center;" filterBy="#{tra.tipoTramite.descripcion}">
+                <p:column headerText="Tipo Trámite" style="text-align: center;" filterBy="#{tra.tipoTramite.descripcion}" field="tipoTramite.descripcion" filterMatchMode="contains">
                     <p:outputLabel value="#{tra.tipoTramite.descripcion}" style="text-transform: uppercase"/>
                 </p:column>
                 <p:column headerText="Estado" style="text-align: center; width: 10%" filterBy="#{tra.estado}" filterMatchMode="contains">
@@ -52,7 +59,9 @@
             <h:form id="formTramite">
                 <h:panelGrid id="pnlDatosTramite" style="width: 100%" columns="2" cellspacing="3" cellpadding="5" >
                     <p:outputLabel value="Fecha Ingreso: " style="font-weight: bold; font-size: 14px;" />
-                    #{tramitesIngresados.ht.fecha}
+                    <h:outputText value="#{tramitesIngresados.ht.fecha}">
+                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm" locale="es"/>
+                    </h:outputText>
 
                     <p:outputLabel value="# Trámite: " style="font-weight: bold; font-size: 14px;" />
                     #{tramitesIngresados.ht.id}

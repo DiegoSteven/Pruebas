@@ -9,6 +9,8 @@ package com.origami.sgm.services.interfaces.catastro;
 import com.modulo.catastro.entities.*;
 import com.modulo.catastro.entities.historic.Predio;
 import com.modulo.catastro.entities.models.ModelUsuarios;
+import com.modulo.catastro.models.BusquedaPredial;
+import com.modulo.catastro.models.RespuestaWs;
 import com.origami.sgm.services.ejbs.ServiceLists;
 import jakarta.ejb.Local;
 
@@ -383,7 +385,7 @@ public interface CatastroServices {
      * @param l
      * @return
      */
-    public List<CatParroquia> getProrroquias(Long l);
+    public List<CatParroquia> getParroquias(Long l);
 
     /**
      * @return
@@ -589,4 +591,11 @@ public interface CatastroServices {
     Collection<CatPredioEdificacionProp> detalleEdificacion(CatPredioEdificacion cpe);
 
     public Long generarNumPredio();
+
+    RespuestaWs guardarEscritura();
+
+    PredioTotales totalesPredio();
+
+    CatPredio fichaPredial(BusquedaPredial busquedaPredial);
+
 }

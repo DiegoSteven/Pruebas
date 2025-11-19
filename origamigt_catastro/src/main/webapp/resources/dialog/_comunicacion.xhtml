@@ -1,0 +1,410 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="primefaces"
+      xmlns:f="jakarta.faces.core">
+<h:panelGroup>
+    <div class="ui-md-12 ui-g-12">
+        <div class="ui-md-12 ui-g-12">
+            <div align="center">
+                <p:commandButton value="Guardar" icon="fa fa-save"
+                                 styleClass="success-button"
+                                 style="width: 12%;"
+                                 onstart="actualizarContenidoEditor()" oncomplete="reiniciarEditor()"
+                                 actionListener="#{dlgComunicacionMB.guardarComunicacion()}"
+                                 update="formDlgComunicacion" process="formDlgComunicacion"/>
+
+                <p:spacer width="15"/>
+
+                <p:commandButton value="Registrar firmas" icon="fa fa-save" rendered="false"
+                                 style="background-color: #21605b; border: 2px solid #21605b;"
+                                 onstart="actualizarContenidoEditor()" oncomplete="reiniciarEditor()"
+                                 actionListener="#{dlgComunicacionMB.guardarComunicacionRegistrarFirma(false)}"
+                                 update="formDlgComunicacion" process="formDlgComunicacion"/>
+
+                <p:spacer width="15"/>
+
+                <p:commandButton value="Aprobar documento" icon="fa fa-save"
+                                 style="background-color: #694382; width: 12%;"
+                                 onstart="actualizarContenidoEditor()" oncomplete="reiniciarEditor()"
+                                 actionListener="#{dlgComunicacionMB.guardarComunicacionRegistrarFirma(true)}"
+                                 update="formDlgComunicacion" process="formDlgComunicacion"/>
+
+                <p:spacer width="15"/>
+
+                <p:commandButton value="Vista previa" icon="fa fa-eye"
+                                 actionListener="#{dlgComunicacionMB.vistaPrevia()}"
+                                 styleClass="info-button"
+                                 style="width: 12%;"/>
+
+                <p:spacer width="15"/>
+
+                <p:commandButton id="btnCancelar" value="Cancelar" icon="fa fa-trash"
+                                 styleClass="danger-button" style="width: 12%;"
+                                 onstart="actualizarContenidoEditor()" oncomplete="reiniciarEditor()"
+                                 actionListener="#{dlgComunicacionMB.cancelarDocumento()}" update="@form">
+                    <p:confirm header="¿Está seguro de cancelar la comunicación?"
+                               message="Cambia de estado a NO ENVIADOS"/>
+                </p:commandButton>
+
+                <p:spacer width="15"/>
+
+                <p:commandButton value="Nuevo" icon="fa fa-plus"
+                                 styleClass="secondary-button"
+                                 process="formDlgComunicacion" update="@form"
+                                 onstart="actualizarContenidoEditor()" oncomplete="reiniciarEditor()"
+                                 actionListener="#{dlgComunicacionMB.nuevaComunicacion()}"
+                                 rendered="#{dlgComunicacionMB.entity.id ne null}"
+                                 style="width: 12%;"/>
+            </div>
+        </div>
+    </div>
+</h:panelGroup>
+<br/>
+<div class="ui-md-12 ui-g-12">
+    <p:panelGrid columns="6" layout="grid" id="pnlRemitente">
+        <f:facet name="header">Remitente</f:facet>
+        <h:panelGroup>
+            <p:outputLabel value="Nombres" style="font-weight:  bold"/>
+            <br/>
+            <p:outputLabel
+                    value="#{dlgComunicacionMB.entity.remitente.nombre} #{dlgComunicacionMB.entity.remitente.apellido}"/>
+        </h:panelGroup>
+        <h:panelGroup>
+            <p:outputLabel value="Cédula" style="font-weight:  bold"/>
+            <br/>
+            <p:outputLabel value="#{dlgComunicacionMB.entity.remitente.numIdentificacion}"/>
+        </h:panelGroup>
+        <h:panelGroup>
+            <p:outputLabel value="Cargo" style="font-weight:  bold"/>
+            <br/>
+            <p:outputLabel value="#{dlgComunicacionMB.entity.remitenteCargo}"/>
+        </h:panelGroup>
+        <h:panelGroup style="width: 16%;">
+            <p:outputLabel value="Unidad Administrativa" style="font-weight:  bold"/>
+            <br/>
+            <p:outputLabel value="#{dlgComunicacionMB.entity.remitenteUnidad}"/>
+        </h:panelGroup>
+        <h:panelGroup>
+            <p:outputLabel value="E-mail" style="font-weight:  bold"/>
+            <br/>
+            <p:outputLabel value="#{dlgComunicacionMB.entity.remitenteCorreo}"/>
+        </h:panelGroup>
+        <h:panelGroup>
+            <p:outputLabel value="Cambiar" style="font-weight:  bold"/>
+            <br/>
+            <p:commandLink styleClass="text-button info-button" title="Cambiar remitente"
+                           actionListener="#{dlgComunicacionMB.openDlg('dlgServidorLazy', 'formDlgLazyServidor', 'NO')}">
+                <p:ajax event="dialogReturn" listener="#{dlgComunicacionMB.updateDesde}" update="pnlRemitente"/>
+                <i class="fa fa-refresh" style="font-size: 16px; color: green; margin-left: 10px;"/>
+            </p:commandLink>
+        </h:panelGroup>
+    </p:panelGrid>
+    <div class="ui-fluid ui-md-12 ui-g-12">
+        <div class="ui-md-4 ui-g-4">
+            <p:commandButton value="Agregar destinatario" icon="fa fa-search" styleClass="help-button"
+                             style="margin-bottom: 5px; margin-top: 2px;"
+                             onstart="actualizarContenidoEditor()"
+                             oncomplete="reiniciarEditor()"
+                             actionListener="#{dlgComunicacionMB.openDlg('dlgServidorLazy', 'formDlgLazyServidor', 'SI')}">
+                <p:ajax event="dialogReturn" listener="#{dlgComunicacionMB.agregarDestinatario}"
+                        update="formDlgComunicacion" onstart="actualizarContenidoEditor()"
+                        oncomplete="reiniciarEditor()"/>
+            </p:commandButton>
+            <p:dataGrid id="dtDestinatarios" value="#{dlgComunicacionMB.destinatarios}"
+                        var="para" layout="grid" columns="1"
+                        rows="1" paginator="true" paginatorAlwaysVisible="false"
+                        emptyMessage="No se encontraron registros." paginatorPosition="bottom"
+                        styleClass="ui-fluid">
+
+                <p:panel header="#{para.nombres}" style="margin-bottom: 1rem;">
+                    <div class="ui-g ui-fluid">
+                        <div class="ui-g-6">
+                            <h:outputText value="Tipo:" style="font-weight: bold;"/>
+                            <br/>
+                            <h:outputText value="#{para.tipoDestinatario}"/>
+                        </div>
+
+                        <div class="ui-g-6">
+                            <h:outputText value="Cédula:" style="font-weight: bold;"/>
+                            <br/>
+                            <h:outputText value="#{para.cedula}"/>
+                            <p:commandLink actionListener="#{dlgComunicacionMB.removeDestinatario(indexPara, para)}"
+                                           update="dtDestinatarios" title="Eliminar"
+                                           style="margin-left: 10px;">
+                                <i class="fa fa-trash" style="color: red; font-size: 1.2em;"/>
+                                <p:confirm header="Confirmación de eliminación"
+                                           message="¿Está seguro de eliminar este registro?"
+                                           icon="fa fa-exclamation-triangle"/>
+                            </p:commandLink>
+                        </div>
+
+                        <div class="ui-g-6">
+                            <h:outputText value="Cargo:" style="font-weight: bold;"/>
+                            <br/>
+                            <h:outputText value="#{para.cargo}"/>
+                        </div>
+
+                        <div class="ui-g-6">
+                            <h:outputText value="Unidad Administrativa:" style="font-weight: bold;"
+                                          rendered="#{not empty para.unidad}"/>
+                            <br/>
+                            <h:outputText value="#{para.unidad}" rendered="#{not empty para.unidad}"/>
+                        </div>
+
+                        <div class="ui-g-6">
+                            <h:outputText value="Email:" style="font-weight: bold;"/>
+                            <br/>
+                            <h:outputText value="#{para.correo}"/>
+                        </div>
+                    </div>
+                </p:panel>
+
+            </p:dataGrid>
+        </div>
+        <div class="ui-md-4 ui-g-4">
+            <p:commandButton value="Agregar responsable para firma" icon="fa fa-search" styleClass="info-button"
+                             style="margin-bottom: 5px; margin-top: 2px;"
+                             onstart="actualizarContenidoEditor()" oncomplete="reiniciarEditor()"
+                             actionListener="#{dlgComunicacionMB.openDlg('dlgServidorLazy', 'formDlgLazyServidor', 'NO')}">
+                <p:ajax event="dialogReturn" listener="#{dlgComunicacionMB.agregarResponsable}"
+                        update="formDlgComunicacion" onstart="actualizarContenidoEditor()"
+                        oncomplete="reiniciarEditor()"/>
+            </p:commandButton>
+            <p:dataGrid id="dtResponsables" value="#{dlgComunicacionMB.responsables}"
+                        var="respo" layout="grid" columns="1"
+                        rows="1" paginator="true" paginatorAlwaysVisible="false"
+                        emptyMessage="No se encontraron registros." paginatorPosition="bottom"
+                        styleClass="ui-fluid">
+
+                <p:panel header="#{respo.nombres}" style="margin-bottom: 1rem;">
+                    <div class="ui-g ui-fluid">
+                        <div class="ui-g-6">
+                            <h:outputText value="Tipo:" style="font-weight: bold;"/>
+                            <br/>
+                            <h:outputText value="#{respo.tipoDestinatario}"/>
+                        </div>
+
+                        <div class="ui-g-6">
+                            <h:outputText value="Cédula:" style="font-weight: bold;"/>
+                            <br/>
+                            <h:outputText value="#{respo.cedula}"/>
+                            <p:commandLink actionListener="#{dlgComunicacionMB.removeResponsable(indexRepo)}"
+                                           update="dtResponsables" title="Eliminar"
+                                           style="margin-left: 10px;">
+                                <i class="fa fa-trash" style="color: red; font-size: 1.2em;"/>
+                                <p:confirm header="Confirmación de eliminación"
+                                           message="¿Está seguro de eliminar este registro?"
+                                           icon="fa fa-exclamation-triangle"/>
+                            </p:commandLink>
+                        </div>
+
+                        <div class="ui-g-6">
+                            <h:outputText value="Cargo:" style="font-weight: bold;"/>
+                            <br/>
+                            <h:outputText value="#{respo.cargo}"/>
+                        </div>
+
+                        <div class="ui-g-6">
+                            <h:outputText value="Unidad Administrativa:" style="font-weight: bold;"/>
+                            <br/>
+                            <h:outputText value="#{respo.unidad}"/>
+                        </div>
+
+                        <div class="ui-g-6">
+                            <h:outputText value="E-mail:" style="font-weight: bold;"/>
+                            <br/>
+                            <h:outputText value="#{respo.correo}"/>
+                        </div>
+                    </div>
+                </p:panel>
+
+            </p:dataGrid>
+        </div>
+        <div class="ui-md-4 ui-g-4">
+            <p:commandButton value="Con copia (CC)" icon="fa fa-search" styleClass="warning-button"
+                             style="margin-bottom: 5px; margin-top: 2px;"
+                             onstart="actualizarContenidoEditor()" oncomplete="reiniciarEditor()"
+                             actionListener="#{dlgComunicacionMB.openDlg('dlgServidorLazy', 'formDlgLazyServidor', 'NO')}">
+                <p:ajax event="dialogReturn" listener="#{dlgComunicacionMB.agregarDestinatarioCC}"
+                        update="formDlgComunicacion" onstart="actualizarContenidoEditor()"
+                        oncomplete="reiniciarEditor()"/>
+            </p:commandButton>
+            <p:dataGrid id="dtDestinatariosCC" value="#{dlgComunicacionMB.destinatariosCC}"
+                        var="ccc" layout="grid" columns="1"
+                        rows="1" paginator="true" paginatorAlwaysVisible="false"
+                        emptyMessage="No se encontraron registros." paginatorPosition="bottom"
+                        styleClass="ui-fluid">
+
+                <p:panel header="#{ccc.nombres}" style="margin-bottom: 1rem;">
+                    <div class="ui-g ui-fluid">
+                        <div class="ui-g-6">
+                            <h:outputText value="Tipo:" style="font-weight: bold;"/>
+                            <br/>
+                            <h:outputText value="#{ccc.tipoDestinatario}"/>
+                        </div>
+
+                        <div class="ui-g-6">
+                            <h:outputText value="Identificación:" style="font-weight: bold;"/>
+                            <br/>
+                            <h:outputText value="#{ccc.cedula}"/>
+                            <p:commandLink actionListener="#{dlgComunicacionMB.removeDestinatarioCC(indexCC)}"
+                                           update="dtDestinatariosCC" title="Eliminar"
+                                           style="margin-left: 10px;">
+                                <i class="fa fa-trash" style="color: red; font-size: 1.2em;"/>
+                                <p:confirm header="Confirmación de eliminación"
+                                           message="¿Está seguro de eliminar este registro?"
+                                           icon="fa fa-exclamation-triangle"/>
+                            </p:commandLink>
+                        </div>
+
+                        <div class="ui-g-6">
+                            <h:outputText value="Cargo:" style="font-weight: bold;"/>
+                            <br/>
+                            <h:outputText value="#{ccc.cargo}"/>
+                        </div>
+
+                        <div class="ui-g-6">
+                            <h:outputText value="Unidad Administrativa:" style="font-weight: bold;"/>
+                            <br/>
+                            <h:outputText value="#{ccc.unidad}"/>
+                        </div>
+
+                        <div class="ui-g-6">
+                            <h:outputText value="E-mail:" style="font-weight: bold;"/>
+                            <br/>
+                            <h:outputText value="#{ccc.correo}"/>
+                        </div>
+                    </div>
+                </p:panel>
+
+            </p:dataGrid>
+        </div>
+    </div>
+    <br/>
+    <p:panel header="Contenido del documento">
+        <p:panelGrid columns="4" layout="grid" styleClass="ui-panelgrid-blank">
+            <h:panelGroup>
+                <p:outputLabel value="Tipo documento:" style="width: 100%; font-weight:  bold"/><br/>
+                <p:selectOneMenu value="#{dlgComunicacionMB.entity.tipoDocumento}" converter="dtoConverter"
+                                 style="width: 100%;">
+                    <f:selectItem itemLabel="Seleccione..." itemValue="#{null}"/>
+                    <f:selectItems value="#{dlgComunicacionMB.tiposDocumentos}" var="td"
+                                   itemLabel="#{td.nombre}" itemValue="#{td}"/>
+                </p:selectOneMenu>
+            </h:panelGroup>
+            <h:panelGroup>
+                <p:outputLabel value="Prioridad:" style="width: 100%; font-weight:  bold"/><br/>
+                <p:selectOneMenu value="#{dlgComunicacionMB.entity.prioridad}" style="width: 100%;">
+                    <f:selectItem itemLabel="PERSONAL" itemValue="#{1}"/>
+                    <f:selectItem itemLabel="URGENTE" itemValue="#{5}"/>
+                    <f:selectItem itemLabel="EXTEMPORÁNEO" itemValue="#{10}"/>
+                </p:selectOneMenu>
+            </h:panelGroup>
+            <h:panelGroup>
+                <p:outputLabel value="Nro. Documento:" style="width: 100%; font-weight:  bold"/><br/>
+                <p:inputText size="48" disabled="true" value="#{dlgComunicacionMB.entity.numeroDocumento}"
+                             style="width: 100%;"/>
+            </h:panelGroup>
+            <h:panelGroup>
+                <p:outputLabel value="Motivo:" style="width: 100%; font-weight:  bold"/><br/>
+                <p:selectOneMenu value="#{dlgComunicacionMB.entity.motivo}" style="width: 100%;">
+                    <f:selectItem itemLabel="PARA RESPUESTA" itemValue="RESPUESTA"/>
+                    <f:selectItem itemLabel="PARA CONOCIMIENTO" itemValue="CONOCIMIENTO"/>
+                </p:selectOneMenu>
+            </h:panelGroup>
+        </p:panelGrid>
+        <h:panelGrid columns="1" style="font-weight: bolder; width: 100%; margin-top: 15px;">
+            <h:panelGroup id="asunto">
+                <p:outputLabel value="Asunto:" style="width: 100%; font-weight: bold"/>
+                <h:panelGrid columns="1" style="width: 100%;">
+                    <p:inputTextarea maxlength="250" rows="2" autoResize="false"
+                                     value="#{dlgComunicacionMB.entity.asunto}"
+                                     counter="display" counterTemplate="{0}/250"
+                                     style="width: 100%; font-weight: bold"/>
+                    <h:outputText id="display" class="block" style="font-weight: bold"/>
+                </h:panelGrid>
+            </h:panelGroup>
+        </h:panelGrid>
+        <br/>
+        <p:accordionPanel widgetVar="basic" scrollIntoView="center" activeIndex="null" styleClass="Fs12">
+            <p:tab id="tbMargenes" title="Márgenes" titleStyle="font-size: 13px;">
+                <div align="center">
+                    <h:panelGrid style="width: 70%" columns="5">
+                        <h:panelGroup>
+                            <p:outputLabel value="Superior"/><br/>
+                            <p:spinner value="#{dlgComunicacionMB.entity.margenTop}" style="width: 100%">
+                                <p:ajax event="change"/>
+                                <p:ajax update="@this"/>
+                            </p:spinner>
+                            <p:outputLabel value="mm"/>
+                        </h:panelGroup>
+                        <h:panelGroup>
+                            <p:outputLabel value="Izquierdo"/><br/>
+                            <p:spinner value="#{dlgComunicacionMB.entity.margenLeft}" style="width: 100%">
+                                <p:ajax event="change"/>
+                                <p:ajax update="@this"/>
+                            </p:spinner>
+                            <p:outputLabel value="mm"/>
+                        </h:panelGroup>
+                        <h:panelGroup>
+                            <p:outputLabel value="Derecho"/><br/>
+                            <p:spinner value="#{dlgComunicacionMB.entity.margenRight}" style="width: 100%">
+                                <p:ajax event="change"/>
+                                <p:ajax update="@this"/>
+                            </p:spinner>
+                            <p:outputLabel value="mm"/>
+                        </h:panelGroup>
+                        <h:panelGroup>
+                            <p:outputLabel value="Inferior"/><br/>
+                            <p:spinner value="#{dlgComunicacionMB.entity.margenBottom}" style="width: 100%">
+                                <p:ajax event="change"/>
+                                <p:ajax update="@this"/>
+                            </p:spinner>
+                            <p:outputLabel value="mm"/>
+                        </h:panelGroup>
+                        <h:panelGroup>
+                            <p:outputLabel value="Zoom"/><br/>
+                            <p:selectOneMenu value="#{dlgComunicacionMB.entity.zoom}" style="width: 150px"
+                                             panelStyle="width: 150px">
+                                <p:ajax update="@this"/>
+                                <f:selectItem itemLabel="150%" itemValue="1.50"/>
+                                <f:selectItem itemLabel="125%" itemValue="1.25"/>
+                                <f:selectItem itemLabel="110%" itemValue="1.1"/>
+                                <f:selectItem itemLabel="100%" itemValue="1.0"/>
+                                <f:selectItem itemLabel="95%" itemValue="0.95"/>
+                                <f:selectItem itemLabel="90%" itemValue="0.90"/>
+                                <f:selectItem itemLabel="85%" itemValue="0.85"/>
+                                <f:selectItem itemLabel="80%" itemValue="0.80"/>
+                                <f:selectItem itemLabel="75%" itemValue="0.75"/>
+                                <f:selectItem itemLabel="70%" itemValue="0.70"/>
+                                <f:selectItem itemLabel="65%" itemValue="0.65"/>
+                                <f:selectItem itemLabel="60%" itemValue="0.60"/>
+                                <f:selectItem itemLabel="55%" itemValue="0.55"/>
+                                <f:selectItem itemLabel="50%" itemValue="0.50"/>
+                            </p:selectOneMenu>
+                            <p:outputLabel value="%"/>
+                        </h:panelGroup>
+                    </h:panelGrid>
+                </div>
+            </p:tab>
+        </p:accordionPanel>
+        <br/>
+        <h:inputTextarea id="contenidoComunicacion" value="#{dlgComunicacionMB.entity.contenido}"
+                         style="width:100%; height: 70vh;"/>
+
+        <h:panelGrid columns="1" style="font-weight: bolder; width: 100%; margin-top: 15px;">
+            <p:outputLabel value="Notas del documento:"/>
+            <p:inputText value="#{dlgComunicacionMB.entity.notas}" style="width: 100%"/>
+        </h:panelGrid>
+    </p:panel>
+    <br/>
+</div>
+<p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+    <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes" icon="fa fa-check"/>
+    <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no" icon="fa fa-times"/>
+</p:confirmDialog>
+
+</html>

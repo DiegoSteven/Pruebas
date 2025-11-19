@@ -4,6 +4,10 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateDeserializer;
+import com.fasterxml.jackson.datatype.jsr310.deser.LocalDateTimeDeserializer;
+import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateSerializer;
+import com.fasterxml.jackson.datatype.jsr310.ser.LocalDateTimeSerializer;
 import com.google.gson.*;
 import com.modulo.catastro.entities.*;
 import com.modulo.catastro.session.UserSession;
@@ -139,12 +143,32 @@ public class Utils {
 
     public static ObjectMapper mapperDate() {
         ObjectMapper objectMapper = new ObjectMapper();
-        objectMapper.setDateFormat(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"));
+//        objectMapper.setDateFormat(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss"));
+        objectMapper.setDateFormat(new SafeMultiDateFormat());
         objectMapper.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-
+        objectMapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
         objectMapper.registerModule(new JavaTimeModule());
-        objectMapper.disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS);
 
+        // Configuraciones de deserialización
+        objectMapper.configure(DeserializationFeature.READ_UNKNOWN_ENUM_VALUES_AS_NULL, true);
+        objectMapper.configure(DeserializationFeature.ACCEPT_EMPTY_STRING_AS_NULL_OBJECT, true);
+        objectMapper.configure(DeserializationFeature.ADJUST_DATES_TO_CONTEXT_TIME_ZONE, false);
+
+        // Configuraciones de serialización
+        objectMapper.configure(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS, false);
+        objectMapper.configure(SerializationFeature.WRITE_ENUMS_USING_TO_STRING, true);
+
+        JavaTimeModule javaTimeModule = new JavaTimeModule();
+
+        DateTimeFormatter dateFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+        DateTimeFormatter dateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+
+        javaTimeModule.addDeserializer(LocalDate.class, new LocalDateDeserializer(dateFormatter));
+        javaTimeModule.addDeserializer(LocalDateTime.class, new LocalDateTimeDeserializer(dateTimeFormatter));
+        javaTimeModule.addSerializer(LocalDate.class, new LocalDateSerializer(dateFormatter));
+        javaTimeModule.addSerializer(LocalDateTime.class, new LocalDateTimeSerializer(dateTimeFormatter));
+
+        objectMapper.registerModule(javaTimeModule);
 
         return objectMapper;
     }
@@ -1211,7 +1235,7 @@ public class Utils {
 
     /**
      * *
-     * Usar asi: FerFaces.redirectFaces("/faces/admin/acl/usuarioEdit.xhtml?id="
+     * Usar asi: FerFaces.redirectFaces("/admin/acl/usuarioEdit.xhtml?id="
      * + usuario.getId() ); dependiendo del uso, reemplazar el
      * requestcontextpath con el sisVar del contexto
      *
@@ -1380,5 +1404,17 @@ public class Utils {
             mz = "0";
         }
         return String.format(SisVars.formatoClaveMZ, Short.valueOf(provincia), Short.valueOf(canton), Short.valueOf(parroquia), Short.valueOf(zona), Short.valueOf(sector), Short.valueOf(mz));
+    }
+
+
+    public static <T> List<T> toList(String json, Class<T> clazz) {
+        try {
+            ObjectMapper mapper = mapperDate();
+            com.fasterxml.jackson.databind.type.CollectionType listType = mapper.getTypeFactory().constructCollectionType(ArrayList.class, clazz);
+            return mapper.readValue(json, listType);
+        } catch (Exception e) {
+            Logger.getLogger(Utils.class.getName()).log(Level.SEVERE, "Error converting JSON to List", e);
+            return new ArrayList<>();
+        }
     }
 }

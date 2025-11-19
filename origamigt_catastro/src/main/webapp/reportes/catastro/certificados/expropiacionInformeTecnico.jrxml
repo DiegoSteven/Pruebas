@@ -1,0 +1,1138 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="expropiacionInformeTecnico" language="groovy" pageWidth="612" pageHeight="792" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="1350f7d8-3e2d-48bb-9cfa-623f245b0821">
+	<property name="ireport.zoom" value="1.1269722013523664"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="132"/>
+	<style name="timeBold" isDefault="true" mode="Opaque" isItalic="false" isUnderline="false"/>
+	<style name="table">
+		<pen lineWidth="0.0"/>
+		<box>
+			<pen lineWidth="1.0" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table_TH" mode="Opaque" backcolor="#FFFFFF">
+		<pen lineWidth="0.0"/>
+		<box>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table_CH" mode="Opaque" backcolor="#FFBFBF">
+		<box>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<style name="table_TD" mode="Opaque" backcolor="#FFFFFF">
+		<pen lineWidth="0.0"/>
+		<box>
+			<topPen lineWidth="0.5" lineColor="#000000"/>
+			<bottomPen lineWidth="0.5" lineColor="#000000"/>
+		</box>
+	</style>
+	<subDataset name="terreno" uuid="56de742e-3d77-466d-ab7d-34bd69d2cbf4">
+		<field name="tipoDetalle" class="java.lang.Object"/>
+		<field name="nombreDetalle" class="java.lang.String"/>
+		<field name="catalogoAdicional" class="java.lang.Object"/>
+		<field name="valorCaract" class="java.math.BigDecimal"/>
+		<field name="valorCoeficienteAfec" class="java.math.BigDecimal"/>
+		<field name="valorDepreciacion" class="java.math.BigDecimal"/>
+		<field name="valorAfectado" class="java.math.BigDecimal"/>
+		<field name="rubro" class="java.lang.Integer"/>
+		<field name="area" class="java.math.BigDecimal"/>
+		<variable name="variable1" class="java.lang.String" resetType="Group" resetGroup="group1" incrementType="Group" incrementGroup="group1" calculation="Count">
+			<variableExpression><![CDATA[$F{tipoDetalle}.orden]]></variableExpression>
+		</variable>
+		<group name="group1">
+			<groupExpression><![CDATA[$F{tipoDetalle}]]></groupExpression>
+		</group>
+	</subDataset>
+	<subDataset name="obraCilt" uuid="e4018437-b672-4064-9dfb-fd6706ecfbc8">
+		<field name="tipoDetalle" class="java.lang.Object"/>
+		<field name="nombreDetalle" class="java.lang.String"/>
+		<field name="catalogoAdicional" class="java.lang.Object"/>
+		<field name="valorCaract" class="java.math.BigDecimal"/>
+		<field name="valorCoeficienteAfec" class="java.math.BigDecimal"/>
+		<field name="valorDepreciacion" class="java.math.BigDecimal"/>
+		<field name="valorAfectado" class="java.math.BigDecimal"/>
+		<field name="rubro" class="java.lang.Integer"/>
+		<field name="area" class="java.math.BigDecimal"/>
+		<variable name="total" class="java.math.BigDecimal" calculation="Sum">
+			<variableExpression><![CDATA[$F{valorCaract}]]></variableExpression>
+		</variable>
+		<variable name="total_1" class="java.math.BigDecimal" resetType="Group" resetGroup="group1" calculation="Sum">
+			<variableExpression><![CDATA[$F{valorCaract}]]></variableExpression>
+		</variable>
+		<group name="group1">
+			<groupExpression><![CDATA[$F{tipoDetalle}]]></groupExpression>
+		</group>
+	</subDataset>
+	<subDataset name="terrenoResumen" uuid="a9b17fde-e243-48e5-8521-fa5bb782187e">
+		<field name="tipoDetalle" class="java.lang.Object"/>
+		<field name="nombreDetalle" class="java.lang.String"/>
+		<field name="catalogoAdicional" class="java.lang.Object"/>
+		<field name="valorCaract" class="java.math.BigDecimal"/>
+		<field name="valorCoeficienteAfec" class="java.math.BigDecimal"/>
+		<field name="valorDepreciacion" class="java.math.BigDecimal"/>
+		<field name="valorAfectado" class="java.math.BigDecimal"/>
+		<field name="rubro" class="java.lang.Integer"/>
+		<field name="area" class="java.math.BigDecimal"/>
+		<variable name="variable1" class="java.lang.Integer" resetType="Group" resetGroup="group1" incrementType="Group" incrementGroup="group1" calculation="Count">
+			<variableExpression><![CDATA[$F{nombreDetalle}]]></variableExpression>
+		</variable>
+		<group name="group1" footerPosition="ForceAtBottom">
+			<groupExpression><![CDATA[$F{tipoDetalle}]]></groupExpression>
+		</group>
+	</subDataset>
+	<parameter name="LOGO" class="java.lang.String"/>
+	<parameter name="TITULO" class="java.lang.String"/>
+	<parameter name="LOGO_1" class="java.lang.String"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[]]></parameterDescription>
+		<defaultValueExpression><![CDATA["D:\\PROYECTOS IBARRA\\reportes\\trunk\\src\\main\\resources\\reportes\\"]]></defaultValueExpression>
+	</parameter>
+	<field name="predio" class="java.lang.Object"/>
+	<field name="predioGraficoServ" class="java.lang.Object"/>
+	<field name="detallesTer" class="java.util.List"/>
+	<field name="detallesObrCul" class="java.util.List"/>
+	<field name="id" class="java.lang.Long"/>
+	<field name="detallesValorIndividual" class="java.util.List"/>
+	<field name="resumenAreaTotal" class="java.math.BigDecimal"/>
+	<field name="resumenAvaluoTotal" class="java.math.BigDecimal"/>
+	<field name="resumenValorTerrenoAct" class="java.math.BigDecimal"/>
+	<field name="nombreUsuario" class="java.lang.String"/>
+	<field name="nombreRevisor" class="java.lang.String"/>
+	<field name="fechaCreacion" class="java.util.Date"/>
+	<field name="usuarioCreacion" class="java.lang.String"/>
+	<variable name="rubro_1" class="java.lang.Integer" calculation="Count">
+		<variableExpression><![CDATA[]]></variableExpression>
+	</variable>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="88" splitType="Stretch">
+			<subreport>
+				<reportElement x="0" y="0" width="570" height="88" uuid="ef2d82dc-49d4-4d01-a9e1-4909c8869077"/>
+				<subreportParameter name="SUB_TITLE">
+					<subreportParameterExpression><![CDATA[$P{TITULO}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="LOGO">
+					<subreportParameterExpression><![CDATA[$P{LOGO}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="LOGO_1">
+					<subreportParameterExpression><![CDATA[$P{LOGO_1}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "titleReporte2.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="78">
+			<printWhenExpression><![CDATA[$V{PAGE_NUMBER} == 1]]></printWhenExpression>
+			<frame>
+				<reportElement x="0" y="31" width="572" height="47" uuid="7c48dc22-c15b-436f-9495-ad01e4cab285"/>
+				<box>
+					<pen lineWidth="1.25" lineStyle="Solid"/>
+					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+				</box>
+				<staticText>
+					<reportElement style="timeBold" x="0" y="0" width="572" height="17" uuid="48e22284-da00-4bab-8517-b2e9b410b626"/>
+					<textElement textAlignment="Center">
+						<font fontName="Times New Roman" size="12" isBold="true"/>
+					</textElement>
+					<text><![CDATA[1.- DATOS GENERALES]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="timeBold" x="42" y="17" width="183" height="15" uuid="d2bd2b0c-c0a3-49e9-aa65-c83e9d5a592f"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement>
+						<font fontName="Times New Roman" size="12" isBold="true"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[Nombre del propietario:]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="timeBold" x="42" y="32" width="183" height="15" uuid="a30a2921-5dd1-4ba5-86d0-b7944a0b1974"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement>
+						<font fontName="Times New Roman" size="12" isBold="true"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[Clave Catastral]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="timeBold" x="0" y="17" width="42" height="15" uuid="e13eaccf-bf05-4665-aff0-fd980b71bb73"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement>
+						<font fontName="Times New Roman" size="12" isBold="true"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[1.1.-]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="timeBold" x="0" y="32" width="42" height="15" uuid="9161c74a-c73a-418d-9907-dfc4cdf9ebaa"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement>
+						<font fontName="Times New Roman" size="12" isBold="true"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[1.2.-]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="225" y="17" width="347" height="15" uuid="d6042ec7-4b97-4262-acee-2e1d1f83c4d2"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{predio}.nombrePropietarios]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="225" y="32" width="347" height="15" uuid="94062d02-77f2-4023-bcdf-39f256f3e64b"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{predio}.claveCat]]></textFieldExpression>
+				</textField>
+			</frame>
+			<textField>
+				<reportElement style="timeBold" x="0" y="0" width="572" height="16" uuid="d69b7777-3c2a-4f6a-88c5-302acc6c5df2"/>
+				<textElement textAlignment="Center" markup="none">
+					<font fontName="Times New Roman" size="12" isBold="true"/>
+				</textElement>
+				<textFieldExpression><![CDATA["INFORME TECNICO DE CALCULO DEL VALOR BASE DE TERRENO AYC-2022-" + $F{id}]]></textFieldExpression>
+			</textField>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="260" splitType="Stretch">
+			<frame>
+				<reportElement x="0" y="10" width="572" height="46" uuid="4226d4da-ee64-4a63-92d2-6cc018115fad"/>
+				<box>
+					<pen lineWidth="1.25" lineStyle="Solid"/>
+					<topPen lineWidth="1.0" lineStyle="Solid"/>
+					<leftPen lineWidth="1.0" lineStyle="Solid"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid"/>
+					<rightPen lineWidth="1.0" lineStyle="Solid"/>
+				</box>
+				<staticText>
+					<reportElement style="timeBold" x="0" y="0" width="572" height="17" backcolor="#C0C0C0" uuid="158d5932-507d-4fac-976d-fe91dc0b4b43"/>
+					<textElement textAlignment="Center">
+						<font fontName="Times New Roman" size="12" isBold="true"/>
+					</textElement>
+					<text><![CDATA[2.-VALOREES ACTUALES QUE CONSTAN EN EL CATASTRO]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="timeBold" x="42" y="16" width="183" height="15" uuid="a23885d7-58dc-4b13-ad1a-ac112cbbe6d2"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Times New Roman" size="12" isBold="true"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[DESCRIPCIÓN]]></text>
+				</staticText>
+				<textField>
+					<reportElement style="timeBold" x="42" y="31" width="183" height="15" uuid="074b9b3f-a677-434e-b824-257041117fd2"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement markup="none">
+						<font fontName="Times New Roman" size="12" isBold="true"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA["SECTOR DE VALOR: " + $F{predioGraficoServ}.ctSectoresValor.NZona]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement style="timeBold" x="0" y="31" width="42" height="15" uuid="dfa94e23-180b-420a-af37-45abf2f8d15e"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement>
+						<font fontName="Times New Roman" size="12" isBold="true"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[2.1.-]]></text>
+				</staticText>
+				<textField>
+					<reportElement x="225" y="31" width="116" height="15" uuid="26659ee6-98af-438e-8451-a631cd1f58f1"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{predio}.areaSolar]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="341" y="31" width="116" height="15" uuid="07cf94f0-b0ac-4358-b44f-d70b0296ab03"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{predio}.avaluoMunicipal]]></textFieldExpression>
+				</textField>
+				<textField>
+					<reportElement x="457" y="31" width="115" height="15" uuid="bc4b5e90-d754-48b7-8d1d-45a802c2d17d"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<textFieldExpression><![CDATA[$F{predio}.valorM2Calculado]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement style="timeBold" x="0" y="16" width="42" height="15" uuid="bc42bb75-2bde-4add-8988-57c4b1f4f331"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement>
+						<font fontName="Times New Roman" size="12" isBold="true"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="timeBold" x="225" y="16" width="116" height="15" uuid="e4c2c885-3c19-49c0-850a-6009b37f60d7"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Times New Roman" size="12" isBold="true"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[ÁREA TOTAL]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="timeBold" x="341" y="16" width="116" height="15" uuid="d85d7c65-9753-49d7-900d-8b87e7b37554"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Times New Roman" size="12" isBold="true"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[AVALUO]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="timeBold" x="457" y="16" width="115" height="15" uuid="d802e4d2-f6b1-419d-904b-186c517bf7da"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Times New Roman" size="12" isBold="true"/>
+						<paragraph leftIndent="2"/>
+					</textElement>
+					<text><![CDATA[VALOR/M2]]></text>
+				</staticText>
+			</frame>
+			<componentElement>
+				<reportElement key="table" style="table" x="0" y="95" width="570" height="43" uuid="89081e20-9f96-46cf-91b5-f34a6e348459"/>
+				<jr:table xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd">
+					<datasetRun subDataset="terreno" uuid="72d4b0cf-ee33-4b89-907a-c2cfa36caf25">
+						<dataSourceExpression><![CDATA[new net.sf.jasperreports.engine.data.JRBeanCollectionDataSource($F{detallesTer})]]></dataSourceExpression>
+					</datasetRun>
+					<jr:column width="35" uuid="159b2793-f71c-4351-aafe-c5ee0377a822">
+						<jr:tableFooter style="table_TH" height="0" rowSpan="1"/>
+						<jr:detailCell height="15" rowSpan="1">
+							<textField>
+								<reportElement x="0" y="0" width="35" height="15" uuid="3008ae65-201a-4109-8bde-ad4074afa6ad"/>
+								<textFieldExpression><![CDATA["3." + $V{variable1} +"." + $V{group1_COUNT}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="358" uuid="20dfd299-90f8-48b1-80d2-fdcfbb6fa1a4">
+						<jr:tableFooter style="table_TH" height="0" rowSpan="1"/>
+						<jr:groupHeader groupName="group1">
+							<jr:cell height="15" rowSpan="1">
+								<textField>
+									<reportElement x="0" y="0" width="358" height="15" uuid="c6fc43fe-04f0-4365-9729-edfcdd80889d"/>
+									<textElement>
+										<font size="11" isBold="true"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$F{tipoDetalle}.valor]]></textFieldExpression>
+								</textField>
+							</jr:cell>
+						</jr:groupHeader>
+						<jr:groupFooter groupName="group1">
+							<jr:cell height="25" rowSpan="1">
+								<textField>
+									<reportElement x="0" y="0" width="358" height="25" uuid="40227bad-814c-438d-90f3-ec21923ad909"/>
+									<textElement markup="none">
+										<font size="11" isBold="true"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$F{tipoDetalle}.orden == 1? "VEA = VE * CAL" :(
+$F{tipoDetalle}.orden == 2? "VAS = (PMz * SV) / PS" : (
+$F{tipoDetalle}.orden == 3? "VAIS = VAS / FA" :
+$F{tipoDetalle}.orden == 4? "FIE = ATF" : "FIIS = AFP"))]]></textFieldExpression>
+								</textField>
+							</jr:cell>
+						</jr:groupFooter>
+						<jr:detailCell height="15" rowSpan="1">
+							<textField>
+								<reportElement x="0" y="0" width="358" height="15" uuid="09bd2b24-5044-4e57-b338-0f1122ab5934"/>
+								<textFieldExpression><![CDATA[$F{nombreDetalle}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="90" uuid="e87b3316-09d5-4e52-b7d3-624e17a7efba">
+						<jr:tableFooter style="table_TH" height="0" rowSpan="1"/>
+						<jr:groupHeader groupName="group1">
+							<jr:cell height="15" rowSpan="1">
+								<box>
+									<topPen lineColor="#FFFFFF"/>
+									<leftPen lineColor="#FFFFFF"/>
+									<bottomPen lineColor="#FFFFFF"/>
+									<rightPen lineColor="#FFFFFF"/>
+								</box>
+								<textField>
+									<reportElement x="0" y="0" width="90" height="15" uuid="2c4ac792-dbaf-4dbe-8f0e-69d21849a021"/>
+									<textElement>
+										<font size="11" isBold="true"/>
+									</textElement>
+									<textFieldExpression><![CDATA["Valor/Caract"]]></textFieldExpression>
+								</textField>
+							</jr:cell>
+						</jr:groupHeader>
+						<jr:detailCell height="15" rowSpan="1">
+							<textField isBlankWhenNull="true">
+								<reportElement x="0" y="0" width="90" height="15" uuid="5c5a9ee4-8552-4503-b3f1-496ad606165d"/>
+								<textFieldExpression><![CDATA[$F{catalogoAdicional}.valor]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="90" uuid="00bac52b-ba0e-4ab9-aa81-977a7581c063">
+						<jr:tableFooter style="table_TH" height="0" rowSpan="1"/>
+						<jr:groupHeader groupName="group1">
+							<jr:cell height="15" rowSpan="1">
+								<textField>
+									<reportElement x="0" y="0" width="90" height="15" uuid="d7351f9b-642d-471b-b10f-2f1c29095939"/>
+									<textElement>
+										<font size="11" isBold="true"/>
+									</textElement>
+									<textFieldExpression><![CDATA["Coef. Afect."]]></textFieldExpression>
+								</textField>
+							</jr:cell>
+						</jr:groupHeader>
+						<jr:groupFooter groupName="group1">
+							<jr:cell height="25" rowSpan="1">
+								<textField>
+									<reportElement x="0" y="0" width="90" height="25" uuid="ac1946cb-effd-4585-9e33-49bb77dca33c"/>
+									<textElement>
+										<font size="12" isBold="true"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$F{valorAfectado}]]></textFieldExpression>
+								</textField>
+							</jr:cell>
+						</jr:groupFooter>
+						<jr:detailCell height="15" rowSpan="1">
+							<textField isBlankWhenNull="true">
+								<reportElement x="0" y="0" width="90" height="15" uuid="2e469527-4c6f-4d2f-b028-b66018638f3a"/>
+								<textFieldExpression><![CDATA[$F{valorCaract}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+				</jr:table>
+			</componentElement>
+			<staticText>
+				<reportElement style="timeBold" x="0" y="78" width="572" height="17" backcolor="#C0C0C0" uuid="71b25033-96a3-4b59-b912-8509dfd39ab6"/>
+				<box>
+					<topPen lineWidth="0.75"/>
+					<leftPen lineWidth="0.75"/>
+					<bottomPen lineWidth="0.75"/>
+					<rightPen lineWidth="0.75"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[3.- CALCULO PARA LA DETERMINACION DE VALORES Y AREAS]]></text>
+			</staticText>
+			<frame>
+				<reportElement positionType="Float" x="0" y="149" width="572" height="102" uuid="a7103fd1-846e-413a-bf33-d85f0fadeae3"/>
+				<box>
+					<pen lineWidth="1.25"/>
+					<topPen lineWidth="0.75"/>
+					<leftPen lineWidth="0.75"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.75"/>
+				</box>
+				<staticText>
+					<reportElement style="timeBold" x="0" y="0" width="570" height="17" backcolor="#C0C0C0" uuid="d1ce45c5-c32f-4b46-b11e-9300c7481611"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Times New Roman" size="12" isBold="true"/>
+					</textElement>
+					<text><![CDATA[4.-CALCULO PARA LA ACTUALIZACION DEL VALOR INDIVIDUAL DEL TERRENO]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="timeBold" x="42" y="19" width="290" height="32" uuid="b4920553-e390-4e40-b92d-3a7ecf43960f"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Times New Roman" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[DESCRIPCION]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="timeBold" x="492" y="19" width="80" height="32" uuid="77d3ca57-dceb-4e23-96e1-b15a1825c028"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Times New Roman" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[VALOR TERRENO]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="timeBold" x="412" y="19" width="80" height="32" uuid="70a2f69d-fa3c-479d-9a56-240f3f70e898"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Times New Roman" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[VALOR /M2 ACTUALIZADO]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="timeBold" x="332" y="19" width="80" height="32" uuid="26728725-6508-46cd-a186-140799609567"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Times New Roman" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[AREA(m2)]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="timeBold" positionType="Float" x="0" y="66" width="332" height="18" backcolor="#C0C0C0" uuid="3fa84a77-bf47-497d-8620-c2591fa74364"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font fontName="Times New Roman" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[SUMAN TOTALES]]></text>
+				</staticText>
+				<textField pattern="###0.00" isBlankWhenNull="true">
+					<reportElement positionType="Float" x="332" y="66" width="80" height="18" backcolor="#C0C0C0" uuid="c2efd756-ad8a-4d05-a8f8-a25536e745aa"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textFieldExpression><![CDATA[$F{resumenAreaTotal}]]></textFieldExpression>
+				</textField>
+				<textField isBlankWhenNull="true">
+					<reportElement positionType="Float" x="412" y="66" width="80" height="18" backcolor="#C0C0C0" uuid="c3b52a2b-8f27-4da2-b903-1a26f2baf1ff"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+				</textField>
+				<textField pattern="¤ #,##0.00" isBlankWhenNull="true">
+					<reportElement positionType="Float" x="492" y="66" width="80" height="18" backcolor="#C0C0C0" uuid="1b13f51c-4053-41cb-9566-3b8657edd89e"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textFieldExpression><![CDATA[$F{resumenAvaluoTotal}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement style="timeBold" positionType="Float" x="0" y="84" width="492" height="18" backcolor="#C0C0C0" uuid="f431af52-bd28-4ac7-b884-940ff99763c2"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement textAlignment="Center">
+						<font fontName="Times New Roman" size="10" isBold="true"/>
+					</textElement>
+					<text><![CDATA[VALOR M2 DEL TERRENO ACTUALIZADO]]></text>
+				</staticText>
+				<textField pattern="¤ #,##0.00" isBlankWhenNull="true">
+					<reportElement positionType="Float" x="492" y="84" width="80" height="18" backcolor="#C0C0C0" uuid="9e3b0fa7-3a67-4b69-b7d6-98077af75e4a"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textFieldExpression><![CDATA[$F{resumenValorTerrenoAct}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement style="timeBold" x="0" y="19" width="42" height="32" uuid="d33e518e-599b-4a34-8938-cdc1896bc5f7"/>
+					<box>
+						<topPen lineWidth="0.75"/>
+						<leftPen lineWidth="0.75"/>
+						<bottomPen lineWidth="0.75"/>
+						<rightPen lineWidth="0.75"/>
+					</box>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font fontName="Times New Roman" size="12" isBold="true"/>
+					</textElement>
+					<text><![CDATA[]]></text>
+				</staticText>
+				<componentElement>
+					<reportElement positionType="Float" x="0" y="51" width="572" height="15" uuid="79899f1a-741c-4d70-81dd-160b39385619"/>
+					<jr:list xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd" printOrder="Vertical">
+						<datasetRun subDataset="terrenoResumen" uuid="42546b5e-91ab-46ad-96c1-7fff233ee47e">
+							<dataSourceExpression><![CDATA[new net.sf.jasperreports.engine.data.JRBeanCollectionDataSource($F{detallesValorIndividual})]]></dataSourceExpression>
+						</datasetRun>
+						<jr:listContents height="15" width="572">
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement stretchType="RelativeToBandHeight" isPrintRepeatedValues="false" x="42" y="0" width="290" height="15" isRemoveLineWhenBlank="true" uuid="696d2f01-d3f7-4c08-947c-fed865a6b382"/>
+								<box>
+									<topPen lineWidth="0.75"/>
+									<leftPen lineWidth="0.75"/>
+									<bottomPen lineWidth="0.75"/>
+									<rightPen lineWidth="0.75"/>
+								</box>
+								<textFieldExpression><![CDATA[$F{nombreDetalle}]]></textFieldExpression>
+							</textField>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement stretchType="RelativeToBandHeight" isPrintRepeatedValues="false" x="0" y="0" width="42" height="15" isRemoveLineWhenBlank="true" uuid="501fdf09-0715-4bec-9410-a6835d41509e"/>
+								<box>
+									<topPen lineWidth="0.75"/>
+									<leftPen lineWidth="0.75"/>
+									<bottomPen lineWidth="0.75"/>
+									<rightPen lineWidth="0.75"/>
+								</box>
+								<textFieldExpression><![CDATA["4." + $V{group1_COUNT}]]></textFieldExpression>
+							</textField>
+							<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+								<reportElement stretchType="RelativeToBandHeight" isPrintRepeatedValues="false" x="332" y="0" width="80" height="15" isRemoveLineWhenBlank="true" uuid="2fe79d39-8b2d-486d-a111-cee1e133435d"/>
+								<box>
+									<topPen lineWidth="0.75"/>
+									<leftPen lineWidth="0.75"/>
+									<bottomPen lineWidth="0.75"/>
+									<rightPen lineWidth="0.75"/>
+								</box>
+								<textElement textAlignment="Right"/>
+								<textFieldExpression><![CDATA[$F{area}]]></textFieldExpression>
+							</textField>
+							<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="true">
+								<reportElement stretchType="RelativeToBandHeight" isPrintRepeatedValues="false" x="412" y="0" width="80" height="15" isRemoveLineWhenBlank="true" uuid="23317ad0-955e-4522-82e9-49f012b90153"/>
+								<box>
+									<topPen lineWidth="0.75"/>
+									<leftPen lineWidth="0.75"/>
+									<bottomPen lineWidth="0.75"/>
+									<rightPen lineWidth="0.75"/>
+								</box>
+								<textElement textAlignment="Right"/>
+								<textFieldExpression><![CDATA[$F{valorCaract}]]></textFieldExpression>
+							</textField>
+							<textField isStretchWithOverflow="true" pattern="###0.00;-###0.00" isBlankWhenNull="true">
+								<reportElement stretchType="RelativeToBandHeight" isPrintRepeatedValues="false" x="492" y="0" width="80" height="15" isRemoveLineWhenBlank="true" uuid="3c7ef68f-2e2f-4a9e-bfa7-15374e1c629a"/>
+								<box>
+									<topPen lineWidth="0.75"/>
+									<leftPen lineWidth="0.75"/>
+									<bottomPen lineWidth="0.75"/>
+									<rightPen lineWidth="0.75"/>
+								</box>
+								<textElement textAlignment="Right"/>
+								<textFieldExpression><![CDATA[$F{valorAfectado}]]></textFieldExpression>
+							</textField>
+						</jr:listContents>
+					</jr:list>
+				</componentElement>
+			</frame>
+		</band>
+		<band height="92" splitType="Prevent">
+			<componentElement>
+				<reportElement key="table" style="table" positionType="Float" x="0" y="44" width="572" height="43" uuid="5474fde0-9ee4-4e88-afa8-856925804170"/>
+				<jr:table xmlns:jr="http://jasperreports.sourceforge.net/jasperreports/components" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports/components http://jasperreports.sourceforge.net/xsd/components.xsd">
+					<datasetRun subDataset="obraCilt" uuid="09c11d2e-cbed-44cf-b056-f49c26667a67">
+						<dataSourceExpression><![CDATA[new net.sf.jasperreports.engine.data.JRBeanCollectionDataSource($F{detallesObrCul})]]></dataSourceExpression>
+					</datasetRun>
+					<jr:column width="35" uuid="c34087b8-dc9f-4a50-9958-165b66d3f039">
+						<jr:tableFooter style="table_TH" height="0" rowSpan="1"/>
+						<jr:groupFooter groupName="group1">
+							<jr:cell height="20" rowSpan="1">
+								<staticText>
+									<reportElement x="0" y="0" width="35" height="20" uuid="0ab1f8f4-5347-4461-a05a-48ea2f50cd80"/>
+									<box>
+										<topPen lineWidth="0.25"/>
+										<bottomPen lineWidth="0.75"/>
+									</box>
+									<text><![CDATA[]]></text>
+								</staticText>
+							</jr:cell>
+						</jr:groupFooter>
+						<jr:detailCell height="15" rowSpan="1">
+							<textField>
+								<reportElement x="0" y="0" width="35" height="15" uuid="aaa57f33-4863-4d2d-b122-aa6d05370ada"/>
+								<box>
+									<topPen lineWidth="0.25"/>
+									<leftPen lineWidth="0.25"/>
+									<bottomPen lineWidth="0.25"/>
+									<rightPen lineWidth="0.25"/>
+								</box>
+								<textElement>
+									<paragraph leftIndent="2"/>
+								</textElement>
+								<textFieldExpression><![CDATA["5." + $V{group1_COUNT}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="236" uuid="042120b7-9904-4eb9-bf1b-ec6c81b49d81">
+						<jr:tableFooter style="table_TH" height="0" rowSpan="1"/>
+						<jr:groupHeader groupName="group1">
+							<jr:cell height="21" rowSpan="1">
+								<textField>
+									<reportElement x="0" y="0" width="236" height="21" uuid="d8bea795-3f1c-4c74-b70b-d2eafb5d59ad"/>
+									<textElement>
+										<font size="12" isBold="true"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$F{tipoDetalle}.valor]]></textFieldExpression>
+								</textField>
+							</jr:cell>
+						</jr:groupHeader>
+						<jr:groupFooter groupName="group1">
+							<jr:cell height="20" rowSpan="1">
+								<textField>
+									<reportElement x="0" y="0" width="236" height="20" uuid="8717e148-9eaf-47cc-82cb-b5754a55be48"/>
+									<box>
+										<topPen lineWidth="0.25"/>
+										<bottomPen lineWidth="0.75"/>
+									</box>
+									<textElement markup="none">
+										<font size="11" isBold="true"/>
+									</textElement>
+									<textFieldExpression><![CDATA["SUMAN TOTALES: "]]></textFieldExpression>
+								</textField>
+							</jr:cell>
+						</jr:groupFooter>
+						<jr:columnHeader height="15" rowSpan="1">
+							<textField>
+								<reportElement x="0" y="0" width="236" height="15" uuid="502231e0-2008-48e1-8147-3d60e5737d5f"/>
+								<textElement>
+									<font isBold="true"/>
+								</textElement>
+								<textFieldExpression><![CDATA["DESCRIPCIÓN"]]></textFieldExpression>
+							</textField>
+						</jr:columnHeader>
+						<jr:detailCell height="15" rowSpan="1">
+							<textField>
+								<reportElement x="0" y="0" width="236" height="15" uuid="2197aff9-fbd0-40d1-abcf-59f78979650c"/>
+								<box>
+									<topPen lineWidth="0.25"/>
+									<leftPen lineWidth="0.25"/>
+									<bottomPen lineWidth="0.25"/>
+									<rightPen lineWidth="0.25"/>
+								</box>
+								<textElement>
+									<paragraph leftIndent="2"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{nombreDetalle}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="43" uuid="ce8fbf01-9ad3-499f-ba69-2d9371f70418">
+						<jr:tableFooter style="table_TH" height="0" rowSpan="1"/>
+						<jr:groupHeader groupName="group1">
+							<jr:cell height="21" rowSpan="1">
+								<box>
+									<topPen lineColor="#FFFFFF"/>
+									<leftPen lineColor="#FFFFFF"/>
+									<bottomPen lineColor="#FFFFFF"/>
+									<rightPen lineColor="#FFFFFF"/>
+								</box>
+							</jr:cell>
+						</jr:groupHeader>
+						<jr:groupFooter groupName="group1">
+							<jr:cell height="20" rowSpan="1">
+								<staticText>
+									<reportElement x="0" y="0" width="43" height="20" uuid="99719a99-d967-4d4c-97e9-ab712155e509"/>
+									<box>
+										<topPen lineWidth="0.25"/>
+										<bottomPen lineWidth="0.75"/>
+									</box>
+									<text><![CDATA[]]></text>
+								</staticText>
+							</jr:cell>
+						</jr:groupFooter>
+						<jr:columnHeader height="15" rowSpan="1">
+							<textField>
+								<reportElement x="0" y="0" width="43" height="15" uuid="88fa5276-cc96-4c25-bc93-d8028d3ef801"/>
+								<textElement>
+									<font isBold="true"/>
+								</textElement>
+								<textFieldExpression><![CDATA["Long ("]]></textFieldExpression>
+							</textField>
+						</jr:columnHeader>
+						<jr:detailCell height="15" rowSpan="1">
+							<textField pattern="###0.00" isBlankWhenNull="true">
+								<reportElement x="0" y="0" width="43" height="15" uuid="e1c10f23-115f-43b7-8c0d-10a5e46e6552"/>
+								<box>
+									<topPen lineWidth="0.25"/>
+									<leftPen lineWidth="0.25"/>
+									<bottomPen lineWidth="0.25"/>
+									<rightPen lineWidth="0.25"/>
+								</box>
+								<textElement textAlignment="Right" verticalAlignment="Bottom">
+									<paragraph leftIndent="2" rightIndent="2"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{valorCoeficienteAfec}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="49" uuid="35129e30-b5ef-4075-92fd-95cdd7c4610c">
+						<jr:tableFooter style="table_TH" height="0" rowSpan="1"/>
+						<jr:groupHeader groupName="group1">
+							<jr:cell height="21" rowSpan="1"/>
+						</jr:groupHeader>
+						<jr:groupFooter groupName="group1">
+							<jr:cell height="20" rowSpan="1">
+								<staticText>
+									<reportElement x="0" y="0" width="49" height="20" uuid="3b078716-2011-4b18-b163-5db26f18fa27"/>
+									<box>
+										<topPen lineWidth="0.25"/>
+										<bottomPen lineWidth="0.75"/>
+									</box>
+									<text><![CDATA[]]></text>
+								</staticText>
+							</jr:cell>
+						</jr:groupFooter>
+						<jr:columnHeader height="15" rowSpan="1">
+							<textField>
+								<reportElement x="0" y="0" width="49" height="15" uuid="d1a4db60-d4d3-4450-bf5d-69c15f6a17de"/>
+								<textElement>
+									<font isBold="true"/>
+								</textElement>
+								<textFieldExpression><![CDATA["Altura"]]></textFieldExpression>
+							</textField>
+						</jr:columnHeader>
+						<jr:detailCell height="15" rowSpan="1">
+							<textField pattern="###0.00" isBlankWhenNull="true">
+								<reportElement x="0" y="0" width="49" height="15" uuid="0f72a3c5-cef1-4096-8ab9-ef9c02c49789"/>
+								<box>
+									<topPen lineWidth="0.25"/>
+									<leftPen lineWidth="0.25"/>
+									<bottomPen lineWidth="0.25"/>
+									<rightPen lineWidth="0.25"/>
+								</box>
+								<textElement textAlignment="Right" verticalAlignment="Bottom">
+									<paragraph leftIndent="2" rightIndent="2"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{valorAfectado}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="64" uuid="43f1167a-72a3-450b-93e0-8b471a7fb848">
+						<jr:groupHeader groupName="group1">
+							<jr:cell height="21" rowSpan="1"/>
+						</jr:groupHeader>
+						<jr:groupFooter groupName="group1">
+							<jr:cell height="20" rowSpan="1">
+								<staticText>
+									<reportElement x="0" y="0" width="64" height="20" uuid="f57ca28b-6dbc-4fe9-bf5a-31be9963ca25"/>
+									<box>
+										<topPen lineWidth="0.25"/>
+										<bottomPen lineWidth="0.75"/>
+									</box>
+									<text><![CDATA[]]></text>
+								</staticText>
+							</jr:cell>
+						</jr:groupFooter>
+						<jr:columnHeader height="15" rowSpan="1">
+							<staticText>
+								<reportElement x="0" y="0" width="63" height="15" uuid="149381dc-6cb1-4cc9-be29-2bbd57752c57"/>
+								<text><![CDATA[Área]]></text>
+							</staticText>
+						</jr:columnHeader>
+						<jr:detailCell height="15" rowSpan="1">
+							<textField pattern="###0.00" isBlankWhenNull="true">
+								<reportElement x="0" y="0" width="64" height="15" uuid="565d6eda-572a-4b4c-a9f5-0acdffb3526a"/>
+								<box>
+									<topPen lineWidth="0.25"/>
+									<leftPen lineWidth="0.25"/>
+									<bottomPen lineWidth="0.25"/>
+									<rightPen lineWidth="0.25"/>
+								</box>
+								<textElement textAlignment="Right" verticalAlignment="Bottom">
+									<paragraph leftIndent="2" rightIndent="2"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{area}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="65" uuid="a46d4f19-eb1a-401f-b543-9df2016ef7e2">
+						<jr:groupHeader groupName="group1">
+							<jr:cell height="21" rowSpan="1"/>
+						</jr:groupHeader>
+						<jr:groupFooter groupName="group1">
+							<jr:cell height="20" rowSpan="1">
+								<staticText>
+									<reportElement x="0" y="0" width="64" height="20" uuid="d63c43ae-5dfe-47a2-863c-0738fc65c9ef"/>
+									<box>
+										<topPen lineWidth="0.25"/>
+										<bottomPen lineWidth="0.75"/>
+									</box>
+									<text><![CDATA[]]></text>
+								</staticText>
+							</jr:cell>
+						</jr:groupFooter>
+						<jr:columnHeader height="15" rowSpan="1">
+							<staticText>
+								<reportElement x="0" y="0" width="64" height="15" uuid="b6016bd3-e6b1-49b6-a05c-d4087bad540d"/>
+								<text><![CDATA[Depreciación]]></text>
+							</staticText>
+						</jr:columnHeader>
+						<jr:detailCell height="15" rowSpan="1">
+							<textField pattern="###0.00" isBlankWhenNull="true">
+								<reportElement x="0" y="0" width="65" height="15" uuid="d27e5334-41c2-4ec9-9e0d-b2055b3fc342"/>
+								<box>
+									<topPen lineWidth="0.25"/>
+									<leftPen lineWidth="0.25"/>
+									<bottomPen lineWidth="0.25"/>
+									<rightPen lineWidth="0.25"/>
+								</box>
+								<textElement textAlignment="Right" verticalAlignment="Bottom">
+									<paragraph leftIndent="2" rightIndent="2"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{valorDepreciacion}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+					<jr:column width="79" uuid="f1b26e3d-ac00-4fdc-8b7e-a4007a6046c6">
+						<jr:groupHeader groupName="group1">
+							<jr:cell height="21" rowSpan="1"/>
+						</jr:groupHeader>
+						<jr:groupFooter groupName="group1">
+							<jr:cell height="20" rowSpan="1">
+								<textField pattern="###0.00">
+									<reportElement x="0" y="0" width="79" height="20" uuid="6ccc9286-25e2-4f36-9f9b-3259f5d45b24"/>
+									<box>
+										<topPen lineWidth="0.25"/>
+										<leftPen lineWidth="0.25"/>
+										<bottomPen lineWidth="0.75"/>
+									</box>
+									<textElement textAlignment="Right" verticalAlignment="Middle">
+										<font isBold="true"/>
+									</textElement>
+									<textFieldExpression><![CDATA[$V{total_1}]]></textFieldExpression>
+								</textField>
+							</jr:cell>
+						</jr:groupFooter>
+						<jr:columnHeader height="15" rowSpan="1">
+							<staticText>
+								<reportElement x="0" y="0" width="79" height="15" uuid="c0528f1e-abdc-4fd0-a427-94aea3ea4746"/>
+								<text><![CDATA[Valor]]></text>
+							</staticText>
+						</jr:columnHeader>
+						<jr:detailCell height="15" rowSpan="1">
+							<textField pattern="###0.00">
+								<reportElement x="0" y="0" width="79" height="15" uuid="e7f752d4-9eb7-4cee-a2a9-e0899bc202d1"/>
+								<box>
+									<topPen lineWidth="0.25"/>
+									<leftPen lineWidth="0.25"/>
+									<bottomPen lineWidth="0.25"/>
+									<rightPen lineWidth="0.25"/>
+								</box>
+								<textElement textAlignment="Right" verticalAlignment="Bottom">
+									<paragraph leftIndent="2" rightIndent="2"/>
+								</textElement>
+								<textFieldExpression><![CDATA[$F{valorCaract}]]></textFieldExpression>
+							</textField>
+						</jr:detailCell>
+					</jr:column>
+				</jr:table>
+			</componentElement>
+			<staticText>
+				<reportElement style="timeBold" positionType="Float" x="0" y="26" width="572" height="17" backcolor="#C0C0C0" uuid="c7b22bb3-441c-4e6c-a962-752e02c7977a">
+					<printWhenExpression><![CDATA[$F{detallesObrCul} != null && $F{detallesObrCul}.size() > 0]]></printWhenExpression>
+				</reportElement>
+				<box>
+					<topPen lineWidth="0.75"/>
+					<leftPen lineWidth="0.75"/>
+					<bottomPen lineWidth="0.75"/>
+					<rightPen lineWidth="0.75"/>
+				</box>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[5.- CALCULO DE VALOR DE OBRAS E INVERSIONES ADICIONALES ]]></text>
+			</staticText>
+		</band>
+	</detail>
+	<summary>
+		<band height="271" splitType="Stretch">
+			<staticText>
+				<reportElement style="timeBold" x="2" y="12" width="267" height="19" uuid="dcf70b26-d25a-4b4e-bb3a-87a5162a9dfb"/>
+				<textElement>
+					<font fontName="Times New Roman" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ FECHA DE REVISIÓN Y ELEBORACIÓN DEL INFORME ]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="timeBold" x="409" y="12" width="69" height="19" uuid="ce0cee70-21dc-48e0-94e9-0387d9c4155d"/>
+				<textElement textAlignment="Center">
+					<font fontName="Times New Roman" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[TRAMITE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="timeBold" x="2" y="147" width="210" height="19" uuid="925ae8c1-3c44-488f-aaf6-7551524a529b"/>
+				<textElement>
+					<font fontName="Times New Roman" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ANALISTA DE AVALÚOS Y CATASTROS]]></text>
+			</staticText>
+			<staticText>
+				<reportElement style="timeBold" x="0" y="34" width="85" height="19" uuid="8348afe3-4634-42c8-be7c-1c05e277918f"/>
+				<textElement>
+					<font fontName="Times New Roman" size="12" isBold="true"/>
+				</textElement>
+				<text><![CDATA[Elaborado por:]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="480" y="12" width="94" height="19" uuid="aea790b3-3ec8-4f6f-94ad-4f481c3472f2"/>
+				<box>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="1.0" lineStyle="Dotted"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="87" y="34" width="125" height="19" uuid="acdf55c3-0dbe-4528-bc12-a698f585cdf0"/>
+				<box>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="1.0" lineStyle="Dotted"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{usuarioCreacion}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement x="4" y="128" width="208" height="19" uuid="e9fc78b8-2b53-4b7f-95d3-d2067af77b53"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{nombreUsuario}]]></textFieldExpression>
+			</textField>
+			<textField pattern="dd/MM/yyyy HH.mm.ss" isBlankWhenNull="true">
+				<reportElement x="269" y="12" width="140" height="19" uuid="64e001c9-8a2d-4406-93c2-6042c1545698"/>
+				<box>
+					<topPen lineWidth="0.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="1.0" lineStyle="Dotted"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{fechaCreacion}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement style="timeBold" x="302" y="147" width="210" height="19" uuid="513e248f-9e3a-479b-abb8-c1690e53a171"/>
+				<textElement>
+					<font fontName="Times New Roman" size="10" isBold="true"/>
+				</textElement>
+				<text><![CDATA[ANALISTA DE AVALÚOS Y CATASTROS]]></text>
+			</staticText>
+			<textField isBlankWhenNull="true">
+				<reportElement x="304" y="128" width="208" height="19" uuid="782ba3ca-0c1f-4d31-b92d-c85312db5f80"/>
+				<box>
+					<pen lineWidth="1.0"/>
+					<topPen lineWidth="1.0"/>
+					<leftPen lineWidth="0.0"/>
+					<bottomPen lineWidth="0.0"/>
+					<rightPen lineWidth="0.0"/>
+				</box>
+				<textFieldExpression><![CDATA[$F{nombreRevisor}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
+</jasperReport>

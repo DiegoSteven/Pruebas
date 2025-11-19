@@ -1,0 +1,244 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="primefaces"
+                xmlns:dlg="jakarta.faces.composite/dialog"
+                xmlns:comp="jakarta.faces.composite/comp">
+    <head>
+        <ui:define name="title">Proceso #{crearFlowSubproceso.ht.tipoTramiteNombre}</ui:define>
+        <ui:param name="tittle" value="Proceso #{crearFlowSubproceso.ht.tipoTramiteNombre}"/>
+    </head>
+    <ui:define name="content">
+        <comp:titleTaskVentanilla task="#{updateDataFlowSubproceso.taskDataByTaskID}"
+                                  tramite="#{updateDataFlowSubproceso.ht}"
+                                  subproceso="Creación de predio"/>
+
+        <h:panelGroup layout="block" class="Wid100 Responsive100">
+            <h:form id="registroPHForm" prependId="false">
+                <div class="ContainerIndent">
+                    <div class="ui-g">
+                        <div class="ui-g-6">
+                            <br/>
+
+                            <p:panel style="margin-bottom: 15px; font-size: 15px; text-align: center;"
+                                     header="Manzana del nuevo predio" rendered="#{crearFlowSubproceso.edicionGrafica}">
+                                <h:panelGrid columns="6">
+                                    <h:panelGroup layout="block">
+                                        <p:outputLabel value="Provincia" class="DispBlock Wid100"
+                                                       style="padding-top: 5px"/>
+                                        <p:inputText id="cod-provincia" readonly="true" class="Wid60" maxlength="2"
+                                                     value="#{crearFlowSubproceso.manzanaModel.codProvincia}"
+                                                     style="text-align: center;"/>
+                                    </h:panelGroup>
+                                    <h:panelGroup layout="block">
+                                        <p:outputLabel value="Cantón" class="DispBlock Wid100"
+                                                       style="padding-top: 5px"/>
+                                        <p:inputText id="cod-canton" readonly="true" class="Wid60" maxlength="2"
+                                                     value="#{crearFlowSubproceso.manzanaModel.codCanton}"
+                                                     style="text-align: center;" type="number"/>
+                                    </h:panelGroup>
+                                    <h:panelGroup layout="block">
+                                        <p:outputLabel value="Parroquia" class="DispBlock Wid100"
+                                                       style="padding-top: 5px"/>
+                                        <p:inputNumber id="cod-parroquia" class="Wid60" maxlength="2"
+                                                       value="#{crearFlowSubproceso.manzanaModel.codParroquia}"
+                                                       minValue="0">
+                                            <p:ajax event="change" process="@this" update="@this"/>
+                                        </p:inputNumber>
+                                    </h:panelGroup>
+                                    <h:panelGroup layout="block">
+                                        <p:outputLabel value="Zona" class="DispBlock Wid100" style="padding-top: 5px"/>
+                                        <p:inputNumber id="cod-zona" class="Wid60" maxlength="2"
+                                                       value="#{crearFlowSubproceso.manzanaModel.codZona}"
+                                                       minValue="0">
+                                            <p:ajax event="change" process="@this" update="@this"/>
+                                        </p:inputNumber>
+                                    </h:panelGroup>
+                                    <h:panelGroup layout="block">
+                                        <p:outputLabel value="Sector" class="DispBlock Wid100"
+                                                       style="padding-top: 5px"/>
+                                        <p:inputNumber id="cod-sector" rclass="Wid60" maxlength="2"
+                                                     value="#{crearFlowSubproceso.manzanaModel.codSector}"
+                                                     style="text-align: center;" minValue="0">
+                                            <p:ajax event="change" process="@this" update="@this"/>
+                                        </p:inputNumber>
+                                    </h:panelGroup>
+                                    <h:panelGroup layout="block">
+                                        <p:outputLabel value="Manzana" class="DispBlock Wid100"
+                                                       style="padding-top: 5px"/>
+                                        <p:inputNumber id="cod-manzana" maxlength="3"
+                                                       value="#{crearFlowSubproceso.manzanaModel.codManzana}"
+                                                       minValue="0">
+                                            <p:ajax event="change" process="@this" update="@this"/>
+                                        </p:inputNumber>
+                                    </h:panelGroup>
+                                </h:panelGrid>
+                            </p:panel>
+                            <br/>
+
+                            <p:panel header="Detalle del predio a editar" style="margin-bottom:20px"
+                                     rendered="#{!crearFlowSubproceso.edicionGrafica}">
+                                <p:dataTable var="p" value="#{crearFlowSubproceso.predio}" rows="10"
+                                             emptyMessage="No existen predios.">
+                                    <p:column style="width:12px">
+                                        <p:rowToggler/>
+                                    </p:column>
+                                    <p:column headerText="#PREDIO" style="text-align: center; width: 10%;">
+                                        <p:outputLabel value="#{p.numPredio}"/>
+                                    </p:column>
+                                    <p:column headerText="PARR." style="text-align: center; width: 3%">
+                                        <p:outputLabel value="#{p.parroquia}"/>
+                                    </p:column>
+                                    <p:column headerText="ZONA" style="text-align: center; width: 3%">
+                                        <p:outputLabel value="#{p.zona}"/>
+                                    </p:column>
+                                    <p:column headerText="SECT." style="text-align: center; width:3%">
+                                        <p:outputLabel value="#{p.sector}"/>
+                                    </p:column>
+                                    <p:column headerText="MZ." style="text-align: center; width: 3%">
+                                        <p:outputLabel value="#{p.mz}"/>
+                                    </p:column>
+                                    <p:column headerText="LOTE" style="text-align: center; width: 3%">
+                                        <p:outputLabel value="#{p.solar}"/>
+                                    </p:column>
+                                    <p:column headerText="BLOQ." style="text-align: center; width: 3%">
+                                        <p:outputLabel value="#{p.bloque}"/>
+                                    </p:column>
+                                    <p:column headerText="PISO" style="text-align: center; width: 3%">
+                                        <p:outputLabel value="#{p.piso}"/>
+                                    </p:column>
+                                    <p:column headerText="UNID." style="text-align: center; width: 3%">
+                                        <p:outputLabel value="#{p.unidad}"/>
+                                    </p:column>
+                                    <p:column headerText="CLAVE CATASTRAL" style="text-align: center;">
+                                        <p:outputLabel id="clva" value="#{p.claveCat}"/>
+                                        <p:tooltip id="clva1" for="clva">
+                                            <p:panel>
+                                                Código catastral: #{p.claveCat} - Codigo anterior 1 #{p.predialant}
+                                                <p:fieldset id="fdsAreas" legend="Área total" toggleable="true"
+                                                            style="color: #000000; background-color: #ffffff;">
+                                                    <p:panelGrid columns="4" layout="grid" style="width: 100%">
+                                                        <p:outputLabel value="Terreno:" style="font-weight: bolder"/>
+                                                        <p:inputNumber id="asolar" value="#{p.areaSolar}"
+                                                                       decimalPlaces="5" readonly="true"/>
+                                                        <p:outputLabel value="Construcción :"
+                                                                       style="font-weight: bolder"/>
+                                                        <p:inputNumber id="asac" value="#{p.areaDeclaradaConst}"
+                                                                       decimalPlaces="5" readonly="true"/>
+                                                    </p:panelGrid>
+                                                </p:fieldset>
+                                                <p:fieldset id="fdsAvaluos" legend="Avalúo" toggleable="true"
+                                                            style="width: 100%">
+                                                    <p:panelGrid id="pgAvaluos" columns="4" layout="grid"
+                                                                 style="width: 100%">
+                                                        <p:outputLabel value="Terreno:" style="font-weight: bolder"/>
+                                                        <p:inputNumber id="avalSolar" value="#{p.avaluoSolar}"
+                                                                       decimalPlaces="2" readonly="true"/>
+                                                        <p:outputLabel value="Construcción:"
+                                                                       style="font-weight: bolder"/>
+                                                        <p:inputNumber value="#{p.avaluoConstruccion}" decimalPlaces="2"
+                                                                       readonly="true"/>
+                                                        <p:outputLabel value="Valor de la propiedad:"
+                                                                       style="font-weight: bolder"/>
+                                                        <p:inputNumber id="avalMunicipal" value="#{p.avaluoMunicipal}"
+                                                                       decimalPlaces="2" readonly="true"/>
+                                                        <p:outputLabel value="Base imponible:"
+                                                                       style="font-weight: bolder"/>
+                                                        <p:inputNumber id="avalBaseImp" value="#{p.baseImponible}"
+                                                                       decimalPlaces="2" readonly="true"/>
+                                                    </p:panelGrid>
+                                                </p:fieldset>
+                                            </p:panel>
+                                        </p:tooltip>
+                                    </p:column>
+                                    <p:column headerText="ÁREA SOLAR" style="text-align: center; width: 10%;">
+                                        <p:outputLabel value="#{p.areaSolar}"/>
+                                    </p:column>
+                                    <p:column style="text-align: center; vertical-align: central; width: 8%;"
+                                              headerText="Acciones">
+                                        <p:commandLink title="Editar informacion alfanumérica"
+                                                       action="#{crearFlowSubproceso.editarPredio(crearFlowSubproceso.predio)}"
+                                                       process="@this">
+                                            <i class="fa fa-edit"
+                                               style="font-size: 1.3em; margin-right: 4px; color: green;"/>
+                                        </p:commandLink>
+                                    </p:column>
+                                </p:dataTable>
+                            </p:panel>
+                        </div>
+                        <div class="ui-g-6">
+                            <p:outputPanel id="observaciones">
+                                <comp:obsListTask obs="#{updateDataFlowSubproceso.observacionesGenerales}"/>
+                            </p:outputPanel>
+                        </div>
+                    </div>
+                    <center>
+                        <p:outputPanel rendered="#{updateDataFlowSubproceso.solicitudServicio.caracteristica ne null}">
+                            <p:outputLabel value="Estado: "
+                                           style="font-size: 18px; font-weight: bolder;"/>
+                            <p:outputLabel value="#{updateDataFlowSubproceso.solicitudServicio.caracteristica}"
+                                           style="font-size: 18px; font-weight: bolder; color: red;"/>
+                            <br/>
+                            <br/>
+                        </p:outputPanel>
+
+                        <p:outputLabel
+                                value="Debe dibujar el predio en el Qgis, ingresando el atributo código ##{crearFlowSubproceso.ht.id} para poder completar la tarea."
+                                rendered="#{crearFlowSubproceso.edicionGrafica}"
+                                style="font-size: 18px; font-weight: bolder;"/>
+
+                        <p:outputLabel
+                                rendered="#{!updateDataFlowSubproceso.renderCompletar and !crearFlowSubproceso.edicionGrafica}"
+                                value="Haga clic en el botón editar para actualizar los datos del predio y así poder continuar."
+                                style="font-size: 18px; font-weight: bolder;"/>
+
+                        <p:outputLabel
+                                rendered="#{updateDataFlowSubproceso.renderCompletar and !crearFlowSubproceso.edicionGrafica}"
+                                value="El predio ha sido actualizado correctamente, puede continuar."
+                                style="font-size: 18px; font-weight: bolder;"/>
+                        <br/>
+                        <br/>
+                        <p:commandButton icon="fa fa-check-circle-o"
+                                         title="Continuar tarea"
+                                         value="Continuar tarea"
+                                         process="@this"
+                                         rendered="#{crearFlowSubproceso.edicionGrafica}"
+                                         oncomplete="PF('obs').show();"
+                                         styleClass="teal-btn"
+                                         update="confirmarEdicion"/>
+
+                        <p:commandButton icon="fa fa-check-circle-o"
+                                         title="Continuar tarea"
+                                         value="Continuar tarea"
+                                         process="@this"
+                                         disabled="#{!crearFlowSubproceso.renderCompletar}"
+                                         rendered="#{!crearFlowSubproceso.edicionGrafica}"
+                                         oncomplete="PF('obs').show();"
+                                         styleClass="teal-btn"/>
+                    </center>
+                    <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" id="confirmarEdicion">
+                        <h:panelGroup layout="block" class="Wid100" rendered="#{crearFlowSubproceso.edicionGrafica}">
+                            <p:outputLabel value="¿Está seguro de completar la edición gráfica?"
+                                           style="display:block; text-align: center; padding-bottom: 5px;"
+                                           styleClass="FontBold"/>
+                            <hr/>
+                            <p:outputLabel value="#{crearFlowSubproceso.mensajeGrafico}"
+                                           style="display:block; text-align: center; padding-bottom: 3px;"/>
+                        </h:panelGroup>
+                        <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes"
+                                         icon="ui-icon-check"/>
+                        <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no"
+                                         icon="ui-icon-close"/>
+                    </p:confirmDialog>
+
+                </div>
+            </h:form>
+            <dlg:observaciones observaciones="#{crearFlowSubproceso.observacion}"
+                               actionButton="#{crearFlowSubproceso.completar()}"
+                               confirm="true"
+                               confirmMessages="¿Está seguro de completar la tarea #{crearFlowSubproceso.taskDataByTaskID.name}?"
+                               titulo="Observaciones de la creación de predio"/>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

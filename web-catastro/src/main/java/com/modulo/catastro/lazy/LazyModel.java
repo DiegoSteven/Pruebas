@@ -69,7 +69,8 @@ public class LazyModel<T extends Object> extends LazyModelWS<T> {
     }
 
     public void addFilter(String field, Object b) {
-        getFilterss().put(field, b);
+        // Delegar en LazyModelWS para construir WhereCondition correctamente
+        super.addFilter(field, b);
     }
 
 

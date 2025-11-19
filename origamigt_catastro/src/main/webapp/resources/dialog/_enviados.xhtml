@@ -1,0 +1,72 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+
+      xmlns:p="primefaces"
+      xmlns:f="jakarta.faces.core">
+    <h:panelGrid columns="2" columnClasses="fifty-percent, fifty-percent">
+        <h:panelGroup>
+            <h3 style="font-weight: bolder; color: black">Bandeja de enviados</h3>
+        </h:panelGroup>
+
+    </h:panelGrid>
+    <p:scrollPanel mode="native" style="width:80vw; height: 65vh; border: none">
+        <p:dataTable id="dtBandejaEnviados" widgetVar="dtBandejaEnviados" var="bandeja" value="#{dlgComunicacionMB.lazy}"
+                     lazy="true" rows="15" paginator="true" paginatorPosition="bottom" filterEvent="enter"
+                     paginatorTemplate="{CurrentPageReport} {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                     rowsPerPageTemplate="15, 25, 35">
+            <p:column headerText="De" width="150" filterBy="#{bandeja.remitente.nombre}" filterMatchMode="contains"
+                      filterStyle="width: 90%">
+                <h:outputText value="#{bandeja.remitente.nombre} #{bandeja.remitente.apellido}"/>
+            </p:column>
+            <p:column headerText="Asunto" width="200" filterBy="#{bandeja.asunto}" filterMatchMode="contains"
+                      filterStyle="width: 90%">
+                <h:outputText value="#{bandeja.asunto}"/>
+            </p:column>
+            <p:column headerText="Fecha Documento" width="60" sortBy="#{bandeja.fechaCreacion}">
+                <h:outputText value="#{bandeja.fechaCreacion}"><f:convertDateTime
+                        pattern="yyyy-MM-dd HH:mm"/></h:outputText>
+            </p:column>
+            <p:column headerText="Nro. Documento" style="text-align: center;" filterMatchMode="contains"
+                      filterBy="#{bandeja.numeroDocumento}" filterStyle="width: 90%" width="150">
+                <h:outputText value="#{bandeja.numeroDocumento}"/>
+            </p:column>
+            <p:column headerText="Acciones" width="70">
+                <div align="center">
+                    <p:commandLink
+                            onstart="actualizarContenidoEditor()"
+                            oncomplete="reiniciarEditor()"
+                            actionListener="#{dlgComunicacionMB.responder(bandeja)}" title="Ver notificación"
+                            process="formDlgComunicacion" update="formDlgComunicacion">
+                        <i class="fa fa-eye" style="font-size: 20px; color: blue;"/>
+                    </p:commandLink>
+                    <p:spacer width="5"/>
+                    <p:commandLink
+                            onstart="actualizarContenidoEditor()"
+                            oncomplete="reiniciarEditor()"
+                            actionListener="#{dlgComunicacionMB.visualizarDocumento(bandeja)}" title="Visualizar documento">
+                        <i class="fa fa-file-pdf-o" style="font-size: 20px; color: #9C27B0;"/>
+                    </p:commandLink>
+                    <p:spacer width="5"/>
+                    <p:commandLink
+                            onstart="actualizarContenidoEditor()"
+                            oncomplete="reiniciarEditor()"
+                            actionListener="#{dlgComunicacionMB.closeNot(bandeja)}" title="Seleccionar documento">
+                        <i class="fa fa-play-circle" style="font-size: 20px; color: #00ad0e;"/>
+                        <p:ajax event="dialogReturn"
+                                oncomplete="window.location.reload();"
+                                update="formDlgComunicacion"/>
+
+                    </p:commandLink>
+                </div>
+            </p:column>
+        </p:dataTable>
+    </p:scrollPanel>
+    <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+        <p:commandButton value="Yes" type="button" styleClass="ui-confirmdialog-yes" icon="pi pi-check"/>
+        <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no" icon="pi pi-times"/>
+    </p:confirmDialog>
+
+</html>

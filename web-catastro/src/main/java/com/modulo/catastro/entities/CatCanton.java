@@ -182,6 +182,17 @@ public class CatCanton implements Serializable {
 //    public void setCatParroquiaCollection(Collection<CatParroquia> catParroquiaCollection) {
 //        this.catParroquiaCollection = catParroquiaCollection;
 //    }
+
+    private java.util.Collection<CatParroquia> catParroquiaCollection;
+
+    public java.util.Collection<CatParroquia> getCatParroquiaCollection() {
+        return catParroquiaCollection;
+    }
+
+    public void setCatParroquiaCollection(java.util.Collection<CatParroquia> catParroquiaCollection) {
+        this.catParroquiaCollection = catParroquiaCollection;
+    }
+
     @Override
     public int hashCode() {
         int hash = 0;

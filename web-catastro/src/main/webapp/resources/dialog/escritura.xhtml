@@ -237,9 +237,7 @@
               modal="true">
 
         <h:form id="frmSubirDocumentos">
-            <h:outputLabel value="#{escrituras.mensajeDoc}"/>
-            <br/>
-            <p:panelGrid columns="8">
+            <p:panelGrid columns="6">
                 <p:fileUpload listener="#{escrituras.handleFileDocumentBySave}"
                               dragDropSupport="false"
                               multiple="false"

@@ -1,0 +1,190 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="primefaces"
+                xmlns:pe="primefaces.extensions"
+                xmlns:f="jakarta.faces.core"
+                xmlns:dlg="jakarta.faces.composite/dialog"
+                xmlns:comp="jakarta.faces.composite/comp">
+
+    <ui:define name="title">Proceso #{integracionParcelariaFlow.ht.tipoTramiteNombre}</ui:define>
+    <ui:param name="tittle" value="Proceso #{integracionParcelariaFlow.ht.tipoTramiteNombre}" />
+
+    <ui:define name="content">
+        <comp:titleTask task="#{integracionParcelariaFlow.taskDataByTaskID}" tramite="#{integracionParcelariaFlow.ht}" />
+        <h:panelGroup layout="block" class="Wid100 Responsive100">
+
+            <h:form id="registroPHForm" prependId="false" >
+                <div class="ContainerIndent">
+                    <div class="ui-g">
+                        <div class="ui-g-5">
+                            <p:fieldset id="pnlPredioMt" style="margin-bottom: 15px;" legend="Datos generales del predio matriz">
+                                <p:panelGrid layout="grid" columns="3" >
+                                    <h:panelGroup layout="block" >
+                                        <p:outputLabel value="Clave Catastral" class="DispBlock Wid100 FontBold"/>
+                                        <p:inputText value="#{integracionParcelariaFlow.predio.claveCat}" readonly="true" style="width: 95% !important;"/>
+                                    </h:panelGroup>
+                                    <h:panelGroup layout="block" >
+                                        <p:outputLabel value="Tipo de Predio" class="DispBlock Wid100 FontBold"/>
+                                        <p:inputText value="URBANO" rendered="#{integracionParcelariaFlow.predio.tipoPredio == 'U'}" readonly="true" style="width: 95% !important;"/>
+                                        <p:inputText value="RURAL" rendered="#{integracionParcelariaFlow.predio.tipoPredio == 'R'}" readonly="true" style="width: 95% !important;"/>
+                                    </h:panelGroup>
+                                    <h:panelGroup layout="block" >
+                                        <p:outputLabel value="Área Grafica Lote" class="DispBlock Wid100 FontBold"/>
+                                        <p:inputText value="#{integracionParcelariaFlow.predio.catPredioS4.areaGraficaLote}" readonly="true" style="width: 95% !important;">
+                                            <f:convertNumber type="currency" currencySymbol="" />
+                                        </p:inputText>
+                                    </h:panelGroup>
+                                </p:panelGrid>
+                            </p:fieldset>
+                        </div>
+                        <div class="ui-g-7">
+                            <p:fieldset legend="PREDIOS ENPROCESO #{integracionParcelariaFlow.ht.tipoTramiteNombre}"  style="margin-bottom:20px" >
+                                <p:dataTable var="pt" value="#{integracionParcelariaFlow.ht.historicoTramiteDetCollection}" rows="10"
+                                             paginator="true" paginatorPosition="bottom" emptyMessage="No existen predios."
+                                             currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}"
+                                             paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+
+                                    <p:column headerText="#PREDIO" style="text-align: center; width: 7%;">
+                                        <p:outputLabel value="#{pt.predio.numPredio}"/>
+                                    </p:column>
+                                    <p:column headerText="PARR." style="text-align: center; width: 7%">
+                                        <p:outputLabel value="#{pt.predio.parroquia}"  />
+                                    </p:column>
+                                    <p:column headerText="ZONA" style="text-align: center; width: 7%">
+                                        <p:outputLabel value="#{pt.predio.zona}"/>
+                                    </p:column>
+                                    <p:column headerText="SECTOR" style="text-align: center; width:7%">
+                                        <p:outputLabel value="#{pt.predio.sector}"/>
+                                    </p:column>
+                                    <p:column headerText="MZ" style="text-align: center; width: 7%">
+                                        <p:outputLabel value="#{pt.predio.mz}"/>
+                                    </p:column>
+                                    <p:column headerText="LOTE" style="text-align: center; width: 7%">
+                                        <p:outputLabel value="#{pt.predio.solar}"/>
+                                    </p:column>
+                                    <p:column headerText="BLOQ." style="text-align: center; width: 7%">
+                                        <p:outputLabel value="#{pt.predio.bloque}"/>
+                                    </p:column>
+                                    <p:column headerText="PISO" style="text-align: center; width: 7%">
+                                        <p:outputLabel value="#{pt.predio.piso}"/>
+                                    </p:column>
+                                    <p:column headerText="UNID." style="text-align: center; width: 7%">
+                                        <p:outputLabel value="#{pt.predio.unidad}"/>
+                                    </p:column>
+                                    <p:column headerText="CLAVE CATASTRAL" style="text-align: center;">
+                                        <p:outputLabel id="clva" value="#{pt.predio.claveCat}"/>
+                                        <p:tooltip id="clva1" for="clva" >
+                                            <p:panel>
+                                                Codigo Catastral: #{pt.predio.claveCat} - Codigo Anterior 1 #{pt.predio.predialant}
+                                                <p:fieldset id="fdsAreas" legend="Área Total" toggleable="true"  style="color: #000000; background-color: #ffffff;">
+                                                    <p:panelGrid columns="4" layout="grid" style="width: 100%">
+                                                        <p:outputLabel value="Terreno :"  style="font-weight: bolder"/>
+                                                        <p:inputNumber id="asolar" value="#{pt.predio.areaSolar}" decimalPlaces="5" readonly="true"/>
+                                                        <p:outputLabel value="Construcción :" style="font-weight: bolder"/>
+                                                        <p:inputNumber id="asac" value="#{pt.predio.areaDeclaradaConst}" decimalPlaces="5" readonly="true"/>
+                                                    </p:panelGrid>
+                                                </p:fieldset>
+                                                <p:fieldset id="fdsAvaluos" legend="Avalúo" toggleable="true" style="width: 100%">
+                                                    <p:panelGrid id="pgAvaluos" columns="4" layout="grid" style="width: 100%">
+                                                        <p:outputLabel value="Terreno :" style="font-weight: bolder"/>
+                                                        <p:inputNumber id="avalSolar" value="#{pt.predio.avaluoSolar}" decimalPlaces="2" readonly="true"/>
+                                                        <p:outputLabel value="Construcción :" style="font-weight: bolder"/>
+                                                        <p:inputNumber value="#{pt.predio.avaluoConstruccion}" decimalPlaces="2"  readonly="true"/>
+                                                        <p:outputLabel value="Valor de la Propiedad :" style="font-weight: bolder"/>
+                                                        <p:inputNumber id="avalMunicipal" value="#{pt.predio.avaluoMunicipal}" decimalPlaces="2" readonly="true"/>
+                                                        <p:outputLabel value="Base Imponible :" style="font-weight: bolder"/>
+                                                        <p:inputNumber id="avalBaseImp" value="#{pt.predio.baseImponible}" decimalPlaces="2" readonly="true"/>
+                                                    </p:panelGrid>
+                                                </p:fieldset>
+                                            </p:panel>
+                                        </p:tooltip>
+                                    </p:column>
+                                </p:dataTable>
+                            </p:fieldset>
+                        </div>
+                    </div>
+                    <p:fieldset legend="Detalle de los predios a Editar"  style="margin-bottom:20px" rendered="#{!integracionParcelariaFlow.edicionGrafica}">
+                        <p:dataTable var="pt" value="#{integracionParcelariaFlow.detallesTramite}" rows="10"
+                                     paginator="true" paginatorPosition="bottom" emptyMessage="No existen predios."
+                                     currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}"
+                                     paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+                            <p:column headerText="#PREDIO" style="text-align: center; width: 8%;">
+                                <p:outputLabel value="#{pt.predio.numPredio}"/>
+                            </p:column>
+                            <p:column headerText="PARROQUIA" style="text-align: center; width: 8%">
+                                <p:outputLabel value="#{pt.predio.parroquia}"  />
+                            </p:column>
+                            <p:column headerText="ZONA" style="text-align: center; width: 8%">
+                                <p:outputLabel value="#{pt.predio.zona}"/>
+                            </p:column>
+                            <p:column headerText="SECTOR" style="text-align: center; width:8%">
+                                <p:outputLabel value="#{pt.predio.sector}"/>
+                            </p:column>
+                            <p:column headerText="MZ" style="text-align: center; width: 8%">
+                                <p:outputLabel value="#{pt.predio.mz}"/>
+                            </p:column>
+                            <p:column headerText="LOTE" style="text-align: center; width: 8%">
+                                <p:outputLabel value="#{pt.predio.solar}"/>
+                            </p:column>
+                            <p:column headerText="BLOQUE" style="text-align: center; width: 7%">
+                                <p:outputLabel value="#{pt.predio.bloque}"/>
+                            </p:column>
+                            <p:column headerText="PISO" style="text-align: center; width: 7%">
+                                <p:outputLabel value="#{pt.predio.piso}"/>
+                            </p:column>
+                            <p:column headerText="UNIDAD" style="text-align: center; width: 7%">
+                                <p:outputLabel value="#{pt.predio.unidad}"/>
+                            </p:column>
+                            <p:column headerText="CLAVE CATASTRAL" style="text-align: center;">
+                                <p:outputLabel value="#{pt.predio.claveCat}"/>
+                            </p:column>
+                            <p:column headerText="ÁREA" style="text-align: center;">
+                                <p:outputLabel value="#{pt.predio.areaSolar}"/>
+                            </p:column>
+                            <p:column style="text-align: center; vertical-align: central; width: 8%" headerText="Acciones">
+                                <p:commandLink title="Editar" action="#{integracionParcelariaFlow.editarPredio(pt.predio)}" process="@this" >
+                                    <i class="fa fa-edit" style="font-size: 1.3em; margin-right: 4px; color: green;" ></i>
+                                </p:commandLink>
+                            </p:column>
+                        </p:dataTable>
+                    </p:fieldset>
+                    <p:fieldset id="pnlInforme" legend="Detalle del informe">
+                        <f:facet name="actions" class="ui-widget-header white">
+                            <p:commandButton id="btnCrearInforme" title="Crear Informe en formato word" icon="fa fa-file-word-o white"
+                                             actionListener="#{integracionParcelariaFlow.generarInforme()}" class="Fright FontBold"   />
+                        </f:facet>
+                        <h:panelGroup layout="grid">
+                            <p:outputLabel value="Tipo de Informe" class="Wid100 DispBlock"/>
+                            <p:selectOneMenu value="#{integracionParcelariaFlow.formato}" converter="#{utilConverter}">
+                                <f:selectItem itemLabel="Seleccione informe..." itemValue="null"/>
+                                <f:selectItems value="#{integracionParcelariaFlow.informes}" var="inf1" itemLabel="#{inf1.codigo}" itemValue="#{inf1}"/>
+                                <p:ajax listener="#{integracionParcelariaFlow.createInforme()}" update="registroPHForm:pnlInforme" />
+                            </p:selectOneMenu>
+                        </h:panelGroup>
+<!--                        <p:editor value="#{integracionParcelariaFlow.detalle}" height="180" controls=" undo redo bold italic underline strikethrough
+                                  subscript superscript font size style color highlight bullets numbering alignleft center alignright
+                                  justify outdent indent image rule link unlink" rendered="#{integracionParcelariaFlow.formato != null}"   />-->
+                        <p:outputLabel value="#{integracionParcelariaFlow.detalle}"   />
+                    </p:fieldset>
+                    <center>
+                        <h2>Debe realizar el #{integracionParcelariaFlow.ht.tipoTramiteNombre} en el Qgis. para poder completar la tarea.</h2>
+                        <br/>
+                        <br/>
+                        <p:commandButton icon="fa fa-edit white" title="Completar tarea" value="Completar tarea" action="#{integracionParcelariaFlow.completar()}" process="@this" rendered="#{integracionParcelariaFlow.edicionGrafica}" >
+                            <p:confirm header="Confirmación de terminación" message=" ¿ Esta seguro de completar la tarea #{integracionParcelariaFlow.taskDataByTaskID.name} ? " icon="ui-icon-info" />
+                        </p:commandButton>
+                        <p:commandButton icon="fa fa-edit white" title="Completar tarea" value="Completar tarea" action="#{integracionParcelariaFlow.completar()}" process="@this" disabled="#{!integracionParcelariaFlow.renderCompletar}" rendered="#{!integracionParcelariaFlow.edicionGrafica}">
+                            <p:confirm header="Confirmación de terminación" message=" ¿ Esta seguro de completar la tarea #{integracionParcelariaFlow.taskDataByTaskID.name} ? " icon="ui-icon-info" />
+                        </p:commandButton>
+                    </center>
+                    <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                        <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes" icon="ui-icon-check" />
+                        <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no" icon="ui-icon-close" />
+                    </p:confirmDialog>
+                </div>
+            </h:form>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

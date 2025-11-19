@@ -127,7 +127,7 @@ public class ActualizarDatosSubprocesoMB extends BpmManageBeanBaseRoot implement
             if (poly != null) {
                 ss.agregarParametro("Poligono", poly);
             }
-            JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
+            JsfUtil.redirectFaces("/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
         }
     }
 
@@ -150,7 +150,7 @@ public class ActualizarDatosSubprocesoMB extends BpmManageBeanBaseRoot implement
             if (poly != null) {
                 ss.agregarParametro("Poligono", poly);
             }
-            JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
+            JsfUtil.redirectFaces("/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
         }
     }
 

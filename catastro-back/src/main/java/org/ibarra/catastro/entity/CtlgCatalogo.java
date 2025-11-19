@@ -18,9 +18,7 @@ import java.util.Collection;
 @Entity
 @Table(name = "ctlg_catalogo", schema = EsquemaConfig.APP1, uniqueConstraints = {
         @UniqueConstraint(columnNames = {"nombre"})})
-
 @SequenceGenerator(name = "ctlg_catalogo_id_seq", sequenceName = EsquemaConfig.APP1 + ".ctlg_catalogo_id_seq", allocationSize = 1)
-
 public class CtlgCatalogo implements Serializable {
 
     private static final long serialVersionUID = 1L;

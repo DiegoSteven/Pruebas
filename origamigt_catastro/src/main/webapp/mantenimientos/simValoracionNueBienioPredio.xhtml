@@ -1,0 +1,84 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="primefaces"
+      xmlns:f="jakarta.faces.core"
+      xmlns:dialog="jakarta.faces.composite/dialog">
+
+<f:metadata>
+    <f:event type="preRenderView" listener="#{simValoracionNueBienioView.load()}"/>
+    <f:viewParam name="claveCat" value="#{simValoracionNueBienioView.claveCat}"/>
+</f:metadata>
+
+<h:head>
+    <title>Simulación Valoración Predio</title>
+    <script src="#{appConfig.urlbase}resources/js/app.js"></script>
+    <h:outputScript name="js/nanoscroller.js" library="barcelona-layout"/>
+    <h:outputScript name="js/layout.js" library="barcelona-layout"/>
+    <h:outputScript name="js/ripple.js" library="barcelona-layout"/>
+    <h:outputScript name="js/app.js" library="sigef"/>
+    <h:outputStylesheet name="css/nanoscroller.css" library="barcelona-layout"/>
+    <h:outputStylesheet name="css/animate.css" library="barcelona-layout"/>
+    <h:outputStylesheet name="css/ripple.css" library="barcelona-layout"/>
+    <h:outputStylesheet name="css/layout-#{empty themeView.color? 'teal' : themeView.color}.css" library="barcelona-layout"/>
+    <h:outputStylesheet name="css/app.css" library="sigef"/>
+</h:head>
+<h:body>
+
+    <h:form id="frmData" prependId="false">
+        <p:growl globalOnly="true" showDetail="true" showSummary="true">
+            <p:autoUpdate/>
+        </p:growl>
+        <p:panelGrid layout="grid" columns="2" style="width: 95%" class="ui-panelgrid-blank">
+            <dialog:customImputText label="Clave Catastral:" readonly="true" value="#{simValoracionNueBienioView.sinValoracioPredio.claveCat}"/>
+            <dialog:customImputText label="Area de Solar:" readonly="true" value="#{simValoracionNueBienioView.sinValoracioPredio.areaSolar}"/>
+            <dialog:customImputText label="Area de Construcción" readonly="true" value="#{simValoracionNueBienioView.sinValoracioPredio.areaDeclaradaConst}"/>
+            <dialog:customImputText label="Alicouta:" readonly="true" value="#{simValoracionNueBienioView.sinValoracioPredio.alicuotaTerreno}"
+                                    rendered="#{simValoracionNueBienioView.sinValoracioPredio.propiedadHorizontal}"/>
+            <p:outputLabel rendered="#{!simValoracionNueBienioView.sinValoracioPredio.propiedadHorizontal}"/>
+
+            <dialog:customImputNumber label="Avaluo Solar:" readonly="true" value="#{simValoracionNueBienioView.sinValoracioPredio.avaluoSolar}" decimalPlaces="2"/>
+            <dialog:customImputNumber label="Avaluo Solar Nuevo:" readonly="true" value="#{simValoracionNueBienioView.sinValoracioPredio.avaluoSolarNuevo}" decimalPlaces="2"/>
+            <dialog:customImputNumber label="Avaluo Construcción:" readonly="true" value="#{simValoracionNueBienioView.sinValoracioPredio.avaluoConstruccion}" decimalPlaces="2"/>
+            <dialog:customImputNumber label="Avaluo Construcción Nuevo:" readonly="true" value="#{simValoracionNueBienioView.sinValoracioPredio.avaluoConstruccionNuevo}" decimalPlaces="2"/>
+            <dialog:customImputNumber label="Avaluo Obras Compl.:" readonly="true" value="#{simValoracionNueBienioView.sinValoracioPredio.avaluoObraComplement}" decimalPlaces="2"/>
+            <dialog:customImputNumber label="Avaluo Obras Compl. Nuevo:" readonly="true" value="#{simValoracionNueBienioView.sinValoracioPredio.avaluoObraComplementNuevo}" decimalPlaces="2"/>
+            <dialog:customImputNumber label="Avaluo Municipal:" readonly="true" value="#{simValoracionNueBienioView.sinValoracioPredio.avaluoMunicipal}" decimalPlaces="2"/>
+            <dialog:customImputNumber label="Avaluo Municipal Nuevo:" readonly="true" value="#{simValoracionNueBienioView.sinValoracioPredio.avaluoMunicipalNuevo}" decimalPlaces="2"/>
+            <dialog:customImputNumber label="Valor m2 Manzana:" readonly="true" value="#{simValoracionNueBienioView.sinValoracioPredio.valorM2Mnz}" decimalPlaces="2"/>
+            <dialog:customImputNumber label="Valor m2 Manzana Nuevo:" readonly="true" value="#{simValoracionNueBienioView.sinValoracioPredio.valorM2MnzNuevo}" decimalPlaces="2"/>
+            <h:panelGroup>
+                <h:outputText value="Eje Comercial" style="font-weight: bolder"/> <p:spacer width="15" />
+                <p:selectBooleanCheckbox value="#{simValoracionNueBienioView.sinValoracioPredio.ejeComercial}" disabled="true"/>
+            </h:panelGroup>
+            <h:panelGroup>
+                <h:outputText value="Eje Comercial Nuevo" style="font-weight: bolder"/> <p:spacer width="15" />
+                <p:selectBooleanCheckbox value="#{simValoracionNueBienioView.sinValoracioPredio.ejeComercialNuevo}" disabled="true"/>
+            </h:panelGroup>
+            <h:panelGroup>
+                <h:outputText value="Afectación" style="font-weight: bolder"/> <p:spacer width="30" />
+                <p:selectBooleanCheckbox value="#{simValoracionNueBienioView.sinValoracioPredio.afectacion}" disabled="true"/>
+            </h:panelGroup>
+            <h:panelGroup>
+                <h:outputText value="Afectación Nuevo" style="font-weight: bolder"/> <p:spacer width="30" />
+                <p:selectBooleanCheckbox value="#{simValoracionNueBienioView.sinValoracioPredio.afectacionNuevo}" disabled="true"/>
+            </h:panelGroup>
+        </p:panelGrid>
+        <center>
+            <p:commandButton value="Cerrar" actionListener="#{simValoracionNueBienioView.cerrar()}" icon="fa fa-external-link" styleClass="white"/>
+        </center>
+    </h:form>
+
+    <p:ajaxStatus style="position:fixed; right:15px; bottom:15px" id="statusApp">
+        <f:facet name="start">
+            <i class="fa fa-circle-o-notch fa-spin ajax-loader" aria-hidden="true" style="font-size: 80px"></i>
+        </f:facet>
+        <f:facet name="complete">
+            <h:outputText value=""/>
+        </f:facet>
+    </p:ajaxStatus>
+
+</h:body>
+</html>
+

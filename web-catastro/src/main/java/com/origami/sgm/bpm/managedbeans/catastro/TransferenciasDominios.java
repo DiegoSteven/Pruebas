@@ -87,7 +87,7 @@ public class TransferenciasDominios implements Serializable {
                 ss.agregarParametro("idPredio", trans.getPropietario().getPredio().getId());
                 ss.agregarParametro("idTranferecnia", trans.getId());
                 ss.agregarParametro("imprimir", false);
-                JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/transferenciaDominio/transferenciaDominio.xhtml");
+                JsfUtil.redirectFaces("/vistaprocesos/catastro/transferenciaDominio/transferenciaDominio.xhtml");
             } else {
                 JsfUtil.addErrorMessage("Error", "Registro no esta en estado temporal.");
             }

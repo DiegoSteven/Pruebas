@@ -1,0 +1,90 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html" xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="primefaces"
+                xmlns:f="jakarta.faces.core">
+
+    <ui:define name="title">Transferencias De Dominios</ui:define>
+    <ui:param name="tittle" value="Transferencias De Dominios" />
+
+    <ui:define name="content">
+        <h:form id="frmDescuento">
+            <br/>
+            <div class="card">
+                <h:panelGroup layout="block" style="width: 100%;" class="panelInput">
+                    <p:outputLabel value="Estado Transferencia:" style="font-weight: bold"/>
+                    <p:selectOneMenu value="#{transferenciasDominios.lazy.filterss['escritura.estado']}" style="width: 100%;">
+                        <f:selectItem itemValue="#{null}" itemLabel="Seleccionar Estado Transferencia" itemDisabled="true"/>
+                        <f:selectItem itemValue="A" itemLabel="Finalizada"/>
+                        <f:selectItem itemValue="X" itemLabel="Emitida"/>
+                        <p:ajax event="change" update="dtDescuentos"/>
+                    </p:selectOneMenu>
+                </h:panelGroup>
+            </div>
+            <p:dataTable id="dtDescuentos" value="#{transferenciasDominios.lazy}" var="d1" style="width: 100%"
+                         emptyMessage="No se encontraron registro" paginator="true" paginatorPosition="top"
+                         rows="20" lazy="true" rowsPerPageTemplate="20,50,100" filterDelay="800">
+                <p:column headerText="Id" filterBy="#{d1.id}" width="10%">
+                    <p:outputLabel value="#{d1.id}" />
+                </p:column>
+                <p:column headerText="Fecha" width="10%" style="text-align: center;" >
+                    <p:outputLabel value="#{d1.fecha}" />
+                </p:column>
+                <p:column headerText="No. Autorización" filterBy="#{d1.escritura.numRepertorio}" width="10%" style="text-align: center;" >
+                    <p:outputLabel value="#{d1.escritura.numRepertorio}" />
+                </p:column>
+                <p:column headerText="Código Catastral" filterBy="#{d1.propietario.predio.claveCat}" style="text-align: center; " filterStyle="width: 90%"  >
+                    <p:outputLabel id="claveCat" value="#{d1.propietario.predio.claveCat}"/>
+                    <p:tooltip for="claveCat" >
+                        <p:panelGrid columns="2" style="max-width: 300px;" >
+                            <f:facet name="header">
+                                <h3>Datos del nuevo propietario</h3>
+                            </f:facet>
+                            <p:outputLabel value="Tipo propietario"/>
+                            <p:outputLabel value="#{d1.propietario.tipo.valor}"/>
+                            <p:outputLabel value="DNI"/>
+                            <p:outputLabel value="#{d1.propietario.ciuCedRuc}"/>
+                            <p:outputLabel value="Nombre Nuevo Propietario"/>
+                            <p:outputLabel value="#{d1.propietario.extras.nombresCompletos}"/>
+                            <p:outputLabel value="Porcentaje poseción"/>
+                            <p:outputLabel value="#{d1.propietario.porcentajePosecion}"/>
+                            <p:outputLabel value="Nombre(s) Propietario(s) Actual"/>
+                            <p:outputLabel value="#{d1.propietario.predio.nombrePropietarios}" />
+                            <p:outputLabel value="Observación: "/>
+                            <p:outputLabel value="#{d1.observaciones}" />
+                        </p:panelGrid>
+                    </p:tooltip>
+                </p:column>
+                <p:column headerText="Catastral Ant" filterBy="#{d1.propietario.predio.predialant}" style="text-align: center;" filterStyle="width: 90%" >
+                    <p:outputLabel value="#{d1.propietario.predio.predialant}"/>
+                </p:column>
+                <p:column headerText="Código unico" filterBy="#{d1.propietario.predio.numPredio}" style="text-align: center;" width="10%"  >
+                    <p:outputLabel value="#{d1.propietario.predio.numPredio}"/>
+                </p:column>
+                <p:column headerText="Porcentaje " filterBy="#{d1.propietario.porcentajePosecion}" style="text-align: center;" width="10%"  >
+                    <p:outputLabel value="#{d1.propietario.porcentajePosecion}"/>
+                </p:column>
+                <p:column headerText=" Action" width="10%"  style="text-align: center;" >
+                    <p:commandLink disabled="#{d1.escritura.estado != 'X' and d1.propietario.estado != 'X'}"
+                                   title="Imprimir transferecnia de Dominio" actionListener="#{transferenciasDominios.imprimir(d1)}"
+                                   rendered="#{acesosFicha.esCatastro}" >
+                        <i class="fa fa-file-pdf-o" style="font-size: 20px; padding-right: 5px;"></i>
+                    </p:commandLink>
+                    <p:commandLink disabled="#{d1.escritura.estado != 'X' and d1.propietario.estado != 'X'}"
+                                   title="Acentar transferecnia de Dominio" actionListener="#{transferenciasDominios.acentarTransferecnia(d1)}" >
+                        <i class="fa fa-gears" style="font-size: 20px; padding-right: 5px; color: green;"></i>
+                    </p:commandLink>
+                    <p:commandLink rendered="#{userSession.isAdmin}"
+                                   title="Acentar transferecnia de Dominio" actionListener="#{transferenciasDominios.eliminar(d1)}" update="dtDescuentos" >
+                        <i class="fa fa-trash-o" style="font-size: 20px; color: red; padding-right: 5px;"></i>
+                    </p:commandLink>
+                </p:column>
+            </p:dataTable>
+        </h:form >
+
+
+    </ui:define>
+
+</ui:composition>

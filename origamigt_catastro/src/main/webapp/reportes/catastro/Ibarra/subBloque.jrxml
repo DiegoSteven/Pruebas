@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="subBloque" language="groovy" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="842" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="d13e7cf7-7572-46aa-a24a-257ba5836f7c">
+	<property name="ireport.zoom" value="1.1"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<style name="Crosstab Data Text" hAlign="Center"/>
+	<parameter name="clave" class="java.lang.String"/>
+	<queryString>
+		<![CDATA[select 'bloque:'||edif.no_edificacion::text bloque,edif.anio_cons::text,area_bloque::text
+from sgm_app.cat_predio as p
+inner join sgm_app.cat_predio_edificacion as edif on p.id=edif.predio
+inner join sgm_app.cat_predio_propietario as pp on pp.predio=p.id
+inner join sgm_app.cat_parroquia as parro on parro.codigo_parroquia=p.parroquia
+where p.clave_cat=$P{clave} and pp.estado='A' and p.estado='A' and edif.estado='A' order by edif.no_edificacion asc]]>
+	</queryString>
+	<field name="bloque" class="java.lang.String"/>
+	<field name="anio_cons" class="java.lang.String"/>
+	<field name="area_bloque" class="java.lang.String"/>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<summary>
+		<band height="42" splitType="Stretch">
+			<crosstab>
+				<reportElement x="0" y="0" width="842" height="42" uuid="2a6efee2-ab2c-4452-a46d-2bf8de1680ba"/>
+				<rowGroup name="anio_cons" width="70">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{anio_cons}]]></bucketExpression>
+					</bucket>
+					<crosstabRowHeader>
+						<cellContents backcolor="#F0F8FF" mode="Opaque">
+							<textField isBlankWhenNull="true">
+								<reportElement style="Crosstab Data Text" x="0" y="0" width="70" height="25" uuid="a00e284f-1036-4138-bf7a-f072817f9d4c"/>
+								<textFieldExpression><![CDATA[$V{anio_cons}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabRowHeader>
+					<crosstabTotalRowHeader>
+						<cellContents/>
+					</crosstabTotalRowHeader>
+				</rowGroup>
+				<columnGroup name="bloque" height="30">
+					<bucket class="java.lang.String">
+						<bucketExpression><![CDATA[$F{bloque}]]></bucketExpression>
+					</bucket>
+					<crosstabColumnHeader>
+						<cellContents backcolor="#F0F8FF" mode="Opaque">
+							<textField isBlankWhenNull="true">
+								<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="30" uuid="7f226308-b960-408a-ae2a-bb04c7e7ffd4"/>
+								<textFieldExpression><![CDATA[$V{bloque}]]></textFieldExpression>
+							</textField>
+						</cellContents>
+					</crosstabColumnHeader>
+					<crosstabTotalColumnHeader>
+						<cellContents/>
+					</crosstabTotalColumnHeader>
+				</columnGroup>
+				<measure name="area_bloqueMeasure" class="java.lang.String">
+					<measureExpression><![CDATA[$F{area_bloque}]]></measureExpression>
+				</measure>
+				<crosstabCell width="50" height="25">
+					<cellContents>
+						<textField isBlankWhenNull="true">
+							<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="fd3909f6-787b-44d8-a703-caaef2a253e5"/>
+							<textFieldExpression><![CDATA[$V{area_bloqueMeasure}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell height="25" rowTotalGroup="anio_cons">
+					<cellContents backcolor="#BFE1FF" mode="Opaque">
+						<textField>
+							<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="87612877-91fa-48a2-b137-66ab1edb3ce4"/>
+							<textFieldExpression><![CDATA[$V{area_bloqueMeasure}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell width="50" columnTotalGroup="bloque">
+					<cellContents backcolor="#BFE1FF" mode="Opaque">
+						<textField>
+							<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="4c11b28e-3733-47d6-8b3b-9e2e9020d398"/>
+							<textFieldExpression><![CDATA[$V{area_bloqueMeasure}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+				<crosstabCell rowTotalGroup="anio_cons" columnTotalGroup="bloque">
+					<cellContents backcolor="#BFE1FF" mode="Opaque">
+						<textField>
+							<reportElement style="Crosstab Data Text" x="0" y="0" width="50" height="25" uuid="287cda8b-2a0c-4549-926c-185d988f1eff"/>
+							<textFieldExpression><![CDATA[$V{area_bloqueMeasure}]]></textFieldExpression>
+						</textField>
+					</cellContents>
+				</crosstabCell>
+			</crosstab>
+		</band>
+	</summary>
+</jasperReport>

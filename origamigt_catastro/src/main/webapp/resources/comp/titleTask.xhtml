@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:cc="jakarta.faces.composite"
+      xmlns:p="primefaces"
+      xmlns:h="jakarta.faces.html">
+
+<cc:interface>
+    <cc:attribute name="task" type="org.activiti.engine.task.Task" required="true"/>
+    <cc:attribute name="tramite" type="com.origami.sgm.entities.HistoricoTramites" required="true"/>
+    <cc:attribute name="nameTask" type="java.lang.String" required="false"/>
+    <cc:attribute name="usuario" type="java.lang.String" required="false"/>
+</cc:interface>
+
+<cc:implementation>
+    <div class="ui-g">
+        <div class="ui-g-12">
+            <div class="TitleTask">
+                <p:outputLabel value="TAREA: #{cc.attrs.task.name eq null? cc.attrs.nameTask : cc.attrs.task.name}"
+                               class="Fs30 FontBold TitleTask-text"/>
+            </div>
+        </div>
+        <div class="ui-g-8">
+            <h:panelGroup class="Wid99 TaskProperty" layout="block">
+                <p:outputLabel value="NOMBRE DEL TRÁMITE:    " class="FontBold Fs14"/>
+                <p:outputLabel value="#{cc.attrs.tramite.tipoTramite.descripcion}" style="text-transform: uppercase"
+                               class="Fs14"/>
+            </h:panelGroup>
+        </div>
+        <div class="ui-g-2">
+            <h:panelGroup class="Wid97 TaskProperty" layout="block">
+                <p:outputLabel value="NO. TRÁMITE:    " class="FontBold Fs14"/>
+                <p:outputLabel value="#{cc.attrs.tramite.numTramite}" class="Fs14"/>
+            </h:panelGroup>
+        </div>
+        <div class="ui-g-2">
+            <h:panelGroup class="Wid96 TaskProperty" layout="block">
+                <p:outputLabel value="USUARIO:    " class="FontBold Fs14"/>
+                <p:outputLabel value="#{cc.attrs.task.assignee eq null? cc.attrs.usuario : cc.attrs.task.assignee}"
+                               class="Fs14"/>
+            </h:panelGroup>
+        </div>
+        <div class="ui-g-12">
+            <h:panelGroup class="Wid100 TaskProperty" layout="block"
+                          rendered="#{not empty cc.attrs.tramite.nombreBeneficiario}">
+                <p:outputLabel value="#{cc.attrs.tramite.nombreBeneficiario}" class="Fs12" escape="false"/>
+            </h:panelGroup>
+            <h:panelGroup class="Wid100 TaskProperty" layout="block"
+                          rendered="#{not empty cc.attrs.tramite.nombrePropietario}" style="margin-top: 15px">
+                <p:outputLabel value="#{cc.attrs.tramite.nombrePropietario}" class="Fs12" escape="false"/>
+            </h:panelGroup>
+        </div>
+    </div>
+</cc:implementation>
+</html>

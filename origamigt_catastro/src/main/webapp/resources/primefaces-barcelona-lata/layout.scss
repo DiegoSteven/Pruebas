@@ -1,0 +1,21 @@
+$primaryColor: #214E7C;
+$primaryDarkColor: #1C2543;
+$primaryLightColor: #4A76A8;
+$primaryTextColor: #ffffff;
+$primaryTextHoverColor: #FFD04D;
+$accentColor: #FFB701;
+$accentDarkColor: #E6A500;
+$accentLightColor: #FFD04D;
+$accentTextColor: #000000;
+
+// Colores para menú oscuro
+$primaryTextHoverColor: #FFD04D;
+$activeMenuItemTextColor: #FFB701;
+$darkActiveMenuItemTextColor: #FFB701;
+$darkMenuItemTextColor: #E8EAED;
+$darkMenuItemInactiveTextColor: #9AA0A6;
+$darkMenuItemHoverBgColor: #2D3748;
+$darkSidemenuBgColor: #1A202C;
+$darkMenuBgColor: #2D3748;
+
+@import '../sass/layout/_layout';

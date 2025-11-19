@@ -88,7 +88,7 @@ public class RevisionOts extends OtsUtil implements Serializable {
             params.put("idPredio", dt.getPredio().getId());
             params.put("edit", true);
             ss.setParametros(params);
-            JsfUtil.redirect("/faces/vistaprocesos/catastro/fichaPredial.xhtml");
+            JsfUtil.redirect("/vistaprocesos/catastro/fichaPredial.xhtml");
         } else {
             JsfUtil.addWarningMessage("Advertencia", "El detalle de la orden debe ser procesada, para poder revisarla");
         }
@@ -110,7 +110,7 @@ public class RevisionOts extends OtsUtil implements Serializable {
             params = new HashMap<>();
             params.put("idDetOrden", dt.getId());
             ss.setParametros(params);
-            JsfUtil.redirect("/faces/vistaprocesos/catastro/ordenes/revisionPredio.xhtml");
+            JsfUtil.redirect("/vistaprocesos/catastro/ordenes/revisionPredio.xhtml");
         } catch (Exception e) {
             JsfUtil.addWarningMessage("Advertencia", "El detalle de la orden debe ser procesada, para poder revisarla");
         }

@@ -1,0 +1,98 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="primefaces"
+      xmlns:f="jakarta.faces.core"
+      xmlns:pe="primefaces.extensions"
+      xmlns:dialog="jakarta.faces.composite/dialog">
+    <f:metadata>
+        <f:event type="preRenderView" listener="#{historialTransferenciaDominio.initView()}"/>
+        <f:viewParam name="idPredio" value="#{historialTransferenciaDominio.idPredio}"/>
+    </f:metadata>
+    <h:head>
+        <title>Trasnferencias Relizadas</title>
+        <h:outputScript name="js/nanoscroller.js" library="barcelona-layout"/>
+        <h:outputScript name="js/layout.js" library="barcelona-layout"/>
+        <h:outputScript name="js/ripple.js" library="barcelona-layout"/>
+        <h:outputScript name="js/app.js" library="sigef"/>
+        <h:outputStylesheet name="css/nanoscroller.css" library="barcelona-layout"/>
+        <h:outputStylesheet name="css/animate.css" library="barcelona-layout"/>
+        <h:outputStylesheet name="css/ripple.css" library="barcelona-layout"/>
+        <h:outputStylesheet name="css/layout-#{empty themeView.color? 'teal' : themeView.color}.css" library="barcelona-layout"/>
+        <h:outputStylesheet name="css/app.css" library="sigef"/>
+    </h:head>
+
+    <h:body>
+        <p:growl showDetail="true" globalOnly="true" showSummary="true">
+            <p:autoUpdate/>
+        </p:growl>
+        <h:form id="frmDlgEscr">
+            <p:dataTable id="dtHistDomi" value="#{historialTransferenciaDominio.historiaDominioPredios}" var="hd1" lazy="true" reflow="true" paginator="true" rows="10" rowsPerPageTemplate="10,25"
+                         paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         paginatorPosition="top" emptyMessage="No existen cambios registrados para este predio" widgetVar="dtHistDomi">
+                <p:column headerText="Estado Transferencia" width="100" style="text-align: center">
+                    <p:outputLabel value="#{hd1.estadoTransferencia}"/>
+                </p:column>
+                <p:column headerText="Clave Catastral" width="100" style="text-align: center">
+                    <p:outputLabel value="#{hd1.claveCat}"/>
+                </p:column>
+                <p:column headerText="Nro. Actualización" width="100" style="text-align: center">
+                    <p:outputLabel value="#{hd1.numRepertorio}"/>
+                </p:column>
+                <p:column headerText="Vendedor Nombres" width="200" style="text-align: center" sortBy="#{p.fecAct}">
+                    <p:outputLabel value="#{hd1.predio.propAnteriorPredio}"/>
+                </p:column>
+                <p:column headerText="Comprador Nombres" width="200" style="text-align: center" sortBy="#{p.fecAct}">
+                    <p:outputLabel value="#{hd1.nombresPropietario}"/>
+                </p:column>
+                <p:column headerText="Comprador No. Identifiación" width="100" style="text-align: center">
+                    <p:outputLabel value="#{hd1.identificacion}"/>
+                </p:column>
+                <p:column headerText="Notaria" width="100" style="text-align: center">
+                    <p:outputLabel value="#{hd1.notaria}"/>
+                </p:column>
+                <p:column headerText="Fecha de Celebración de Escritura" width="100" style="text-align: center" exportable="true">
+                    <p:outputLabel value="#{hd1.fecEscritura}"/>
+                </p:column>
+                <p:column headerText="Fecha de Actualización" width="100" style="text-align: center" exportable="true">
+                    <p:outputLabel value="#{hd1.escrituraPropietario.escritura.extras.fechaAutorizacion}"/>
+                </p:column>
+                <p:column headerText="Fecha de Inscripción" width="100" style="text-align: center" exportable="true">
+                    <p:outputLabel value="#{hd1.escrituraPropietario.escritura.fecInscripcion}"/>
+                </p:column>
+                <p:column headerText="No. Registro (No. Partida)" width="100" style="text-align: center">
+                    <p:outputLabel value="#{hd1.numRegistro}"/>
+                </p:column>
+                <p:column headerText="Área Terreno" width="100" style="text-align: center">
+                    <p:outputLabel value="#{hd1.predio.areaSolar}"/>
+                </p:column>
+                <p:column headerText="Área Edificación" width="100" style="text-align: center">
+                    <p:outputLabel value="#{hd1.predio.areaDeclaradaConst}"/>
+                </p:column>
+                <p:column headerText="Valor Terreno" width="100" style="text-align: center">
+                    <p:outputLabel value="#{hd1.predio.avaluoSolar}"/>
+                </p:column>
+                <p:column headerText="Valor Edificación" width="100" style="text-align: center" exportable="true">
+                    <p:outputLabel value="#{hd1.predio.avaluoConstruccion}"/>
+                </p:column>
+                <p:column headerText="Valor Obras Internas" width="100" style="text-align: center" exportable="true">
+                    <p:outputLabel value="#{hd1.predio.avaluoObraComplement}"/>
+                </p:column>
+                <p:column headerText="Valor Propiedad" width="100" style="text-align: center" exportable="true">
+                    <p:outputLabel value="#{hd1.predio.avaluoMunicipal}"/>
+                </p:column>
+                <p:column headerText="Cuantia" width="100" style="text-align: center" exportable="true">
+                    <p:outputLabel value="#{hd1.escrituraPropietario.escritura.precioCompra}"/>
+                </p:column>
+            </p:dataTable>
+            <div align="center">
+                <p:commandButton value="Cerrar" actionListener="#{historialTransferenciaDominio.close()}"/>
+                <h:commandLink title="Exporta a Excel Los datos del Historico">
+                    <i class="fa fa-fw fa-file-excel-o" style="font-size: 1.3em; margin-right: 4px; color: #0066cc;"></i>
+                    <p:dataExporter type="xls" target="dtHistDomi" fileName="HistoriaDominioPredio-#{historialTransferenciaDominio.predio.claveCat}"/>
+                </h:commandLink>
+            </div>
+        </h:form>
+    </h:body>
+</html>

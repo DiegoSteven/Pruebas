@@ -40,16 +40,28 @@
                             <p:outputLabel value="inactivo" rendered="#{!ttl1.estado}" />
                         </p:column>
                         <p:column headerText="Acciones" style="width: 7%; text-align: center;">
-                            <p:commandLink title="Editar Proceso"  actionListener="#{tramitesConfView.agregarProceso(ttl1)}"
-                                           process="@this" class="btnColorWhite nuevo" update="frmProceso">
+                            <p:commandLink title="Editar Proceso"
+                                           actionListener="#{tramitesConfView.agregarProceso(ttl1)}"
+                                           process="@this"
+                                           class="btnColorWhite nuevo"
+                                           update=":frmProceso"
+                                           oncomplete="PF('dlgProceso').show()">
                                 <i class="fa fa-edit" style="font-size: 1.5em; margin-right: 8px; color: #0081cb;"/>
                             </p:commandLink>
-                            <p:commandLink title="Cargar o actualizar  Proceso"  actionListener="#{tramitesConfView.startProcess(ttl1)}"
-                                           process="@this" class="btnColorWhite nuevo" update="frmProceso">
+                            <p:commandLink title="Cargar o actualizar  Proceso"
+                                           actionListener="#{tramitesConfView.startProcess(ttl1)}"
+                                           process="@this"
+                                           class="btnColorWhite nuevo"
+                                           update=":frmProceso"
+                                           oncomplete="PF('dlgProceso').show()">
                                 <i class="fa fa-refresh" style="font-size: 1.5em; margin-right: 8px; color: #33ff00;"/>
                             </p:commandLink>
-                            <p:commandLink title="Duplicar Proceso"  actionListener="#{tramitesConfView.duplicarProceso(ttl1)}"
-                                           process="@this" class="btnColorWhite nuevo" update="frmProceso">
+                            <p:commandLink title="Duplicar Proceso"
+                                           actionListener="#{tramitesConfView.duplicarProceso(ttl1)}"
+                                           process="@this"
+                                           class="btnColorWhite nuevo"
+                                           update=":frmProceso"
+                                           oncomplete="PF('dlgProceso').show()">
                                 <i class="fa fa-copy" style="font-size: 1.5em; margin-right: 8px; color: #ff3333;"/>
                             </p:commandLink>
                         </p:column>
@@ -102,8 +114,9 @@
             </p:tabView>
         </h:form>
 
+        <!-- Mueve los diálogos fuera del formMain -->
         <p:dialog widgetVar="dlgDiagrama" header="Diagrama de Proceso" modal="true" closeOnEscape="true" position="center"
-                  width="60%" height="550" resizable="false" >
+                  width="60%" height="550" resizable="false" dynamic="true">
             <h:form id="frmDiagrama">
                 <center>
                     <p:graphicImage value="#{tramitesConfView.stream}" stream="false" />
@@ -111,7 +124,7 @@
             </h:form>
         </p:dialog>
 
-        <p:dialog widgetVar="dlgProceso" header="Detalle de proceso" modal="true" closeOnEscape="true" position="center" >
+        <p:dialog widgetVar="dlgProceso" header="Detalle de proceso" modal="true" closeOnEscape="true" position="center" dynamic="true">
             <h:form id="frmProceso">
                 <p:panelGrid columns="2" style="width: 100%;" layout="grid" styleClass="ui-panelgrid-blank form-group"
                              id="pngDatosRol" >

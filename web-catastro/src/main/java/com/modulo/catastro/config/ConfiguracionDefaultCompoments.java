@@ -82,13 +82,13 @@ public class ConfiguracionDefaultCompoments extends ApplicationWrapper {
         }
         if (component instanceof DataTable table) {
             table.setFilterEvent("enter");
-            table.setCurrentPageReportTemplate("{FirstPageLabel} {CurrentPageReport} {LastPageLabel} {RowsCount} {TotalPagesCount}");
+            table.setCurrentPageReportTemplate("Mostrando {startRecord}-{endRecord} de {totalRecords}");
             table.setPaginatorAlwaysVisible(false);
             table.setPaginator(true);
             table.setRows(50);
             table.setLazy(false);
             table.setPaginatorPosition("bottom");
-            table.setPaginatorTemplate("{FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink}");
+            table.setPaginatorTemplate("{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}");
         }
         if (component instanceof SelectOneMenu oneMenu) {
             oneMenu.setDynamic(true);

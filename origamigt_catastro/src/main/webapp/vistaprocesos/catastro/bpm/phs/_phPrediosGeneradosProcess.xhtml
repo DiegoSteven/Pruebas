@@ -1,0 +1,508 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:p="primefaces"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:dialog="jakarta.faces.composite/dialog"
+>
+
+<h:panelGroup layout="block" class="Wid100 MarTop10 Container" style="margin-bottom: 20px;">
+    <h:panelGroup layout="block" class="Container Wid100" id="phs_generate">
+        <h1 class="BigTopic Fs16">Listado de propiedades horizontales generadas </h1>
+        <hr/>
+        <div class="ContainerIndent">
+            <div class="card ui-g-6">
+                <p:panelGrid columns="4" layout="grid">
+                    <dialog:customImputNumber id="asolar" label="Área de Terreno:" value="#{editarAlfaNumericoProcess.predioMatriz.areaSolar}"
+                                              symbol="#{editarAlfaNumericoProcess.predioMatriz.tipoPredio eq 'R'? 'ha' : 'm2'}" readonly="true"
+                                              decimalPlaces="#{editarAlfaNumericoProcess.predioMatriz.tipoPredio eq 'R'? 6 : 2}"/>
+                    <dialog:customImputNumber id="aconst" label="Área Construcción:" value="#{editarAlfaNumericoProcess.predioMatriz.areaDeclaradaConst}" readonly="true"
+                                              decimalPlaces="#{editarAlfaNumericoProcess.predioMatriz.tipoPredio eq 'R'? 6 : 2}"/>
+                    <dialog:customImputNumber id="aTerrenoCo" label="Área Terreno Comunal:" value="#{editarAlfaNumericoProcess.predioMatriz.areaTerrenoComunal}"
+                                              decimalPlaces="#{editarAlfaNumericoProcess.predioMatriz.tipoPredio eq 'R'? 6 : 2}"/>
+                    <dialog:customImputNumber id="aConsBC" label="Área Construcción Bien Comunal:" value="#{editarAlfaNumericoProcess.predioMatriz.areaCubiertaConstrComunal}"
+                                              readonly="true"
+                                              decimalPlaces="#{editarAlfaNumericoProcess.predioMatriz.tipoPredio eq 'R'? 6 : 2}"/>
+                    <dialog:customImputNumber id="aobras" label="Área Obras Compl.:" value="#{editarAlfaNumericoProcess.predioMatriz.areaObras}" readonly="true"
+                                              decimalPlaces="#{editarAlfaNumericoProcess.predioMatriz.tipoPredio eq 'R'? 6 : 2}"/>
+                    <dialog:customImputNumber id="aculti" label="Área de Cultivos:" value="#{editarAlfaNumericoProcess.predioMatriz.areaCultivos}" readonly="true"
+                                              decimalPlaces="#{editarAlfaNumericoProcess.predioMatriz.tipoPredio eq 'R'? 6 : 2}"/>
+                </p:panelGrid>
+            </div>
+            <div class="card ui-g-6">
+                <p:panelGrid columns="4" layout="grid">
+                    <dialog:customImputNumber id="avalsolar" label="Avalúo de Terreno:" value="#{editarAlfaNumericoProcess.predioMatriz.avaluoSolar}"
+                                              readonly="true" decimalPlaces="2"/>
+                    <dialog:customImputNumber id="avalconst" label="Avalúo Construcción:" value="#{editarAlfaNumericoProcess.predioMatriz.avaluoConstruccion}"
+                                              readonly="true" decimalPlaces="2"/>
+                    <dialog:customImputNumber id="avalTerrenoCo" label="Avalúo Municipal:" value="#{editarAlfaNumericoProcess.predioMatriz.avaluoMunicipal}"
+                                              readonly="true" decimalPlaces="2"/>
+                    <dialog:customImputNumber id="avalConsBC" label="Base Imponible:" value="#{editarAlfaNumericoProcess.predioMatriz.baseImponible}"
+                                              readonly="true" decimalPlaces="2"/>
+                </p:panelGrid>
+            </div>
+            <br/><br/>
+            <div class="card ui-g-12">
+                <p:dataTable id="phs" value="#{editarAlfaNumericoProcess.prediosGenerados}" var="pt" paginator="true" emptyMessage="No se encontró ningun predio" style="top: 50px;"
+                             rows="10" selection="#{editarAlfaNumericoProcess.predioSeleccionado}" rowKey="#{pt.id}" editable="true" editMode="cell"
+                             paginatorPosition="bottom" rowsPerPageTemplate="5,10,15,20,30,50" filteredValue="#{editarAlfaNumericoProcess.prediosGeneradosFiltrados}"
+                             currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}" rowIndexVar="index"
+                             paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+
+                    <f:facet name="header">
+                        <h:outputText value="Alícuotas Generadas" styleClass="Fs15"/>
+                    </f:facet>
+                    <p:columnGroup type="header">
+                        <p:row>
+                            <p:column headerText="" rowspan="2" style="width:16px"/>
+                            <p:column headerText="CLAVE ANT." rowspan="2" width="15%"/>
+                            <p:column headerText="BIEN EXCLUSIVO" rowspan="2"/>
+                            <p:column headerText="LOTE PLANO APROBADO" rowspan="2"/>
+                            <p:column headerText="ALÍCUOTA" rowspan="1" colspan="4"/>
+                            <p:column headerText="ÁREA ABIERTA" rowspan="1" colspan="2"/>
+                            <p:column headerText="TOTAL TERRENO" rowspan="2"/>
+                            <p:column headerText="ÁREA CUBIERTA CONSTRUIDA" rowspan="1" colspan="2"/>
+                            <p:column headerText="TOTAL CONSTRUIDA" rowspan="1" colspan="3"/>
+                            <p:column headerText="TOTAL AVALÚ0" rowspan="1" colspan="3"/>
+                        </p:row>
+                        <p:row>
+                            <p:column headerText="Alícuota Parcial BE Construido %"/>
+                            <p:column headerText="Alícuota Parcial Terreno %"/>
+                            <p:column headerText="Alícuota Terreno Comunal %"/>
+                            <p:column headerText="Alícuota Construcción Comunal %"/>
+                            <p:column headerText="Área m2 de Terreno BE"/>
+                            <p:column headerText="Área m2 de Terreno Comunal"/>
+                            <p:column headerText="Área m2 Construida BE"/>
+                            <p:column headerText="Área m2 Comunal"/>
+                            <p:column headerText="Total Construida"/>
+                            <p:column headerText="Tiene Construcción"/>
+                            <p:column headerText="Comentario"/>
+                            <p:column headerText="Avalúo Solar"/>
+                            <p:column headerText="Avalúo Construcción"/>
+                            <p:column headerText="Avalúo Municipal"/>
+                        </p:row>
+                    </p:columnGroup>
+                    <p:column>
+                        <p:rowToggler/>
+                    </p:column>
+                    <p:column style="text-align: center;">
+                        <h:outputText value="#{pt.predialant}"/>
+                    </p:column>
+                    <p:column style="text-align: right;">
+                        <p:cellEditor>
+                            <f:facet name="output"><h:outputText value="#{pt.nombreEdificio}"/> </f:facet>
+                            <f:facet name="input"><p:inputText value="#{pt.nombreEdificio}" onkeyup="toUpperCase(this)" style="width:96%"/></f:facet>
+                        </p:cellEditor>
+                    </p:column>
+                    <p:column style="text-align: right;">
+                        <p:cellEditor>
+                            <f:facet name="output"><h:outputText value="#{pt.urbSolarnew}"></h:outputText> </f:facet>
+                            <f:facet name="input"><p:inputText value="#{pt.urbSolarnew}" onkeyup="toUpperCase(this)" style="width:96%"/></f:facet>
+                        </p:cellEditor>
+                    </p:column>
+                    <p:column style="text-align: right;">
+                        <p:cellEditor>
+                            <f:facet name="output"><h:outputText value="#{pt.alicuotaConst}"></h:outputText> </f:facet>
+                            <f:facet name="input">
+                                <p:inputText value="#{pt.alicuotaConst}" style="width:96%" label="Dpto" onkeypress="validateFloatValueAndFocusNext(event, '')">
+                                    <p:ajax listener="#{editarAlfaNumericoProcess.calcularAlicuota(pt)}" update="phs"/>
+                                </p:inputText>
+                            </f:facet>
+                        </p:cellEditor>
+                    </p:column>
+                    <p:column style="text-align: right;">
+                        <p:cellEditor>
+                            <f:facet name="output"><h:outputText value="#{pt.alicuotaTerreno}"></h:outputText> </f:facet>
+                            <f:facet name="input">
+                                <p:inputText value="#{pt.alicuotaTerreno}" style="width:96%" label="Dpto" onkeypress="validateFloatValueAndFocusNext(event, '')">
+                                    <p:ajax listener="#{editarAlfaNumericoProcess.calcularAlicuota(pt)}" update="phs"/>
+                                </p:inputText>
+                            </f:facet>
+                        </p:cellEditor>
+                    </p:column>
+                    <p:column style="text-align: right;">
+                        <p:cellEditor>
+                            <f:facet name="output"><h:outputText value="#{pt.alicuotaTerrenoComunal}"></h:outputText> </f:facet>
+                            <f:facet name="input">
+                                <p:inputText value="#{pt.alicuotaTerrenoComunal}" style="width:96%" label="Dpto" onkeypress="validateFloatValueAndFocusNext(event, '')">
+                                    <p:ajax listener="#{editarAlfaNumericoProcess.calcularAlicuota(pt)}" update="phs"/>
+                                </p:inputText>
+                            </f:facet>
+                        </p:cellEditor>
+                    </p:column>
+                    <p:column style="text-align: right;">
+                        <p:cellEditor>
+                            <f:facet name="output"><h:outputText value="#{pt.alicuotaConstComunal}"></h:outputText> </f:facet>
+                            <f:facet name="input">
+                                <p:inputText value="#{pt.alicuotaConstComunal}" style="width:96%" label="Dpto" onkeypress="validateFloatValueAndFocusNext(event, '')">
+                                    <p:ajax listener="#{editarAlfaNumericoProcess.calcularAlicuota(pt)}" update="phs"/>
+                                </p:inputText>
+                            </f:facet>
+                        </p:cellEditor>
+                    </p:column>
+                    <!--AREA ABIERTA-->
+                    <p:column style="text-align: right;">
+                        <p:cellEditor>
+                            <f:facet name="output"><h:outputText value="#{pt.areaCubiertaTerreno}"></h:outputText> </f:facet>
+                            <f:facet name="input">
+                                <p:inputText value="#{pt.areaCubiertaTerreno}" style="width:96%" label="Dpto" onkeypress="validateFloatValueAndFocusNext(event, '')">
+                                    <p:ajax listener="#{editarAlfaNumericoProcess.calcularAlicuota(pt)}" update="phs"/>
+                                </p:inputText>
+                            </f:facet>
+                        </p:cellEditor>
+                    </p:column>
+                    <p:column style="text-align: right;">
+                        <p:cellEditor>
+                            <f:facet name="output"><h:outputText value="#{pt.areeaCubiertaTerrenoComunal}"></h:outputText> </f:facet>
+                            <f:facet name="input">
+                                <p:inputText value="#{pt.areeaCubiertaTerrenoComunal}" style="width:96%" label="Dpto" onkeypress="validateFloatValueAndFocusNext(event, '')">
+                                    <p:ajax listener="#{editarAlfaNumericoProcess.calcularAlicuota(pt)}" update="phs"/>
+                                </p:inputText>
+                            </f:facet>
+                        </p:cellEditor>
+                    </p:column>
+                    <!--total terreno-->
+                    <p:column style="text-align: right;">
+                        <p:cellEditor>
+                            <f:facet name="output"><h:outputText value="#{pt.areaCubiertaTerrenoTotal}"></h:outputText> </f:facet>
+                            <f:facet name="input">
+                                <p:inputText value="#{pt.areaCubiertaTerrenoTotal}" style="width:96%" label="Dpto" onkeypress="validateFloatValueAndFocusNext(event, '')">
+                                    <p:ajax listener="#{editarAlfaNumericoProcess.calcularAlicuota(pt)}" update="phs"/>
+                                </p:inputText>
+                            </f:facet>
+                        </p:cellEditor>
+                    </p:column>
+                    <!--AREA CUBIERTA-->
+                    <p:column style="text-align: right;">
+                        <p:cellEditor>
+                            <f:facet name="output"><h:outputText value="#{pt.areaCubiertaConstr}"></h:outputText> </f:facet>
+                            <f:facet name="input">
+                                <p:inputText value="#{pt.areaCubiertaConstr}" style="width:96%" label="Dpto" onkeypress="validateFloatValueAndFocusNext(event, '')">
+                                    <p:ajax listener="#{editarAlfaNumericoProcess.calcularAlicuota(pt)}" update="phs"/>
+                                </p:inputText>
+                            </f:facet>
+                        </p:cellEditor>
+                    </p:column>
+                    <p:column style="text-align: right;">
+                        <p:cellEditor>
+                            <f:facet name="output"><h:outputText value="#{pt.areaCubiertaConstrComunal}"></h:outputText> </f:facet>
+                            <f:facet name="input">
+                                <p:inputText value="#{pt.areaCubiertaConstrComunal}" style="width:96%" label="Dpto" onkeypress="validateFloatValueAndFocusNext(event, '')">
+                                    <p:ajax listener="#{editarAlfaNumericoProcess.calcularAlicuota(pt)}" update="phs"/>
+                                </p:inputText>
+                            </f:facet>
+                        </p:cellEditor>
+                    </p:column>
+                    <!--TOTAL CONSTRUIDA-->
+                    <p:column style="text-align: right;">
+                        <p:cellEditor>
+                            <f:facet name="output"><h:outputText value="#{pt.areaCubiertaConstTotal}"></h:outputText> </f:facet>
+                            <f:facet name="input">
+                                <p:inputText value="#{pt.areaCubiertaConstTotal}" style="width:96%" label="Dpto" onkeypress="validateFloatValueAndFocusNext(event, '')">
+                                    <p:ajax listener="#{editarAlfaNumericoProcess.calcularAlicuota(pt)}" update="phs"/>
+                                </p:inputText>
+                            </f:facet>
+                        </p:cellEditor>
+                    </p:column>
+                    <!--Restricción-->
+                    <p:column style="text-align: center;">
+                        <p:selectBooleanButton value="#{pt.transients['tieneRestriccion']}" offLabel="Si" onLabel="No">
+                            <p:ajax update="phs, phs_generate" listener="#{editarAlfaNumericoProcess.calcularAlicuota(pt)}"/>
+                        </p:selectBooleanButton>
+                    </p:column>
+                    <!--TOTAL CONSTRUIDA-->
+                    <p:column style="text-align: right;">
+                        <p:cellEditor>
+                            <f:facet name="output"><h:outputText value="#{pt.transients['comentarioRestriccion']}"></h:outputText> </f:facet>
+                            <f:facet name="input">
+                                <p:inputTextarea value="#{pt.transients['comentarioRestriccion']}" style="width:96%" label="Comentario" rows="3" cols="10">
+                                    <p:ajax update="phs" process="@this"/>
+                                </p:inputTextarea>
+                            </f:facet>
+                        </p:cellEditor>
+                    </p:column>
+                    <!--AVALUO-->
+                    <p:column style="text-align: right;">
+                        <h:outputText value="#{pt.avaluoSolar}"/>
+                    </p:column>
+                    <p:column style="text-align: right;">
+                        <h:outputText value="#{pt.avaluoConstruccion}" title="Alicuto construccion: #{pt.alicuotaConst}"/>
+                    </p:column>
+                    <p:column style="text-align: right;">
+                        <h:outputText value="#{pt.avaluoMunicipal}"/>
+                    </p:column>
+                    <f:facet name="footer">
+                        <h:panelGroup layout="block" id="footerPanel">
+                            <h:outputText value="Alícuota Comunal Total: #{editarAlfaNumericoProcess.totalAlicuotasComunal}"
+                                          styleClass="Fs15"/>
+                        </h:panelGroup>
+                    </f:facet>
+                    <p:rowExpansion id="rowEscritura">
+                        <p:tabView id="tabRowExpansion" prependId="false">
+                            <p:tab title="Datos escrituras">
+                                <h:panelGroup layout="block" id="infoEscritura" class="Wid100 MarTop10 Container">
+                                    <h:panelGroup layout="block" class="Wid100 Container100">
+                                        <h:outputText value="Tiene escritura: " styleClass="FontBold TexAlLeft"/>
+                                        <p:selectBooleanCheckbox value="#{pt.tieneEscritura}">
+                                            <p:ajax update="phs:#{index}:infoEscritura" listener="#{editarAlfaNumericoProcess.updateEscritura(index,pt.escritura )}"/>
+                                        </p:selectBooleanCheckbox>
+                                    </h:panelGroup>
+                                    <br/><br/>
+                                    <hr></hr>
+                                    <p:panelGrid columns="4" layout="grid" class="ui-panelgrid-blank" style="margin-bottom: 20px;" rendered="#{pt.tieneEscritura}">
+                                        <h:panelGroup layout="block" class="Responsive Fleft Wid25">
+                                            <p:outputLabel for="phs:#{index}:ficha_registral" value="Ficha registral:" styleClass="DispBlock Wid100"/>
+                                            <p:inputText id="ficha_registral" value="#{pt.escritura.numFicha}"
+                                                         onkeypress="validateIntegerValueAndFocusNext(event, 'phs:#{index}:notaria')"/>
+                                        </h:panelGroup>
+                                        <h:panelGroup layout="block" class="Responsive Fleft Wid25">
+                                            <p:outputLabel for="phs:#{index}:notaria" value="Notaría:" styleClass="DispBlock Wid100"/>
+                                            <p:inputText id="notaria" value="#{pt.escritura.notaria}"
+                                                         onkeypress="focusNextOnEnter(event, 'phs:#{index}:fecha_escritura_input')"/>
+                                        </h:panelGroup>
+                                        <h:panelGroup layout="block" class="Responsive Fleft ">
+                                            <p:outputLabel for="phs:#{index}:fecha_escritura" value="Fecha escritura:" styleClass="DispBlock Wid100"/>
+                                            <p:calendar id="fecha_escritura" value="#{pt.escritura.fecEscritura}" style="width: 180px;"
+                                                        mask="true" pattern="dd/MM/yyyy" onkeypress="focusNextOnEnter(event, 'phs:#{index}:fojas_desde')"/>
+                                        </h:panelGroup>
+                                        <h:panelGroup layout="block" class="Responsive Fleft ">
+                                            <p:outputLabel value="Fojas desde:" styleClass="DispBlock Wid100"/>
+                                            <p:inputText value="#{pt.escritura.folioDesde}"
+                                                         onkeypress="focusNextOnEnter(event, 'phs:#{index}:fojas_hasta')"/>
+                                        </h:panelGroup>
+                                        <h:panelGroup layout="block" class="Responsive Fleft ">
+                                            <p:outputLabel value="Fojas hasta:" styleClass="DispBlock Wid100"/>
+                                            <p:inputText value="#{pt.escritura.folioDesde}"
+                                                         onkeypress="focusNextOnEnter(event, 'phs:#{index}:nro_inscripcion')"/>
+                                        </h:panelGroup>
+                                        <h:panelGroup layout="block" class="Responsive Fleft ">
+                                            <p:outputLabel value="Nro. Inscripción:" styleClass="DispBlock Wid100"/>
+                                            <p:inputText value="#{pt.escritura.numRegistro}"
+                                                         onkeypress="validateIntegerValueAndFocusNext(event, 'phs:#{index}:repertorio')"/>
+                                        </h:panelGroup>
+                                        <h:panelGroup layout="block" class="Responsive Fleft ">
+                                            <p:outputLabel value="Repertorio:" styleClass="DispBlock Wid100"/>
+                                            <p:inputText value="#{pt.escritura.numRepertorio}"
+                                                         onkeypress="validateIntegerValueAndFocusNext(event, 'phs:#{index}:fecha_inscripcion_input')"/>
+                                        </h:panelGroup>
+                                        <h:panelGroup layout="block" class="Responsive Fleft ">
+                                            <p:outputLabel value="Fecha inscripción:" styleClass="DispBlock Wid100"/>
+                                            <p:calendar value="#{pt.escritura.fecInscripcion}"
+                                                        mask="true" pattern="dd/MM/yyyy" onkeypress="focusNextOnEnter(event, '')"/>
+                                        </h:panelGroup>
+                                    </p:panelGrid>
+                                    <br/>
+                                    <div class="ui-inputgroup">
+                                        <p:commandButton value="Grabar Escritura" actionListener="#{editarAlfaNumericoProcess.grabarEscritura(index)}"
+                                                         update="phs:#{index}:tabRowExpansion" rendered="#{pt.tieneEscritura}"/>
+                                    </div>
+                                    <br/>
+                                </h:panelGroup>
+                            </p:tab>
+                            <p:tab title="Propietarios">
+                                <div class="ui-inputgroup" dir="rtl">
+                                    <p:commandButton value="Agregar propietario" icon="ui-icon-plus" actionListener="#{editarAlfaNumericoProcess.propietario(null, index)}"
+                                                     update="phs:#{index}:dtPropietarios">
+                                        <p:ajax event="dialogReturn" listener="#{editarAlfaNumericoProcess.procesarPropietario}" update="phs:#{index}:dtPropietarios"/>
+                                    </p:commandButton>
+                                </div>
+                                <br/>
+                                <p:dataTable id="dtPropietarios" value="#{pt.catPredioPropietarioCollection}" var="pp1" reflow="true" paginator="true" rows="5"
+                                             paginatorPosition="top" style="width: 100%">
+                                    <p:column headerText="Tipo">
+                                        <h:outputText value="#{pp1.tipo.valor}"/>
+                                    </p:column>
+                                    <p:column headerText="DNI">
+                                        <h:outputText value="#{pp1.ciuCedRuc}"/>
+                                    </p:column>
+                                    <p:column headerText="Descripcion">
+                                        <h:outputText value="#{pp1.extras.nombresCompletos}" style="text-transform: uppercase"/>
+                                    </p:column>
+                                    <p:column headerText="Acciones" style="text-align: center">
+                                        <p:commandLink title="Editar" actionListener="#{editarAlfaNumericoProcess.propietario(pp1, index)}">
+                                            <p:ajax event="dialogReturn" listener="#{editarAlfaNumericoProcess.procesarPropietario}" update="phs:#{index}:dtPropietarios"/>
+                                            <i class="fa fa-fw fa-pencil" style="font-size: 1.3em; margin-right: 4px; color: green;"></i>
+                                        </p:commandLink>
+                                        <p:spacer width="10"/>
+                                        <p:commandLink title="Quitar" actionListener="#{editarAlfaNumericoProcess.eliminarPropietario(pp1, index)}"
+                                                       update="phs:#{index}:dtPropietarios" partialSubmitFilter="true">
+                                            <p:ajax update="phs:#{index}:dtPropietarios"/>
+                                            <i class="fa fa-trash" style="font-size: 1.3em; margin-right: 4px; color: red;"></i>
+                                        </p:commandLink>
+                                    </p:column>
+                                </p:dataTable>
+                            </p:tab>
+                            <p:tab title="Componentes Alicuota" id="tabComponentes">
+                                <div class="ui-g">
+                                    <div class="ui-g-12">
+                                        <p:panelGrid columns="4" layout="grid" class="ui-panelgrid-blank" id="panelFormComp">
+                                            <h:panelGroup layout="block" class="Fleft MarRight20">
+                                                <h:outputText value="Tipo de componente: " styleClass="DispBlock"/>
+                                                <p:selectOneMenu id="tipo_comp" value="#{editarAlfaNumericoProcess.componenteSeleccionado.nombre}" style="width:125px">
+                                                    <f:selectItem itemLabel="Departamento" itemValue="Departamento"/>
+                                                    <f:selectItem itemLabel="Suite" itemValue="Suite"/>
+                                                    <f:selectItem itemLabel="Penthouse" itemValue="Penthouse"/>
+                                                    <f:selectItem itemLabel="Local comercial" itemValue="Local comercial"/>
+                                                    <f:selectItem itemLabel="Garaje" itemValue="Garaje"/>
+                                                    <f:selectItem itemLabel="Bodega" itemValue="Bodega"/>
+                                                </p:selectOneMenu>
+                                            </h:panelGroup>
+                                            <h:panelGroup layout="block" class="Fleft MarRight20">
+                                                <h:outputText value="Ubicacion: " styleClass="DispBlock"/>
+                                                <p:inputText id="ubicacion_comp" value="#{editarAlfaNumericoProcess.componenteSeleccionado.descripcionUbicacion}"
+                                                             onkeypress="focusNextOnEnter(event, 'phs:#{index}:num_comp')"/>
+                                            </h:panelGroup>
+                                            <h:panelGroup layout="block" class="Fleft MarRight20">
+                                                <h:outputText value="Numero: " styleClass="DispBlock"/>
+                                                <p:inputText id="num_comp" value="#{editarAlfaNumericoProcess.componenteSeleccionado.numero}"
+                                                             onkeypress="focusNextOnEnter(event, 'phs:#{index}:area_construccion_comp')"/>
+                                            </h:panelGroup>
+                                            <h:panelGroup layout="block" class="Fleft MarRight20">
+                                                <h:outputText value="Area Construccion: " styleClass="DispBlock"/>
+                                                <p:inputText id="area_construccion_comp" value="#{editarAlfaNumericoProcess.componenteSeleccionado.areaConstruccion}"
+                                                             onkeypress="validateFloatValueAndFocusNext(event, 'phs:#{index}:area_declarada_comp')"/>
+                                            </h:panelGroup>
+                                            <h:panelGroup layout="block" class="Fleft MarRight20">
+                                                <h:outputText value="Area declarada " styleClass="DispBlock"/>
+                                                <p:inputText id="area_declarada_comp" value="#{editarAlfaNumericoProcess.componenteSeleccionado.areaDeclarada}"
+                                                             onkeypress="validateFloatValueAndFocusNext(event, 'phs:#{index}:alicuota_util_comp')"/>
+                                            </h:panelGroup>
+                                            <h:panelGroup layout="block" class="Fleft MarRight20">
+                                                <h:outputText value="Alicuota util " styleClass="DispBlock"/>
+                                                <p:inputText id="alicuota_util_comp" value="#{editarAlfaNumericoProcess.componenteSeleccionado.alicuotaUtil}"
+                                                             onkeypress="validateFloatValueAndFocusNext(event, 'phs:#{index}:alicuota_comunal_comp')"/>
+                                            </h:panelGroup>
+                                            <h:panelGroup layout="block" class="Fleft MarRight20">
+                                                <h:outputText value="Alicuota comunal " styleClass="DispBlock"/>
+                                                <p:inputText id="alicuota_comunal_comp" value="#{editarAlfaNumericoProcess.componenteSeleccionado.alicuotaComunal}"
+                                                             onkeypress="validateFloatValueAndFocusNext(event, 'phs:#{index}:procesar_comp')"/>
+                                            </h:panelGroup>
+                                            <p:commandButton id="procesar_comp" value="Adicionar" actionListener="#{editarAlfaNumericoProcess.addComponenteAlicuotas(index)}"
+                                                             styleClass="MarRight20 " update="phs:#{index}:panel_componentes"
+                                                             process="phs:#{index}:panelFormComp"/>
+                                        </p:panelGrid>
+                                    </div>
+                                    <div class="ui-g-12">
+                                        <div class="ui-inputgroup">
+                                            <p:commandButton value="Actualizar" actionListener="#{editarAlfaNumericoProcess.updatePH(index)}" update="phs_generate, phs"/>
+                                        </div>
+                                    </div>
+                                </div>
+                                <br/>
+                                <br/>
+                                <h:panelGroup layout="block" class="Responsive Wid100 Container100" id="panel_componentes">
+                                    <p:dataTable id="componentes" var="c" value="#{pt.alicuotaComponentes}" editable="true" editMode="cell" rowIndexVar="pos" widgetVar="xxxx">
+                                        <f:facet name="header">
+                                            Componentes de Alicuota
+                                        </f:facet>
+
+                                        <p:columnGroup type="header">
+                                            <p:row>
+                                                <p:column headerText="NOMBRE" rowspan="2"/>
+                                                <p:column headerText="NUMERO" rowspan="2"/>
+                                                <p:column headerText="UBICACION" rowspan="2"/>
+                                                <p:column headerText="ALICUOTA" rowspan="1" colspan="2"/>
+                                                <p:column headerText="AREA" rowspan="1" colspan="2"/>
+                                                <p:column headerText="ACCIONES" rowspan="2"/>
+                                            </p:row>
+                                            <p:row>
+                                                <p:column headerText="UTIL"/>
+                                                <p:column headerText="COMUNAL"/>
+                                                <p:column headerText="DECLARADA"/>
+                                                <p:column headerText="CONSTRUIDA"/>
+                                            </p:row>
+                                        </p:columnGroup>
+                                        <p:column>
+                                            <p:cellEditor>
+                                                <f:facet name="output"><h:outputText value="#{c.nombre}"/></f:facet>
+                                                <f:facet name="input"><p:inputText id="modelInput" value="#{c.nombre}" style="width:96%"/></f:facet>
+                                            </p:cellEditor>
+                                        </p:column>
+                                        <p:column>
+                                            <p:cellEditor>
+                                                <f:facet name="output"><h:outputText value="#{c.numero}"/></f:facet>
+                                                <f:facet name="input"><p:inputText value="#{c.numero}" style="width:96%"/></f:facet>
+                                            </p:cellEditor>
+                                        </p:column>
+                                        <p:column>
+                                            <p:cellEditor>
+                                                <f:facet name="output"><h:outputText value="#{c.descripcionUbicacion}"/></f:facet>
+                                                <f:facet name="input"><p:inputText value="#{c.descripcionUbicacion}" style="width:96%"/></f:facet>
+                                            </p:cellEditor>
+                                        </p:column>
+                                        <p:column>
+                                            <p:cellEditor>
+                                                <f:facet name="output"><h:outputText value="#{c.alicuotaUtil}"/></f:facet>
+                                                <f:facet name="input"><p:inputText value="#{c.alicuotaUtil}" style="width:96%"
+                                                                                   onkeypress="validateFloatValueAndFocusNext(event, '')">
+                                                    <!--<p:ajax event="blur" listener="# {editarAlfaNumericoProcess.updatePH(index)}" update="phs_generate,phs" />-->
+                                                </p:inputText>
+                                                </f:facet>
+                                            </p:cellEditor>
+                                        </p:column>
+                                        <p:column>
+                                            <p:cellEditor>
+                                                <f:facet name="output"><h:outputText value="#{c.alicuotaComunal}"/></f:facet>
+                                                <f:facet name="input"><p:inputText value="#{c.alicuotaComunal}" style="width:96%"
+                                                                                   onkeypress="validateFloatValueAndFocusNext(event, '')">
+                                                    <!--<p:ajax event="blur" listener="#{editarAlfaNumericoProcess.updatePH(index)}" update="phs_generate,phs" />-->
+                                                </p:inputText>
+                                                </f:facet>
+                                            </p:cellEditor>
+                                        </p:column>
+                                        <p:column>
+                                            <p:cellEditor>
+                                                <f:facet name="output"><h:outputText value="#{c.areaDeclarada}"/></f:facet>
+                                                <f:facet name="input"><p:inputText value="#{c.areaDeclarada}" style="width:96%"
+                                                                                   onkeypress="validateFloatValueAndFocusNext(event, '')">
+                                                    <!--<p:ajax event="blur" listener="# {editarAlfaNumericoProcess.updatePH(index)}" update="phs_generate,phs" />-->
+                                                </p:inputText>
+                                                </f:facet>
+                                            </p:cellEditor>
+                                        </p:column>
+                                        <p:column>
+                                            <p:cellEditor>
+                                                <f:facet name="output"><h:outputText value="#{c.areaConstruccion}"/></f:facet>
+                                                <f:facet name="input"><p:inputText value="#{c.areaConstruccion}" style="width:96%"
+                                                                                   onkeypress="validateFloatValueAndFocusNext(event, '')">
+                                                    <!--<p:ajax event="blur" listener="# {editarAlfaNumericoProcess.updatePH(index)}" update="phs_generate,phs" />-->
+                                                </p:inputText>
+                                                </f:facet>
+                                            </p:cellEditor>
+                                        </p:column>
+                                        <p:column style="text-align: center;">
+                                            <p:commandButton icon="fa fa-trash-o white" title="Eliminar"
+                                                             actionListener="#{editarAlfaNumericoProcess.deleteComponenteAlicuotas(index, pos)}"
+                                                             update="phs:#{index}:panel_componentes">
+                                                <p:confirm header="Confirmación" message="Seguro que desea eliminar el Componente  #{c.nombre} #{c.numero}" icon="ui-icon-alert"/>
+                                            </p:commandButton>
+                                            <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                                                <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes" icon="fa fa-check white"/>
+                                                <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no" icon="fa fa-times white"/>
+                                            </p:confirmDialog>
+                                        </p:column>
+                                    </p:dataTable>
+                                </h:panelGroup>
+                                <br/><br/>
+                                <h:panelGroup layout="block" class="Responsive Wid100 Container100 MarTop20">
+                                    <h:panelGroup layout="block" class="Fleft MarRight20">
+                                        <h:outputText value="Observaciones: " styleClass="DispBlock"/>
+                                        <p:inputTextarea value="#{pt.observaciones}" style="width: 97% !important;" styleClass="Wid100" cols="300"/>
+                                    </h:panelGroup>
+                                </h:panelGroup>
+                            </p:tab>
+                        </p:tabView>
+                    </p:rowExpansion>
+                </p:dataTable>
+                <div dir="rtl">
+                    <br/><br/>
+                    <p:commandButton id="guardarPhs" icon="fa fa-save" actionListener="#{editarAlfaNumericoProcess.grabarCuadroAlicuotas()}"
+                                     value="Grabar cuadro alicuotas" styleClass="white Fright" update="pngBotones">
+                    </p:commandButton>
+                </div>
+            </div>
+        </div>
+    </h:panelGroup>
+</h:panelGroup>
+</html>

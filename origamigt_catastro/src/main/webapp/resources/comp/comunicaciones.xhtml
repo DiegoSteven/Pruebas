@@ -1,0 +1,102 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:cc="jakarta.faces.composite"
+      xmlns:p="primefaces"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core">
+
+<cc:interface>
+    <cc:attribute name="editarComunicacion" type="java.lang.Boolean" required="true"/>
+</cc:interface>
+
+<cc:implementation>
+    <div class="ui-g">
+        <div class="ui-g-12">
+            <h:panelGroup rendered="#{not empty procesosVentanillaMb.formatosEncontrados and cc.attrs.editarComunicacion}">
+                <p:outputLabel
+                        value="Escoja un formato de comunicación"
+                        style="font-size: 14px; font-weight: bolder"/><br/>
+                <p:selectOneMenu
+                        value="#{procesosVentanillaMb.servicioFormato}"
+                        converter="dtoConverter"
+                        style="width: 100%; font-weight: bolder; font-size: 14px">
+                    <p:ajax update="@this"/>
+                    <f:selectItem
+                            itemLabel="Seleccione un formato"
+                            itemValue="#{null}"/>
+                    <f:selectItems
+                            itemLabel="#{sf.codigo}"
+                            itemValue="#{sf}"
+                            value="#{procesosVentanillaMb.formatosEncontrados}"
+                            var="sf"/>
+                </p:selectOneMenu>
+                <br/>
+                <br/>
+            </h:panelGroup>
+            <p:dataTable id="dtInformes" value="#{procesosVentanillaMb.comunicaciones}"
+                         widgetVar="dtInformes"
+                         var="comunicacion" rows="10" paginator="false" lazy="false"
+                         emptyMessage="No se han agregado adjuntos." paginatorAlwaysVisible="false"
+                         styleClass="Fs14">
+                <f:facet name="header">
+                    <p:outputLabel value="Comunicaciones" styleClass="Fs15"/>
+                </f:facet>
+                <p:column headerText="Documento" width="1%" styleClass="Fs14">
+                    <h:outputText value="#{comunicacion.anexo.descripcion}"/>
+                </p:column>
+
+                <p:column headerText="Descripción" width="1%" styleClass="Fs14">
+                    <h:outputText value="#{comunicacion.descripcion}"/>
+                </p:column>
+
+                <p:column headerText="Usuario" width="1%" styleClass="Fs14">
+                    <h:outputText value="#{comunicacion.usuarioRegistro}"/>
+                </p:column>
+                <p:column headerText="Fecha de registro" width="1%" styleClass="Fs14">
+                    <h:outputText value="#{comunicacion.fechaRegistro}">
+                        <f:convertDateTime pattern="dd-MM-yyyy HH:mm"/>
+                    </h:outputText>
+                </p:column>
+                <p:column headerText="Archivo" width="1%" styleClass="Fs14">
+                    <div align="center">
+                        <p:commandLink
+                                actionListener="#{procesosVentanillaMb.editarComunicacion(comunicacion)}"
+                                title="Editar comunicación" process="@this"
+                                rendered="#{cc.attrs.editarComunicacion}">
+                            <i class="fa fa-pencil" style="font-size: 20px; color: rebeccapurple"/>
+                            <p:ajax
+                                    event="dialogReturn"
+                                    listener="#{procesosVentanillaMb.seleccionarComunicacionEditada}"
+                                    update="tabs"/>
+                        </p:commandLink>
+                        <p:spacer width="5"/>
+                        <p:commandLink
+                                actionListener="#{procesosVentanillaMb.visualizarDocumentoDetalle(comunicacion)}"
+                                title="Ver documento" process="@this">
+                            <i class="fa fa-file-pdf-o" style="font-size: 20px; color: blue"/>
+                        </p:commandLink>
+                        <p:spacer width="5"/>
+                        <p:commandLink
+                                actionListener="#{procesosVentanillaMb.descargarDocumentoDetalle(comunicacion)}"
+                                title="Descargar documento" process="@this">
+                            <i class="fa fa-download" style="font-size: 20px; color: green"/>
+                        </p:commandLink>
+                        <p:spacer width="5"/>
+                        <p:commandLink
+                                actionListener="#{procesosVentanillaMb.eliminarComunicacion(comunicacion)}"
+                                title="Eliminar documento del trámite" process="@this"
+                                update="tabs">
+                            <i class="fa fa-close" style="font-size: 20px; color: red"/>
+                            <p:confirm header="Confirmación"
+                                       message="¿Está seguro de eliminar el documento del trámite?"
+                                       icon="ui-icon-alert"/>
+                        </p:commandLink>
+                    </div>
+
+                </p:column>
+
+            </p:dataTable>
+        </div>
+    </div>
+</cc:implementation>
+</html>

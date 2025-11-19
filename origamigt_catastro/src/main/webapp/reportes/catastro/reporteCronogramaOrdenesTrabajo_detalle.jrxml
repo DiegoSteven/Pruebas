@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="reporteCronogramaOrdenesTrabajo_detalle" language="groovy" pageWidth="802" pageHeight="555" orientation="Landscape" columnWidth="802" leftMargin="0" rightMargin="0" topMargin="0" bottomMargin="0" uuid="b9c1e972-8de5-4089-8e6c-11effe48ea7c">
+	<property name="ireport.zoom" value="1.0"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<parameter name="FECHA" class="java.util.Date">
+		<defaultValueExpression><![CDATA[]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[SELECT ot.fec_ini fecha_inicio, upper(concat(COALESCE(pr.apellidos,''),' ',COALESCE(pr.nombres,''))) responsable, upper(concat(COALESCE(paux.apellidos,''),' ',COALESCE(paux.nombres,''))) auxiliar,
+cp.id id_predio, cp.clave_cat, cpa.descripcion parroquia, cpp.nombres_completos propietario, concat(COALESCE('URB: '||cp.nombre_urb||' ',''),COALESCE(('SECTOR: '||cp.sector),'')) ubicacion
+FROM sgm_app.orden_det od
+INNER JOIN sgm_app.orden_trabajo ot ON ot.id = od.orden
+INNER JOIN sgm_app.cat_predio cp ON cp.id = od.predio
+INNER JOIN sgm_app.cat_predio_propietario cpp ON cpp.predio = cp.id AND cpp.estado = 'A'
+AND cpp.tipo = 60 --PROPIETARIO TITULAR
+INNER JOIN sgm_app.cat_parroquia cpa ON cpa.id = cp.parroquia
+INNER JOIN sgm_app.acl_user ur ON ur.id = ot.responsable
+INNER JOIN sgm_app.cat_ente pr ON pr.id = ur.ente
+INNER JOIN sgm_app.acl_user us ON us.id = ot.supervisor
+INNER JOIN sgm_app.cat_ente ps ON ps.id = us.ente
+LEFT JOIN sgm_app.acl_user uaux ON uaux.id = ot.responsable_aux
+LEFT JOIN sgm_app.cat_ente paux ON paux.id = uaux.ente
+WHERE ot.fec_ini = $P{FECHA} AND ot.estado
+ORDER BY ot.fec_ini]]>
+	</queryString>
+	<field name="fecha_inicio" class="java.sql.Date"/>
+	<field name="responsable" class="java.lang.String"/>
+	<field name="auxiliar" class="java.lang.String"/>
+	<field name="id_predio" class="java.lang.Long"/>
+	<field name="clave_cat" class="java.lang.String"/>
+	<field name="parroquia" class="java.lang.String"/>
+	<field name="propietario" class="java.lang.String"/>
+	<field name="ubicacion" class="java.lang.String"/>
+	<detail>
+		<band height="20">
+			<textField isBlankWhenNull="true">
+				<reportElement isPrintRepeatedValues="false" x="72" y="0" width="80" height="20" uuid="bf2d91f1-3312-4475-9d95-a69c7f3a5e99"/>
+				<box>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{clave_cat}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement isPrintRepeatedValues="false" x="269" y="0" width="111" height="20" uuid="a70b94ac-a0f0-4a40-b7ee-1ca349548d84"/>
+				<box>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{propietario}]]></textFieldExpression>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement isPrintRepeatedValues="false" x="380" y="0" width="158" height="20" uuid="2e51f11f-f4d6-404c-9ba6-084be01dd26b"/>
+				<box>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+			</textField>
+			<textField isBlankWhenNull="true">
+				<reportElement isPrintRepeatedValues="false" x="649" y="0" width="153" height="20" uuid="588c4d10-0612-4904-94b6-3adaa83b9659"/>
+				<box>
+					<leftPen lineWidth="0.25"/>
+					<bottomPen lineWidth="0.25"/>
+					<rightPen lineWidth="0.25"/>
+				</box>
+				<textElement textAlignment="Center" verticalAlignment="Middle">
+					<font size="7"/>
+				</textElement>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

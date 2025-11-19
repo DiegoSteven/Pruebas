@@ -163,7 +163,7 @@ public class CrearSubprocesoMB extends BpmManageBeanBaseRoot implements Serializ
             ss.agregarParametro("formEdicion", currentTask.getFormKey());
             ss.agregarParametro("taskName", currentTask.getName());
             ss.agregarParametro("proceso", TipoProceso.FUSIONAR_PREDIOS);
-            JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
+            JsfUtil.redirectFaces("/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
         }
 
     }
@@ -183,7 +183,7 @@ public class CrearSubprocesoMB extends BpmManageBeanBaseRoot implements Serializ
             ss.agregarParametro("formRevision", this.getVariable(this.getTaskId(), "formRevision"));
             ss.agregarParametro("taskName", currentTask.getName());
             ss.agregarParametro("proceso", TipoProceso.FUSIONAR_PREDIOS);
-            JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
+            JsfUtil.redirectFaces("/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
         }
     }
 

@@ -1,0 +1,72 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:cc="jakarta.faces.composite"
+      xmlns:p="primefaces"
+      xmlns:h="jakarta.faces.html">
+
+<cc:interface>
+    <cc:attribute name="task" type="org.activiti.engine.task.Task" required="true"/>
+    <cc:attribute name="tramite" type="com.origami.sgm.entities.HistoricoTramites" required="true"/>
+    <cc:attribute name="nameTask" type="java.lang.String" required="false"/>
+    <cc:attribute name="usuario" type="java.lang.String" required="false"/>
+    <cc:attribute name="subproceso" type="java.lang.String" required="false"/>
+</cc:interface>
+
+<cc:implementation>
+    <div class="ui-g">
+        <div class="ui-g-12">
+            <div class="TitleTask">
+                <p:outputLabel value="TAREA: #{cc.attrs.task.name eq null? cc.attrs.nameTask : cc.attrs.task.name}"
+                               class="Fs30 FontBold TitleTask-text"/>
+            </div>
+        </div>
+        <div class="ui-g-8">
+            <h:panelGroup class="Wid99 TaskProperty" layout="block">
+                <p:outputLabel value="NOMBRE DEL TRÁMITE:    " class="FontBold Fs14"/>
+                <p:outputLabel value="#{procesosVentanillaMb.solicitudServicio.servicio.nombre}" style="text-transform: uppercase"
+                               class="Fs14"/>
+                <br/>
+            </h:panelGroup>
+        </div>
+        <div class="ui-g-2">
+            <h:panelGroup class="Wid97 TaskProperty" layout="block">
+                <p:outputLabel value="NO. TRÁMITE:    " class="FontBold Fs14"/>
+                <p:outputLabel value="#{cc.attrs.tramite.tramite}" class="Fs14"/>
+            </h:panelGroup>
+        </div>
+        <div class="ui-g-2">
+            <h:panelGroup class="Wid96 TaskProperty" layout="block">
+                <p:outputLabel value="USUARIO:    " class="FontBold Fs14"/>
+                <p:outputLabel value="#{cc.attrs.task.assignee eq null? cc.attrs.usuario : cc.attrs.task.assignee}"
+                               class="Fs14"/>
+            </h:panelGroup>
+        </div>
+        <div class="ui-g-12">
+
+            <p:outputPanel style="justify-content: center; text-align: center;" rendered="#{procesosVentanillaMb.solicitudServicio.tipoApp ne null}">
+                <p:outputLabel value="TRÁMITE EN LÍNEA WEB"
+                               style="text-transform: uppercase; font-weight: bold; padding: 0.5em 1em; color: blue;"
+                               styleClass="Fs14"
+                               rendered="#{procesosVentanillaMb.solicitudServicio.tipoApp  eq 'APP_WEB'}"/>
+                <p:outputLabel value="TRÁMITE EN LÍNEA MÓVIL"
+                               style="text-transform: uppercase; font-weight: bold; padding: 0.5em 1em; color: blue;"
+                               styleClass="Fs14"
+                               rendered="#{procesosVentanillaMb.solicitudServicio.tipoApp eq 'APP_MOVIL'}"/>
+                <p:outputLabel value="TRÁMITE PRESENCIAL"
+                               style="text-transform: uppercase; font-weight: bold; padding: 0.5em 1em; color: blue;"
+                               styleClass="Fs14"
+                               rendered="#{procesosVentanillaMb.solicitudServicio.tipoApp eq 'APP_INTERNA'}"/>
+                <br/>
+                <br/>
+            </p:outputPanel>
+
+            <p:outputPanel style="justify-content: center; text-align: center;" rendered="#{cc.attrs.subproceso ne null}">
+                <p:outputLabel value="SUBPROCESO DE #{cc.attrs.subproceso}"
+                               style="text-transform: uppercase; font-weight: bold; border-radius: 5px; border-bottom: 1px solid #59c7b5; padding: 0.5em 1em;"
+                               styleClass="Fs14"/>
+                <br/>
+            </p:outputPanel>
+        </div>
+    </div>
+</cc:implementation>
+</html>

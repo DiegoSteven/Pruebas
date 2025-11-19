@@ -373,6 +373,18 @@ public class BusquedaModel implements Serializable {
             return wc;
         }
 
+        public static Object isNotNull() {
+            WhereCondition wc = new WhereCondition();
+            wc.setComparador(ComparatorOp.IS_NOT_NULL.name());
+            return wc;
+        }
+
+        public static Object isNull() {
+            WhereCondition wc = new WhereCondition();
+            wc.setComparador(ComparatorOp.IS_NULL.name());
+            return wc;
+        }
+
         public String getComparador() {
             return comparador;
         }

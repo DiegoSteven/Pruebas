@@ -1,0 +1,332 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="primefaces"
+      xmlns:f="jakarta.faces.core"
+      xmlns:cs="jakarta.faces.composite/dialog"
+>
+<f:metadata>
+    <f:event type="preRenderView" listener="#{expropiacionView.initView()}"/>
+    <f:viewParam name="idPredio" value="#{expropiacionView.idPredio}"/>
+    <f:viewParam name="idCatPredioBloq" value="#{expropiacionView.idCatPredioBloq}"/>
+    <f:viewParam name="nuevo" value="#{expropiacionView.esNuevo}"/>
+    <f:viewParam name="ver" value="#{expropiacionView.ver}"/>
+</f:metadata>
+<h:head>
+    <f:facet name="first">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"/>
+        <meta name="apple-mobile-web-app-capable" content="yes"/>
+        <meta name="theme-color" content="#{guestPreferences.themeColors[guestPreferences.theme]}"/>
+        <link rel="shortcut icon" type="image/jpg" href="#{request.contextPath}/resources/barcelona-layout/images/logo-origami.png"/>
+    </f:facet>
+    <title>Expropiación</title>
+    <h:outputScript name="js/layout.js" library="barcelona-layout"/>
+    <h:outputScript name="js/app.js" library="sigef"/>
+    <h:outputStylesheet name="css/layout-#{empty themeView.color? 'teal' : themeView.color}.css" library="barcelona-layout"/>
+    <h:outputStylesheet name="css/app.css" library="sigef"/>
+</h:head>
+<h:body>
+    <h:form id="formProp" prependId="false">
+        <p:growl globalOnly="true" showDetail="true" showSummary="true">
+            <p:autoUpdate/>
+        </p:growl>
+        <h:panelGroup id="pngInfPredio">
+            <div class="ui-g ui-md">
+                <div class="ui-g-4 ui-md-4">
+                    <div class="card">
+                        <p:outputLabel value="Datos Generales" class="Fs16 blue2 Wid97 FontBold"
+                                       style="width: 100% !important;border-bottom: 1px solid blue;display: block;text-align: center; margin-top: -10px;"/>
+                        <h:panelGrid columns="2" class="block" style="width: 100%" id="pngInfGenPredio">
+                            <h:outputText value="Clave Catastral: " style="font-weight: bold"/>
+                            <h:panelGroup class="Wid100">
+                                <div class="ui-inputgroup-addon">
+                                    <p:inputText id="nBloque" value="#{expropiacionView.expropiacion.claveNueva}" readonly="#{expropiacionView.esVer}" class="Wid85"/>
+                                    <p:commandLink actionListener="#{expropiacionView.buscarPredio()}" update="pngInfPredio">
+                                        <i class="fa fa-search" style="font-size: 1.3em; margin-right: 4px;"></i>
+                                    </p:commandLink>
+                                </div>
+                            </h:panelGroup>
+                            <h:outputText value="Nombre Propietario: " style="font-weight: bold"/>
+                            <p:inputText id="nombreProp" value="#{expropiacionView.expropiacion.predio.nombrePropietarios}" readonly="true" class="Wid97"/>
+                            <h:outputText value="Dirección: " style="font-weight: bold"/>
+                            <p:inputText id="dirPredio" value="#{expropiacionView.expropiacion.predio.direccionPredio}" readonly="true" class="Wid97"/>
+                            <h:outputText value="Barrio: " style="font-weight: bold"/>
+                            <p:inputText id="barrPredio1" value="#{expropiacionView.expropiacion.predio.ciudadela.nombre}" readonly="#{expropiacionView.esVer}"
+                                         rendered="#{expropiacionView.expropiacion.predio.ciudadela ne null}" class="Wid97"/>
+                            <p:inputText id="barrPredio2" value="" readonly="#{expropiacionView.esVer}" rendered="#{expropiacionView.expropiacion.predio.ciudadela eq null}"
+                                         class="Wid97"/>
+                        </h:panelGrid>
+                    </div>
+                </div>
+                <div class="ui-g-4 ui-md-4">
+                    <div class="card">
+                        <p:outputLabel value="Sector de Valor" class="Fs16 Wid97 FontBold"
+                                       style="width: 100% !important;border-bottom: 1px solid blue;display: block;text-align: center; margin-top: -10px;"/>
+                        <h:panelGrid columns="2" class="block" style="width: 100%" id="pngInfSecValPred">
+                            <h:outputText value="Sector Valor: " style="font-weight: bold"/>
+                            <p:inputText id="sectValPred" value="#{expropiacionView.predioGraficoServ.ctSectoresValor.NZona}" readonly="true" class="Wid97"/>
+                            <h:outputText value="Área Total Terreno: " style="font-weight: bold"/>
+                            <p:inputText id="AreaPred" value="#{expropiacionView.expropiacion.predio.areaSolar}" readonly="true" class="Wid97"/>
+                            <h:outputText value="Avalúo Terreno: " style="font-weight: bold"/>
+                            <p:inputText id="avalPred" value="#{expropiacionView.expropiacion.predio.avaluoMunicipal}" readonly="true" class="Wid97"/>
+                            <h:outputText value="Valor M2 Terreno: " style="font-weight: bold"/>
+                            <p:inputText id="valM2Pred" value="#{expropiacionView.expropiacion.predio.valorM2Calculado}" readonly="true" class="Wid97"/>
+                        </h:panelGrid>
+                    </div>
+                </div>
+                <div class="ui-g-4 ui-md-4">
+                    <div class="card">
+                        <p:outputLabel value="Eje de Valor" class="Fs16 Wid97 FontBold"
+                                       style="width: 100% !important;border-bottom: 1px solid blue;display: block;text-align: center; margin-top: -10px;"/>
+                        <h:panelGrid columns="2" class="block" style="width: 100%" id="pngInfEjeValPred">
+                            <h:outputText value="Eje de Valor: " style="font-weight: bold"/>
+                            <p:inputText value="#{expropiacionView.predioGraficoServ.ejeC.descripcion}" readonly="true" class="Wid97"/>
+                            <h:outputText value="Código: " style="font-weight: bold"/>
+                            <p:inputText value="#{expropiacionView.predioGraficoServ.ejeC.codigo}" readonly="true" class="Wid97"/>
+                            <h:outputText value="Valor: " style="font-weight: bold"/>
+                            <p:inputText value="#{expropiacionView.predioGraficoServ.ejeC.valor}" readonly="true" class="Wid97"/>
+                            <h:outputText value="Estado: " style="font-weight: bold"/>
+                            <p:inputText value="#{expropiacionView.predioGraficoServ.ejeC.estado}" readonly="true" class="Wid97"/>
+                        </h:panelGrid>
+                    </div>
+                </div>
+                <!--<div class="ui-g-12 ui-md-12">-->
+                <p:tabView prependId="false">
+                    <p:tab title="Calculo Valor Base Terreno">
+                        <!--                        <div class="card">-->
+                        <p:panelGrid id="pngDetInfPred" columns="4" rendered="#{!expropiacionView.esVer}" class="ui-panelgrid-blank" layout="grid"
+                                     style="width: 100% !important; display: block;">
+                            <cs:compInputSelect id="tipo" label="Tipo Detalle" bind="#{expropiacionView.detalle.tipoDetalle}" catalogo="expropiacion-tipo_detalle"
+                                                defaultValue="1" disabled="#{expropiacionView.esVer}" update="catalogoRbr, rubnDatoAdc" process="formProp"/>
+
+                            <h:panelGroup id="catalogoRbr" layout="block" class="Responsive100 Responsive">
+                                <h:outputText value="Rubro:" style="font-weight: bolder" class="FontBold DispBlock Wid100"/>
+                                <p:selectOneMenu value="#{expropiacionView.rubro}" converter="#{expropiacionView.converterRp}" autoWidth="false" class="Wid97">
+                                    <f:selectItem itemLabel="Seleccionar..." itemValue="#{null}"/>
+                                    <f:selectItems value="#{expropiacionView.bucarCatalogo()}" var="ct1" itemLabel="#{ct1.mensajeerror}" itemValue="#{ct1}"/>
+                                    <p:ajax update="pngDetInfPred, rubnDatoAdc, optRbr" listener="#{expropiacionView.procesarRubro()}" process="pngDetInfPred"/>
+                                </p:selectOneMenu>
+                            </h:panelGroup>
+                            <p:outputLabel rendered="#{empty expropiacionView.rubro.codigoerror}"/>
+                            <h:panelGroup id="rubnDatoAdc" layout="block" class="Responsive100 Responsive" rendered="#{not empty expropiacionView.rubro.codigoerror}">
+                                <h:outputText value="Opciones:" style="font-weight: bolder" class="FontBold DispBlock Wid100"/>
+                                <p:selectOneMenu id="optRbr" value="#{expropiacionView.detalle.catalogoAdicional}" converter="#{utilConverter}" autoWidth="false" class="Wid97">
+                                    <f:selectItem itemLabel="Seleccionar..." itemValue="#{null}"/>
+                                    <f:selectItems value="#{serviceLists.getCtlgItem(expropiacionView.rubro.codigoerror)}" var="rbr1" itemLabel="#{rbr1.valor}"
+                                                   itemValue="#{rbr1}"/>
+                                    <p:ajax update="valAfacRubr:valAfacRubr" process="pngDetInfPred" listener="#{expropiacionView.procesarDetalleAdc()}"/>
+                                </p:selectOneMenu>
+                            </h:panelGroup>
+                            <h:panelGroup class="Wid100">
+                                <div style="display: inline-flex;align-items: end;">
+                                    <div class="Wid80">
+                                        <cs:customImputText label="Valor / Caracteristica: " value="#{expropiacionView.detalle.valorCaract}"
+                                                            disabled="#{empty expropiacionView.rubro}" id="valAfacRubr"/>
+                                    </div>
+                                    <p:commandButton actionListener="#{expropiacionView.agregarDetalle()}" update="dtInfGenExp, pngDetInfPred, pngInfPredio" icon="fa fa-plus"
+                                                     style="border-radius: 3px !important; width: 30px; height: 30px;" process="pngDetInfPred"/>
+                                </div>
+                            </h:panelGroup>
+                        </p:panelGrid>
+                        <!--                        </div>-->
+                        <p:dataTable id="dtInfGenExp" value="#{expropiacionView.expropiacion.detallesTer}" var="bc" emptyMessage="No se encontro ningún registro"
+                                     style="width: 100%;" rows="30" rowsPerPageTemplate="10,20,30, 50" paginator="true" paginatorAlwaysVisible="false" paginatorPosition="top">
+                            <p:column headerText="Tipo" groupRow="true">
+                                <h:outputText value="#{bc.tipoDetalle.valor}" title="#{bc.rubro}"/>
+                            </p:column>
+                            <p:column headerText="Rubro" width="20%">
+                                <h:outputText value="#{bc.nombreDetalle}"/>
+                            </p:column>
+                            <p:column headerText="Valor Rubro" width="12%">
+                                <h:outputText value="#{bc.catalogoAdicional.valor}"/>
+                            </p:column>
+                            <p:column headerText="Valor/Caract" class="TexAlRight" width="8%">
+                                <h:outputText value="#{bc.valorCaract}"/>
+                            </p:column>
+                            <p:column headerText="Valor Afectación" class="TexAlRight" groupRow="true" width="8%">
+                                <h:outputText value="#{bc.valorAfectado}"/>
+                            </p:column>
+                            <p:column headerText="***" width="5%" rendered="#{!expropiacionView.esVer}" class="TexAlCenter">
+                                <p:commandLink title="Eliminar" actionListener="#{expropiacionView.eliminarDetalle(bc)}" update="dtInfGenExp">
+                                    <i class="fa fa-trash" style="font-size: 1.3em; margin-right: 4px; color: red;"></i>
+                                </p:commandLink>
+                                <p:spacer width="3"/>
+                                <p:commandLink title="Editar Información" actionListener="#{expropiacionView.editarRubro(bc)}" update="pngDetInfPred">
+                                    <i class="fa fa-fw fa-pencil" style="font-size: 1.3em; margin-right: 4px; color: blue;"></i>
+                                </p:commandLink>
+                            </p:column>
+                        </p:dataTable>
+                    </p:tab>
+                    <p:tab title="Calculo Valor Internas y Cultivos">
+                        <div class="card">
+                            <!--<p:outputLabel value="Calculo Valor Internas y Cultivos" class="Fs14 Wid97" style="width: 100% !important;border-bottom: 1px solid blue;display: block;text-align: center; margin-top: -10px;" />-->
+                            <p:panelGrid id="pngDetInfPredObCu" columns="6" rendered="#{!expropiacionView.esVer}" class="ui-panelgrid-blank" layout="grid"
+                                         style="width: 100% !important; display: block;">
+                                <cs:compInputSelect id="tipoObCu" label="Categoría" bind="#{expropiacionView.detalle.tipoDetalle}" catalogo="expropiacion-tipo_detalle_oc"
+                                                    defaultValue="1" disabled="#{expropiacionView.esVer}" update="rubnDatoAdcObCu, inputVal" process="formProp"
+                                                    next="optRbrObCu_label"/>
+                                <h:panelGroup id="rubnDatoAdcObCu" layout="block" class="Responsive100 Responsive">
+                                    <h:outputText value="Tipo:" style="font-weight: bolder" class="FontBold DispBlock Wid100"/>
+                                    <p:selectOneMenu id="optRbrObCu" value="#{expropiacionView.detalle.catalogoAdicional}" converter="#{utilConverter}" autoWidth="false"
+                                                     class="Wid97"
+                                                     filter="true" filterMatchMode="contains" var="px1">
+                                        <f:selectItem itemLabel="Seleccionar..." itemValue="#{null}"/>
+                                        <f:selectItems value="#{serviceLists.getCtlgItem(expropiacionView.buscarCatlogoObCu(expropiacionView.detalle.tipoDetalle))}" var="rbrc1"
+                                                       itemLabel="#{rbrc1.valor}" itemValue="#{rbrc1}"/>
+                                        <p:column headerText="Valor" style="width:10%; text-align: right;">
+                                            <p:outputLabel value="#{px1.factor}" class="TexAlRight"/>
+                                        </p:column>
+                                        <p:column headerText="Descripción"> #{px1.valor} </p:column>
+                                    </p:selectOneMenu>
+                                </h:panelGroup>
+                                <h:panelGroup id="unidadAdmObCu" layout="block" class="Responsive100 Responsive">
+                                    <h:outputText value="Unidad de Medida:" style="font-weight: bolder" class="FontBold DispBlock Wid100"/>
+                                    <p:selectOneMenu id="cbUnidadMObCu" value="#{expropiacionView.detalle.catCul}" autoWidth="false" class="Wid97" converter="#{utilConverter}">
+                                        <f:selectItem itemLabel="Seleccionar..." itemValue="#{null}"/>
+                                        <f:selectItems value="#{serviceLists.getCtlgItem('unidad.medida')}" var="unidd1" itemLabel="#{unidd1.valor}" itemValue="#{unidd1}"/>
+                                    </p:selectOneMenu>
+                                </h:panelGroup>
+                                <cs:customImputText label="Longitud/Diametro: " value="#{expropiacionView.detalle.valorCoeficienteAfec}" id="longAfacRubrObCu"
+                                                    onkeypress="focusNextOnEnter(event, 'alturaAfacRubrObCu:alturaAfacRubrObCu')"/>
+                                <cs:customImputText label="Altura/Ancho: " value="#{expropiacionView.detalle.valorAfectado}" id="alturaAfacRubrObCu"
+                                                    onkeypress="focusNextOnEnter(event, 'valDepRubrObCu:valDepRubrObCu')"/>
+                                <h:panelGroup class="Wid100" id="inputVal">
+                                    <div style="display: inline-flex;align-items: end;">
+                                        <div class="Wid80">
+                                            <cs:customImputText label="Depreciación %: " value="#{expropiacionView.detalle.valorDepreciacion}" id="valDepRubrObCu"
+                                                                onkeypress="focusNextOnEnter(event, 'btnAddObraCult')"
+                                                                rendered="#{expropiacionView.detalle.tipoDetalle.orden ne 5}"/>
+                                            <cs:customImputText label="Cantidad: " value="#{expropiacionView.detalle.area}" id="valAreaRubrObCu"
+                                                                onkeypress="focusNextOnEnter(event, 'btnAddObraCult')"
+                                                                rendered="#{expropiacionView.detalle.tipoDetalle.orden eq 5}"/>
+                                        </div>
+                                        <p:commandButton actionListener="#{expropiacionView.agregarObraCult()}" update="dtInfGenExpObCu, pngDetInfPredObCu" icon="fa fa-plus"
+                                                         style="border-radius: 3px !important; width: 30px; height: 30px;" id="btnAddObraCult"
+                                                         oncomplete="focusNextOnEnter(event, 'tipoObCu:expropiacion-tipo_detalle_oc-input')"/>
+                                    </div>
+                                </h:panelGroup>
+                            </p:panelGrid>
+
+                            <p:dataTable id="dtInfGenExpObCu" value="#{expropiacionView.expropiacion.detallesObrCul}" var="obcu1" emptyMessage="No se encontro ningún registro"
+                                         style="width: 100%;" rows="30" rowsPerPageTemplate="10,20,30, 50" paginator="true" paginatorAlwaysVisible="false" paginatorPosition="top">
+                                <p:column headerText="Categoría" groupRow="true" width="10%">
+                                    <h:outputText value="#{obcu1.tipoDetalle.valor}"/>
+                                </p:column>
+                                <p:column headerText="Tipo">
+                                    <h:outputText value="#{obcu1.nombreDetalle}"/>
+                                </p:column>
+                                <p:column headerText="Longitud" width="5%">
+                                    <h:outputText value="#{obcu1.valorCoeficienteAfec}"/>
+                                </p:column>
+                                <p:column headerText="Altura" class="TexAlRight" width="5%">
+                                    <h:outputText value="#{obcu1.valorAfectado}"/>
+                                </p:column>
+                                <p:column headerText="Área" class="TexAlRight" width="5%">
+                                    <h:outputText value="#{obcu1.area}"/>
+                                </p:column>
+                                <p:column headerText="Valor" class="TexAlRight" groupRow="true" width="5%">
+                                    <h:outputText value="#{obcu1.catalogoAdicional.factor}"/>
+                                </p:column>
+                                <p:column headerText="Costo Actual" class="TexAlRight" width="5%">
+                                    <h:outputText value="#{obcu1.valorCaract}"/>
+                                </p:column>
+                                <p:column headerText="Depreciación %" class="TexAlRight" width="5%">
+                                    <h:outputText value="#{obcu1.valorDepreciacion}"/>
+                                </p:column>
+                                <p:column headerText="Valor" class="TexAlRight" groupRow="true" width="6%">
+                                    <h:outputText value="#{obcu1.valorCaract}"/>
+                                </p:column>
+                                <p:column headerText="***" width="5%" rendered="#{!expropiacionView.esVer}" class="TexAlCenter">
+                                    <p:commandLink title="Eliminar" actionListener="#{expropiacionView.eliminarDetalleObrCul(obcu1)}" update="dtInfGenExp">
+                                        <i class="fa fa-trash" style="font-size: 1.3em; margin-right: 4px; color: red;"></i>
+                                    </p:commandLink>
+                                    <p:spacer width="3"/>
+                                    <p:commandLink title="Editar Información" actionListener="#{expropiacionView.editarRubroObrCul(obcu1)}" update="pngDetInfPred">
+                                        <i class="fa fa-fw fa-pencil" style="font-size: 1.3em; margin-right: 4px; color: blue;"></i>
+                                    </p:commandLink>
+                                </p:column>
+                            </p:dataTable>
+                        </div>
+                    </p:tab>
+                </p:tabView>
+                <br/>
+                <br/>
+                <p:panel id="dtResumen">
+                    <p:dataTable id="dtResumenList" value="#{expropiacionView.expropiacion.detallesValorIndividual}" var="resumen" emptyMessage="No se encontro ningún registro"
+                                 style="width: 100%;" rows="30" rowsPerPageTemplate="10,20,30, 50" paginator="true" paginatorAlwaysVisible="false" paginatorPosition="top"
+                                 summary="true"
+                    >
+                        <p:column headerText="Rubro">
+                            <h:outputText value="#{resumen.nombreDetalle}" title="Rubro: #{resumen.rubro}"/>
+                        </p:column>
+                        <p:column headerText="Valor Rubro" width="12%">
+                            <h:outputText value="#{resumen.area}"/>
+                        </p:column>
+                        <p:column headerText="Valor/Caract" class="TexAlRight" width="8%">
+                            <h:outputText value="#{resumen.valorCaract}"/>
+                        </p:column>
+                        <p:column headerText="Valor Afectación" class="TexAlRight" width="14%">
+                            <h:outputText value="#{resumen.valorAfectado}"/>
+                        </p:column>
+
+                        <p:summaryRow rendered="true">
+                            <p:column width="70%">SUMAN TOTALES: </p:column>
+                            <p:column width="10%">#{expropiacionView.expropiacion.resumenAreaTotal}</p:column>
+                            <p:column width="10%">-</p:column>
+                            <p:column width="10%">#{expropiacionView.expropiacion.resumenAvaluoTotal}</p:column>
+                        </p:summaryRow>
+                    </p:dataTable>
+                    <p:panelGrid layout="tabular" columns="0" style="width: 100%;">
+                        <p:row>
+                            <p:column width="70%">SUMAN TOTALES: </p:column>
+                            <p:column width="10%">#{expropiacionView.expropiacion.resumenAreaTotal}</p:column>
+                            <p:column width="10%">-</p:column>
+                            <p:column width="10%">#{expropiacionView.expropiacion.resumenAvaluoTotal}</p:column>
+                        </p:row>
+                        <p:row>
+                            <p:column width="90%" colspan="3">VALOR M2 DEL TERRENO ACTUALIZADO: </p:column>
+                            <p:column width="10%">#{expropiacionView.expropiacion.resumenValorTerrenoAct}</p:column>
+                        </p:row>
+                    </p:panelGrid>
+                </p:panel>
+                <!--</div>-->
+            </div>
+        </h:panelGroup>
+
+        <center style="margin-top: 10px; margin-bottom: 20px">
+            <p:commandButton id="agregar" actionListener="#{expropiacionView.agregarExpropiacion()}" value="Agregar"
+                             rendered="#{expropiacionView.nuevo and !expropiacionView.esVer}"
+                             icon="ui-icon-plus" process="formProp" style="height: 30px; margin-right: 10px;" styleClass="btnStyle" update="formProp" class="green-button">
+            </p:commandButton>
+            <p:commandButton id="modificar" actionListener="#{expropiacionView.modificarExpropiacion()}" value="Modificar"
+                             rendered="#{!expropiacionView.nuevo and !expropiacionView.esVer}"
+                             icon="ui-icon-pencil" process="formProp" style="height: 30px; margin-right: 10px;" styleClass="btnStyle" update="formProp" class="green-button">
+            </p:commandButton>
+            <p:commandButton id="imprimir" actionListener="#{expropiacionView.imprimir()}" value="Imprimir" title="Imprime Reporte de Expropiación"
+                             icon="ui-icon-prinr" process="formProp" style="height: 30px; margin-right: 10px;" class="green-button">
+            </p:commandButton>
+            <p:commandButton id="cerrar" actionListener="#{expropiacionView.cerrar}" value="Cerrar" style="height: 30px; margin-right: 10px;" icon="ui-icon-close"
+                             class="red-button"/>
+        </center>
+        <br/>
+        <br/>
+        <br/>
+        <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" widgetVar="dlgConfirm">
+            <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-no ui-button-flat" class="green-button"/>
+            <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-yes" class="red-button"/>
+        </p:confirmDialog>
+    </h:form>
+
+    <p:ajaxStatus style="position:fixed; right:15px; bottom:15px" id="statusApp1">
+        <f:facet name="start">
+            <i class="fa fa-circle-o-notch fa-spin ajax-loader" aria-hidden="true" style="font-size: 80px"></i>
+        </f:facet>
+        <f:facet name="complete">
+            <h:outputText value=""/>
+        </f:facet>
+    </p:ajaxStatus>
+</h:body>
+</html>

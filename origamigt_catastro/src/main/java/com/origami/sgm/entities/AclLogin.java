@@ -1,0 +1,178 @@
+/*
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+package com.origami.sgm.entities;
+
+import jakarta.persistence.NamedQueries;
+
+import java.io.Serializable;
+import java.math.BigInteger;
+import java.util.Date;
+
+/**
+ *
+ * @author XndySxnchez
+ */
+
+
+
+public class AclLogin implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+
+    
+
+
+    private Long id;
+
+    private String ipUserSession;
+
+    
+    private Date fechaDoLogin;
+
+    
+    private Date fechaDoLogout;
+
+    private String userSessionName;
+
+    private BigInteger userSesionId;
+
+    /**
+     *
+     */
+    public AclLogin() {
+    }
+
+    /**
+     *
+     * @param id
+     */
+    public AclLogin(Long id) {
+        this.id = id;
+    }
+
+    /**
+     *
+     * @return
+     */
+    public Long getId() {
+        return id;
+    }
+
+    /**
+     *
+     * @param id
+     */
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    /**
+     *
+     * @return
+     */
+    public String getIpUserSession() {
+        return ipUserSession;
+    }
+
+    /**
+     *
+     * @param ipUserSession
+     */
+    public void setIpUserSession(String ipUserSession) {
+        this.ipUserSession = ipUserSession;
+    }
+
+    /**
+     *
+     * @return
+     */
+    public Date getFechaDoLogin() {
+        return fechaDoLogin;
+    }
+
+    /**
+     *
+     * @param fechaDoLogin
+     */
+    public void setFechaDoLogin(Date fechaDoLogin) {
+        this.fechaDoLogin = fechaDoLogin;
+    }
+
+    /**
+     *
+     * @return
+     */
+    public Date getFechaDoLogout() {
+        return fechaDoLogout;
+    }
+
+    /**
+     *
+     * @param fechaDoLogout
+     */
+    public void setFechaDoLogout(Date fechaDoLogout) {
+        this.fechaDoLogout = fechaDoLogout;
+    }
+
+    /**
+     *
+     * @return
+     */
+    public String getUserSessionName() {
+        return userSessionName;
+    }
+
+    /**
+     *
+     * @param userSessionName
+     */
+    public void setUserSessionName(String userSessionName) {
+        this.userSessionName = userSessionName;
+    }
+
+    /**
+     *
+     * @return
+     */
+    public BigInteger getUserSesionId() {
+        return userSesionId;
+    }
+
+    /**
+     *
+     * @param userSesionId
+     */
+    public void setUserSesionId(BigInteger userSesionId) {
+        this.userSesionId = userSesionId;
+    }
+
+    @Override
+    public int hashCode() {
+        int hash = 0;
+        hash += (id != null ? id.hashCode() : 0);
+        return hash;
+    }
+
+    @Override
+    public boolean equals(Object object) {
+        //  : Warning - this method won't work in the case the id fields are not set
+        if (!(object instanceof AclLogin)) {
+            return false;
+        }
+        AclLogin other = (AclLogin) object;
+        if ((this.id == null && other.id != null) || (this.id != null && !this.id.equals(other.id))) {
+            return false;
+        }
+        return true;
+    }
+
+    @Override
+    public String toString() {
+        return "AclLogin[ id=" + id + " ]";
+    }
+
+}

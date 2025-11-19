@@ -1,0 +1,133 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="primefaces"
+                xmlns:f="jakarta.faces.core"
+                xmlns:comp="jakarta.faces.composite/comp">
+
+    <ui:define name="title">Proceso #{revisionEdicionFlow.ht.tipoTramiteNombre}</ui:define>
+    <ui:param name="tittle" value="Proceso #{revisionEdicionFlow.ht.tipoTramiteNombre}"/>
+
+    <ui:define name="content">
+
+        <comp:titleTask task="#{revisionEdicionFlow.taskDataByTaskID}" tramite="#{revisionEdicionFlow.ht}"/>
+        <h:panelGroup layout="block" class="Wid100 Responsive100">
+
+            <h:form id="registroPHForm" prependId="false">
+                <br/>
+                <div class="ContainerIndent">
+                    <p:panel header="Detalle de los predios a Editar" style="margin-bottom:20px">
+                        <br/>
+                        <p:dataTable id="phs" value="#{revisionEdicionFlow.prediosGenerados}" var="pt" paginator="true" emptyMessage="No se encontró ningun predio"
+                                     style="top: 50px;"
+                                     rows="10"
+                                     paginatorPosition="bottom" rowsPerPageTemplate="5,10,15,20,30,50"
+                                     currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}" rowIndexVar="index"
+                                     paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+
+                            <f:facet name="header">
+                                Alicuotas generadas
+                            </f:facet>
+                            <p:columnGroup type="header">
+                                <p:row>
+                                    <p:column headerText="CLAVE ANT." rowspan="2" width="15%"/>
+                                    <p:column headerText="BIEN EXCLUSIVO" rowspan="2"/>
+                                    <p:column headerText="LOTE PLANO APROBADO" rowspan="2"/>
+                                    <p:column headerText="ALICUOTA" rowspan="1" colspan="4"/>
+                                    <p:column headerText="AREA ABIERTA" rowspan="1" colspan="2"/>
+                                    <p:column headerText="TOTAL TERRENO" rowspan="2"/>
+                                    <p:column headerText="AREA CUBIERTA CONSTRUIDA" rowspan="1" colspan="2"/>
+                                    <p:column headerText="TOTAL CONSTRUIDA" rowspan="1" colspan="2"/>
+                                </p:row>
+                                <p:row>
+                                    <p:column headerText="ALÍCUOTA PARCIAL BE CONSTRUIDO %"/>
+                                    <p:column headerText="ALÍCUOTA PARCIAL TERRENO %"/>
+                                    <p:column headerText="ALÍCUOTA TERRENO COMUNAL %"/>
+                                    <p:column headerText="ALÍCUOTA CONSTRUCCION COMUNAL %"/>
+                                    <p:column headerText="Area de Terreno m2"/>
+                                    <p:column headerText="% Área de Terreno Comunal m2"/>
+                                    <p:column headerText="Área Construida BE m2"/>
+                                    <p:column headerText="Área Comunal m2"/>
+                                    <p:column headerText="Total Construida"/>
+                                    <p:column headerText="Tiene Construcción"/>
+                                </p:row>
+                            </p:columnGroup>
+                            <p:column style="text-align: center;">
+                                <h:outputText value="#{pt.predialant}"/>
+                            </p:column>
+                            <p:column style="text-align: right;">
+                                <h:outputText value="#{pt.nombreEdificio}"></h:outputText>
+                            </p:column>
+                            <p:column style="text-align: right;">
+                                <h:outputText value="#{pt.urbSolarnew}"></h:outputText>
+                            </p:column>
+                            <p:column style="text-align: right;">
+                                <h:outputText value="#{pt.alicuotaUtil}"></h:outputText>
+                            </p:column>
+                            <p:column style="text-align: right;">
+                                <h:outputText value="#{pt.alicuotaTerreno}"></h:outputText>
+                            </p:column>
+                            <p:column style="text-align: right;">
+                                <h:outputText value="#{pt.alicuotaTerrenoComunal}"></h:outputText>
+                            </p:column>
+                            <p:column style="text-align: right;">
+                                <h:outputText value="#{pt.alicuotaConstComunal}"></h:outputText>
+                            </p:column>
+                            <!--AREA ABIERTA-->
+                            <p:column style="text-align: right;">
+                                <h:outputText value="#{pt.areaCubiertaTerreno}"></h:outputText>
+                            </p:column>
+                            <p:column style="text-align: right;">
+                                <h:outputText value="#{pt.areeaCubiertaTerrenoComunal}"></h:outputText>
+                            </p:column>
+                            <!--total terreno-->
+                            <p:column style="text-align: right;">
+                                <h:outputText value="#{pt.areaCubiertaTerrenoTotal}"></h:outputText>
+                            </p:column>
+                            <!--AREA CUBIERTA-->
+                            <p:column style="text-align: right;">
+                                <h:outputText value="#{pt.areaCubiertaConstr}"></h:outputText>
+                            </p:column>
+                            <p:column style="text-align: right;">
+                                <h:outputText value="#{pt.areaCubiertaConstrComunal}"></h:outputText>
+                            </p:column>
+                            <!--TOTAL CONSTRUIDA-->
+                            <p:column style="text-align: right;">
+                                <h:outputText value="#{pt.areaCubiertaConstTotal}"></h:outputText>
+                            </p:column>
+                            <!--Restricción-->
+                            <p:column style="text-align: center;">
+                                <p:selectBooleanButton value="#{pt.transients['tieneRestriccion']}" offLabel="Si" onLabel="No" disabled="true">
+                                    <p:ajax update="phs"/>
+                                </p:selectBooleanButton>
+                            </p:column>
+                        </p:dataTable>
+                        <br/>
+                    </p:panel>
+                    <center>
+                        <p:commandButton icon="fa fa-edit white"
+                                         actionListener="#{revisionEdicionFlow.completarTramite()}"
+                                         title="Completar tarea" value="Completar tarea" process="@this">
+                            <p:confirm header="Confirmación de terminación" message=" ¿Esta seguro de completar la tarea #{revisionEdicionFlow.taskDataByTaskID.name} ? "
+                                       icon="ui-icon-info"/>
+                        </p:commandButton>
+                        <spancing></spancing>
+                        <spancing></spancing>
+                        <p:commandButton icon="fa fa-edit white"
+                                         actionListener="#{revisionEdicionFlow.rechazarTramite()}"
+                                         title="Rechazar tarea" value="Rechazar tarea" process="@this">
+                            <p:confirm header="Confirmación de terminación" message=" ¿Esta seguro de rexhazar la tarea #{revisionEdicionFlow.taskDataByTaskID.name} ? "
+                                       icon="ui-icon-info"/>
+                        </p:commandButton>
+                    </center>
+                    <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                        <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes" icon="ui-icon-check"/>
+                        <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no" icon="ui-icon-close"/>
+                    </p:confirmDialog>
+                </div>
+            </h:form>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

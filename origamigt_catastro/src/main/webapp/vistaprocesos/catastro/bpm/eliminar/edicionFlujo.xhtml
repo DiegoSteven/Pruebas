@@ -1,0 +1,163 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="primefaces"
+                xmlns:pe="primefaces.extensions"
+                xmlns:f="jakarta.faces.core"
+                xmlns:dlg="jakarta.faces.composite/dialog"
+                xmlns:comp="jakarta.faces.composite/comp">
+    
+    <ui:define name="title">Proceso #{eliminarFlow.ht.tipoTramiteNombre}</ui:define>
+    <ui:param name="tittle" value="Proceso #{eliminarFlow.ht.tipoTramiteNombre}" />
+    
+    <ui:define name="content">
+        <comp:titleTask task="#{eliminarFlow.taskDataByTaskID}" tramite="#{eliminarFlow.ht}" />
+        <h:panelGroup layout="block" class="Wid100 Responsive100">
+            
+            <h:form id="registroPHForm" prependId="false">
+                <div class="ContainerIndent">
+                    <div class="ui-g">
+                        <div class="ui-g-12">
+                            <p:panel header="Detalle de los predios a Editar" style="margin-bottom:20px">
+                                <p:dataTable var="pt" value="#{eliminarFlow.detallesTramite}" rows="10" paginatorAlwaysVisible="false"
+                                             paginator="true" paginatorPosition="bottom" emptyMessage="No existen predios."
+                                             currentPageReportTemplate="{startRecord}-{endRecord} de {totalRecords}"
+                                             paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}">
+                                    <p:column headerText="CLAVE CATASTRAL" style="text-align: center;">
+                                        <p:outputLabel id="clva" value="#{pt.predio.claveCat}"/>
+                                        <p:tooltip id="clva1" for="clva">
+                                            <p:panel>
+                                                Codigo Catastral: #{pt.predio.claveCat} - Codigo Anterior 1 #{pt.predio.predialant}
+                                                <p:fieldset id="fdsAreas" legend="Área Total" style="color: #000000; background-color: #ffffff;">
+                                                    <p:panelGrid columns="4" layout="grid" style="width: 100%">
+                                                        <p:outputLabel value="Terreno :" style="font-weight: bolder"/>
+                                                        <p:inputNumber id="asolar" value="#{pt.predio.areaSolar}" decimalPlaces="5" readonly="true"/>
+                                                        <p:outputLabel value="Construcción :" style="font-weight: bolder"/>
+                                                        <p:inputNumber id="asac" value="#{pt.predio.areaDeclaradaConst}" decimalPlaces="5" readonly="true"/>
+                                                    </p:panelGrid>
+                                                </p:fieldset>
+                                                <p:fieldset id="fdsAvaluos" legend="Avalúo" style="width: 100%">
+                                                    <p:panelGrid id="pgAvaluos" columns="4" layout="grid" style="width: 100%">
+                                                        <p:outputLabel value="Terreno :" style="font-weight: bolder"/>
+                                                        <p:inputNumber id="avalSolar" value="#{pt.predio.avaluoSolar}" decimalPlaces="2" readonly="true"/>
+                                                        <p:outputLabel value="Construcción :" style="font-weight: bolder"/>
+                                                        <p:inputNumber value="#{pt.predio.avaluoConstruccion}" decimalPlaces="2" readonly="true"/>
+                                                        <p:outputLabel value="Valor de la Propiedad :" style="font-weight: bolder"/>
+                                                        <p:inputNumber id="avalMunicipal" value="#{pt.predio.avaluoMunicipal}" decimalPlaces="2" readonly="true"/>
+                                                        <p:outputLabel value="Base Imponible :" style="font-weight: bolder"/>
+                                                        <p:inputNumber id="avalBaseImp" value="#{pt.predio.baseImponible}" decimalPlaces="2" readonly="true"/>
+                                                    </p:panelGrid>
+                                                </p:fieldset>
+                                            </p:panel>
+                                        </p:tooltip>
+                                    </p:column>
+                                    <p:column headerText="#PREDIO" style="text-align: center; width: 15%;">
+                                        <p:outputLabel value="#{pt.predio.numPredio}"/>
+                                    </p:column>
+                                    <p:column headerText="PARROQUIA" style="text-align: center; width: 8%">
+                                        <p:outputLabel value="#{pt.predio.parroquia}"/>
+                                    </p:column>
+                                    <p:column headerText="ZONA" style="text-align: center; width: 5%">
+                                        <p:outputLabel value="#{pt.predio.zona}"/>
+                                    </p:column>
+                                    <p:column headerText="SECTOR" style="text-align: center; width:5%">
+                                        <p:outputLabel value="#{pt.predio.sector}"/>
+                                    </p:column>
+                                    <p:column headerText="MZ" style="text-align: center; width: 5%">
+                                        <p:outputLabel value="#{pt.predio.mz}"/>
+                                    </p:column>
+                                    <p:column headerText="LOTE" style="text-align: center; width: 5%">
+                                        <p:outputLabel value="#{pt.predio.solar}"/>
+                                    </p:column>
+                                    <p:column headerText="BLOQUE" style="text-align: center; width: 5%">
+                                        <p:outputLabel value="#{pt.predio.bloque}"/>
+                                    </p:column>
+                                    <p:column headerText="PISO" style="text-align: center; width: 5%">
+                                        <p:outputLabel value="#{pt.predio.piso}"/>
+                                    </p:column>
+                                    <p:column headerText="UNIDAD" style="text-align: center; width: 5%">
+                                        <p:outputLabel value="#{pt.predio.unidad}"/>
+                                    </p:column>
+                                    <p:column headerText="ESTADO" style="text-align: center; width: 5%">
+                                        <p:outputLabel value="#{appConfig.retornarValor(pt.predio.estado)}"/>
+                                    </p:column>
+                                    <p:column style="text-align: center; vertical-align: central; width: 8%" headerText="Acciones">
+                                        <p:commandLink title="Inactivar Predio" action="#{eliminarFlow.eliminar(pt)}" process="@this" rendered="#{!eliminarFlow.edicionGrafica}">
+                                            <p:confirm header="Confirmación de eliminación" message="¿Esta seguro de eliminar el predio ? " icon="ui-icon-info"/>
+                                            <i class="fa fa-trash-o" style="font-size: 1.5em; margin-right: 4px; color: red;"></i>
+                                        </p:commandLink>
+                                        <p:commandLink title="Ver Poligono" action="#{eliminarFlow.verPoligino(pt.predio)}" process="@this" rendered="#{eliminarFlow.edicionGrafica and empty pt.numPlanos}">
+                                            <i class="fa fa-desktop" style="font-size: 1.5em; margin-right: 4px; color: green;"></i>
+                                        </p:commandLink>
+                                        <h:panelGroup rendered="#{eliminarFlow.edicionGrafica and pt.numPlanos eq 0}">
+                                            <p:outputLabel>
+                                                <i class="fa fa-eye-slash" style="font-size: 1.3em; margin-right: 4px; color: red;" ></i>
+                                            </p:outputLabel>
+                                        </h:panelGroup>
+                                    </p:column>
+                                </p:dataTable>
+                            </p:panel>
+                        </div>
+                    </div>
+                    <p:panel id="pnlInforme" header="Detalle del informe">
+                        <f:facet name="actions" class="ui-widget-header white">
+                            <p:commandLink id="btnCrearInforme" title="Crear Informe en formato word" actionListener="#{eliminarFlow.generarInforme()}" class="Fright FontBold">
+                                <i class="fa fa-file-word-o" style="font-size: 1.5em; margin-right: 4px; color: green;"></i>
+                            </p:commandLink>
+                        </f:facet>
+                        <h:panelGroup layout="grid">
+                            <p:outputLabel value="Tipo de Informe" class="Wid100 DispBlock"/>
+                            <p:selectOneMenu value="#{eliminarFlow.formato}" converter="#{utilConverter}">
+                                <f:selectItem itemLabel="Seleccione informe..." itemValue="null"/>
+                                <f:selectItems value="#{eliminarFlow.informes}" var="inf1" itemLabel="#{inf1.codigo}" itemValue="#{inf1}"/>
+                                <p:ajax listener="#{eliminarFlow.createInforme()}" update="registroPHForm:pnlInforme"/>
+                            </p:selectOneMenu>
+                        </h:panelGroup>
+                        <p:outputLabel value="#{eliminarFlow.detalle}"/>
+                    </p:panel>
+                    <center>
+                        <h2>Debe realizar el #{eliminarFlow.ht.tipoTramiteNombre} en el Qgis. para poder completar la tarea.</h2>
+                        <br/> <br/>
+                        <p:commandButton icon="fa fa-edit white" title="Completar tarea" value="Completar tarea" action="#{eliminarFlow.completar()}" process="@this" rendered="#{eliminarFlow.edicionGrafica}">
+                            <p:confirm header="Confirmación de terminación" message=" ¿ Esta seguro de completar la tarea #{eliminarFlow.taskDataByTaskID.name} ? " icon="ui-icon-info"/>
+                        </p:commandButton>
+                        <p:commandButton icon="fa fa-edit white" title="Completar tarea" value="Completar tarea" action="#{eliminarFlow.completar()}" process="@this" disabled="#{pt.numTasa eq 1}"
+                                         rendered="#{!eliminarFlow.edicionGrafica}">
+                            <p:confirm header="Confirmación de terminación" message=" ¿ Esta seguro de completar la tarea #{eliminarFlow.taskDataByTaskID.name} ? " icon="ui-icon-info"/>
+                        </p:commandButton>
+                    </center>
+                    <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                        <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes" icon="ui-icon-check"/>
+                        <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no" icon="ui-icon-close"/>
+                    </p:confirmDialog>
+                </div>
+            </h:form>
+        </h:panelGroup>
+        
+        
+        <p:dialog widgetVar="dlgVerPoligono" header="Poligono" height="500" width="650" closable="true" closeOnEscape="true" modal="true" appendTo="@(body)" >
+            <h:form id="frmGraf">
+                <div class="ui-g">
+                    <div class="ui-g-12">
+                        <div align="center">
+                            <p:graphicImage alt="Ubicación Gráfica" value="#{appConfig.imagePredio}" width="450" cache="false"
+                                            style="border-radius: 2px 2px 2px 2px; box-shadow: 6px 10px 10px -6px black;border: 1px solid #6161614d;">
+                                <f:param id="a" name="codigoCat" value="#{eliminarFlow.predio.claveCat}"/>
+                                <f:param id="b" name="esPh" value="#{eliminarFlow.predio.propiedadHorizontal}"/>
+                            </p:graphicImage>
+                        </div>
+                    </div>
+                    <div class="ui-g-12">
+                        <div align="center">
+                            <p:commandLink title="Eliminar Poligono" action="#{eliminarFlow.eliminarPoligino()}" process="@this" update="registroPHForm">
+                                <i class="fa fa-trash" style="font-size: 2.2em; margin-right: 4px; color: red;"></i>
+                            </p:commandLink>
+                        </div>
+                    </div>
+                </div>
+            </h:form>
+        
+        </p:dialog>
+    </ui:define>
+</ui:composition>

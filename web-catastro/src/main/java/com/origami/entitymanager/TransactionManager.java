@@ -25,6 +25,7 @@ import org.springframework.http.converter.json.MappingJackson2HttpMessageConvert
 import org.springframework.web.client.RestClientException;
 import org.springframework.web.client.RestTemplate;
 
+import java.lang.reflect.Array;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -626,11 +627,9 @@ public class TransactionManager implements Entitymanager {
     public <T> T findObjectByParameter(Class entity, Map<String, Object> paramt) {
         T ob = null;
         try {
+            
             BusquedaModel model = BusquedaModel.builder(entity.getSimpleName()).unicoResultado(true).build();
             Class clazz = entity;
-            if (!entity.isArray()) {
-                clazz = entity.arrayType();
-            }
 
             if (paramt != null) {
                 model.setFilters(new HashMap<>());
@@ -683,10 +682,12 @@ public class TransactionManager implements Entitymanager {
     public <T> List<T> findObjectByParameterOrderList(Class entity, Map<String, Object> paramt, String[] order, Boolean ascDes) {
         List<T> ob = null;
         try {
-            BusquedaModel model = BusquedaModel.builder(entity.getSimpleName()).unicoResultado(true).build();
+            BusquedaModel model = BusquedaModel.builder(entity.getSimpleName())
+                    .unicoResultado(false)
+                    .build();
             Class clazz = entity;
             if (!entity.isArray()) {
-                clazz = entity.arrayType();
+                clazz = Array.newInstance(entity, 0).getClass();
             }
 
             if (order != null) {

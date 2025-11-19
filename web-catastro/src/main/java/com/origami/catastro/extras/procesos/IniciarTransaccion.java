@@ -202,7 +202,7 @@ public class IniciarTransaccion extends BpmManageBeanBaseRoot {
                     mensaje = "Error al iniciar Tramites.";
                 }
                 JsfUtil.addInformationMessage("Info", mensaje);
-                JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/predios");
+                JsfUtil.redirectFaces("/vistaprocesos/catastro/predios");
             }
         } catch (Exception e) {
             LOG.log(java.util.logging.Level.SEVERE, mensaje, e);

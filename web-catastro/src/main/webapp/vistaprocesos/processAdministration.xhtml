@@ -1,10 +1,10 @@
 <?xml version='1.0' encoding='UTF-8' ?>
 <!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<ui:composition xmlns:ui="jakarta.faces.facelets"
+<ui:composition xmlns:ui="http://xmlns.jcp.org/jsf/facelets"
                 template="/WEB-INF/template/template.xhtml"
-                xmlns:p="primefaces"
-                xmlns:h="jakarta.faces.html"
-                xmlns:f="jakarta.faces.core"
+                xmlns:p="http://primefaces.org/ui"
+                xmlns:h="http://xmlns.jcp.org/jsf/html"
+                xmlns:f="http://xmlns.jcp.org/jsf/core"
                 xmlns:comp="jakarta.faces.composite/comp">
     <ui:define name="title">Trámites ingresados</ui:define>
     <ui:param name="tittle" value="Trámites Ingresado" />
@@ -22,27 +22,50 @@
                     <p:selectOneMenu value="#{tareasAdminView.opcionBusqueda.anio}"  style="width: 100%;">
                         <f:selectItem itemValue="#{null}" itemLabel="-Seleccionar-" itemDisabled="true"/>
                         <f:selectItems value="#{tareasAdminView.listaPeriodo}" var="p" itemLabel="Período - #{p}" itemValue="#{p}"/>
-                        <p:ajax listener="#{tareasAdminView.actualizarTabla()}" update="taskVen"/>
+                        <p:ajax listener="#{tareasAdminView.actualizarTabla}" update="taskVen"/>
                     </p:selectOneMenu>
-                    <p:commandButton icon="fa fa-paint-brush" onclick="PF('taskVen').clearFilters()"
-                                     actionListener="#{tareasAdminView.lazy.filterss.clear()}"
-                                     style="border-radius: 0px;width: 50px" update="taskVen" title="Limpiar Filtro">
-                        <p:resetInput target="dataSolciitudesReserva" />
-                    </p:commandButton>
+                    <p:commandButton icon="fa fa-paint-brush" onclick="PF('taskVen').clearFilters();"
+                                     style="border-radius: 0px;width: 50px" update="taskVen" process="@this" title="Limpiar Filtro" />
                 </div>
             </div>
             <div style="width: 100% !important; display: inline-block">
                 <div class="ui-g" style="float: left; width: 25% !important; text-align: center;">
-                    <div class="ui-g-12 ui-md-6 ui-lg-3 estado-activo" style="cursor: pointer;border: 0.5px solid gray;border-radius: 5px" onclick="finalizados();">FINALIZADO</div>
-                    <div class="ui-g-12 ui-md-6 ui-lg-3 estado-inactivo" style="cursor: pointer;border: 0.5px solid gray;border-radius: 5px" onclick="inactivos();">INACTIVO</div>
-                    <div class="ui-g-12 ui-md-6 ui-lg-3 estado-normal" style="cursor: pointer;border: 0.5px solid gray;border-radius: 5px" onclick="activos();">ACTIVO</div>
-                    <div class="ui-g-12 ui-md-6 ui-lg-3 estado-normal" style="cursor: pointer;border: 0.5px solid gray;border-radius: 5px" onclick="todos();">TODOS</div>
+                    <div class="ui-g-12 ui-md-6 ui-lg-3 estado-activo"
+                         style="cursor: pointer;border: 0.5px solid gray;border-radius: 5px"
+                         onclick="finalizadosCmd();">FINALIZADO</div>
+                    <div class="ui-g-12 ui-md-6 ui-lg-3 estado-inactivo"
+                         style="cursor: pointer;border: 0.5px solid gray;border-radius: 5px"
+                         onclick="inactivosCmd();">INACTIVO</div>
+                    <div class="ui-g-12 ui-md-6 ui-lg-3 estado-normal"
+                         style="cursor: pointer;border: 0.5px solid gray;border-radius: 5px"
+                         onclick="activosCmd();">ACTIVO</div>
+                    <div class="ui-g-12 ui-md-6 ui-lg-3 estado-normal"
+                         style="cursor: pointer;border: 0.5px solid gray;border-radius: 5px"
+                         onclick="todosCmd();">TODOS</div>
                 </div>
             </div>
-            <p:remoteCommand actionListener="#{tareasAdminView.filterByEstado(1)}" name="inactivos" update="taskVen" />
-            <p:remoteCommand actionListener="#{tareasAdminView.filterByEstado(2)}" name="activos" update="taskVen" />
-            <p:remoteCommand actionListener="#{tareasAdminView.filterByEstado(3)}" name="finalizados" update="taskVen" />
-            <p:remoteCommand actionListener="#{tareasAdminView.filterByEstado(-1)}" name="todos" update="taskVen" />
+
+            <!-- remoteCommands para los filtros de estado -->
+            <p:remoteCommand name="inactivosCmd"
+                             actionListener="#{tareasAdminView.filterByEstado('INACTIVO')}"
+                             process="@this" update="formMain taskVen"
+                             onstart="PF('taskVen').clearFilters()" />
+
+            <p:remoteCommand name="activosCmd"
+                             actionListener="#{tareasAdminView.filterByEstado('ACTIVO')}"
+                             process="@this" update="formMain taskVen"
+                             onstart="PF('taskVen').clearFilters()" />
+
+            <p:remoteCommand name="finalizadosCmd"
+                             actionListener="#{tareasAdminView.filterByEstado('FINALIZADO')}"
+                             process="@this" update="formMain taskVen"
+                             onstart="PF('taskVen').clearFilters()" />
+
+            <p:remoteCommand name="todosCmd"
+                             actionListener="#{tareasAdminView.filterByEstado('TODOS')}"
+                             process="@this" update="formMain taskVen"
+                             onstart="PF('taskVen').clearFilters()" />
+
 
             <p:dataTable var="ht1" widgetVar="taskVen" id="taskVen" paginator="true" rows="15" value="#{tareasAdminView.lazy}" paginatorPosition="bottom"
                          paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
@@ -60,31 +83,31 @@
                 </p:column>
                 <p:column headerText="Fecha Ingreso" filterBy="#{ht1.tramite.fecha}" sortBy="#{ht1.tramite.fecha}" width="12%" class="TexAlCenter" >
                     <f:facet name="filter">
-                        <p:calendar navigator="true" pattern="yyyy-MM-dd" >
+                        <p:calendar navigator="true" pattern="dd/MM/yyyy" locale="es">
                             <p:ajax event="dateSelect" update="taskVen" oncomplete="PF('taskVen').filter()" />
                         </p:calendar>
                     </f:facet>
                     <p:outputLabel value="#{ht1.tramite.fecha}" >
-                        <f:convertDateTime pattern="yyyy-MM-dd HH:mm"/>
+                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm" locale="es"/>
                     </p:outputLabel>
                 </p:column>
                 <p:column headerText="Fecha Finalización" width="12%" class="TexAlCenter" filterBy="#{ht1.endTime}">
                     <f:facet name="filter">
-                        <p:calendar navigator="true" pattern="yyyy-MM-dd" >
+                        <p:calendar navigator="true" pattern="dd/MM/yyyy" locale="es">
                             <p:ajax event="dateSelect" update="taskVen" oncomplete="PF('taskVen').filter()" />
                         </p:calendar>
                     </f:facet>
                     <p:outputLabel value="#{ht1.endTime}" >
-                        <f:convertDateTime pattern="yyyy-MM-dd HH:mm"/>
+                        <f:convertDateTime pattern="dd/MM/yyyy HH:mm" locale="es"/>
                     </p:outputLabel>
                 </p:column>
-                <p:column headerText="Estado" filterBy="#{ht1.tramite.estado}" >
+                <p:column headerText="Estado" filterBy="#{ht1.tramite.estado}" field="tramite.estado" filterMatchMode="exact">
                     <p:outputLabel value="#{ht1.tramite.estado}" />
                 </p:column>
                 <p:column headerText="Usuario Eliminacion" filterBy="#{ht1.tramite.usuarioEliminacion.usuario}" >
                     <p:outputLabel value="#{ht1.tramite.usuarioEliminacion.usuario}" />
                 </p:column>
-                <p:column headerText="Tipo Trámite" filterBy="#{ht1.tramite.tipoTramite.descripcion}" width="20%" class="TexAlCenter" filterMatchMode="contains" >
+                <p:column headerText="Tipo Trámite" filterBy="#{ht1.tramite.tipoTramite.descripcion}" field="tramite.tipoTramite.descripcion" width="20%" class="TexAlCenter" filterMatchMode="contains" >
                     <p:outputLabel value="#{ht1.tramite.tipoTramite.descripcion}" />
                 </p:column>
                 <p:column headerText="Acciones" width="11%" class="TexAlCenter">
@@ -208,7 +231,7 @@
                         </p:dataTable>
                     </p:tab>
                     <p:tab title="Flujo">
-                        <p:graphicImage value="#{tareasAdminView.imageProcessInstance}" stream="false" width="100%"   />
+                        <p:graphicImage value="#{tareasAdminView.imageProcessInstance}" stream="true" width="100%" rendered="#{tareasAdminView.imageProcessInstance ne null}" />
                     </p:tab>
                     <p:tab title="Documentos">
                         <comp:documents entiti="#{tareasAdminView.instTramite.tramite}" showDelete="#{userSession.hasRole('admin')}" id="docTramite" />
@@ -344,7 +367,7 @@
                 <p:outputLabel value="Archivo: #{procesoBienView.requisitosObjeto.file.fileName}" /><br/>
                 <h:panelGroup rendered="#{procesoBienView.requisitosObjeto.file ne null}" style="text-align: center;" >
                     <h:panelGroup style="text-align: center;" >
-                        <iframe src="#{request.contextPath}/ViewDocs" align="center" frameBorder="0" style="text-align: center !important; width: 46vw; height: 46vw; align-content: center;" />
+                        <iframe src="#{request.contextPath}/ViewDocs" style="text-align: center !important; width: 46vw; height: 46vw; align-content: center;"></iframe>
                     </h:panelGroup>
                 </h:panelGroup>
             </h:form>

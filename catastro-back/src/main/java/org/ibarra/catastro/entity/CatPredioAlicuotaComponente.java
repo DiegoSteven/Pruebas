@@ -5,8 +5,10 @@
  */
 package org.ibarra.catastro.entity;
 
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import com.google.gson.annotations.Expose;
 import jakarta.persistence.*;
+import org.ibarra.catastro.config.CatPredioDeserializer;
 import org.ibarra.catastro.util.EsquemaConfig;
 
 import java.io.Serializable;
@@ -59,6 +61,7 @@ public class CatPredioAlicuotaComponente implements Serializable {
 
     @JoinColumn(name = "id_predio", referencedColumnName = "id")
     @ManyToOne(fetch = FetchType.LAZY)
+    @JsonSerialize(using = CatPredioDeserializer.class)
     private CatPredio predio;
 
     /**

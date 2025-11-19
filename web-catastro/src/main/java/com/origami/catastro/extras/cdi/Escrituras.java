@@ -10,9 +10,11 @@ import com.modulo.catastro.entities.CatEscritura;
 import com.modulo.catastro.entities.CatPredio;
 import com.modulo.catastro.entities.CatProvincia;
 import com.modulo.catastro.entities.models.EstadosPredio;
+import com.modulo.catastro.models.RespuestaWs;
 import com.modulo.catastro.session.ServletSession;
 import com.modulo.catastro.session.UserSession;
 import com.modulo.catastro.utils.JsfUtil;
+import com.modulo.catastro.utils.Utils;
 import com.origami.catastro.extras.entities.CatEscrituraExtras;
 import com.origami.entitymanager.Entitymanager;
 import com.origami.sgm.enums.TipoProceso;
@@ -122,7 +124,7 @@ public class Escrituras implements Serializable {
                 provincia = escr.getExtras().getProvincia();
             } else {
                 escr = new CatEscritura();
-                if (!"".equalsIgnoreCase(idPredio)) {
+                if (Utils.isNotEmptyString(idPredio)) {
                     escr.setPredio(new CatPredio(Long.valueOf(idPredio)));
                 } else {
                     escr.setPredio(new CatPredio());
@@ -161,15 +163,20 @@ public class Escrituras implements Serializable {
      */
     public void saveEscritura() {
         try {
+
+            if (usuarioRpi == true) {
+                escr.setUsuarioRpi(sess.getName_user());
+            }
+
             if (this.canton != null
                     && this.escr.getNotaria() != null) {
                 escr.setCanton(canton);
+
+                RespuestaWs respuesta = services.guardarEscritura();
+
                 escr.setFecCre(new Date());
                 if (escr.getEstado() == null) {
                     escr.setEstado(EstadosPredio.ACTIVO);
-                }
-                if (usuarioRpi == true) {
-                    escr.setUsuarioRpi(sess.getName_user());
                 }
                 System.out.println("Datos Temp >. " + datosTemp);
                 escr.getExtras().setProvincia(provincia);

@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="historicoInquilinato" language="groovy" pageWidth="842" pageHeight="595" orientation="Landscape" columnWidth="802" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="6ef075e6-40ad-43d7-84f5-62c1a944a98a">
+	<property name="ireport.zoom" value="1.0000000000000004"/>
+	<property name="ireport.x" value="0"/>
+	<property name="ireport.y" value="0"/>
+	<style name="timeBold" fontName="Times New Roman" fontSize="14" isBold="false" isUnderline="false" isStrikeThrough="false" pdfFontName="Times-Bold"/>
+	<parameter name="LOGO_1" class="java.lang.String"/>
+	<parameter name="TITULO" class="java.lang.String"/>
+	<parameter name="LOGO" class="java.lang.String"/>
+	<parameter name="id_inquilinato" class="java.lang.Long"/>
+	<parameter name="SUBREPORT_DIR" class="java.lang.String" isForPrompting="false">
+		<parameterDescription><![CDATA[]]></parameterDescription>
+		<defaultValueExpression><![CDATA["C:\\Users\\SUPERGOLD\\Documents\\NetBeansProjects\\main-reportes\\trunk\\src\\main\\resources\\reportes\\"]]></defaultValueExpression>
+	</parameter>
+	<queryString>
+		<![CDATA[select fecha,p.clave_cat,nombre_completo_inquilino,cedula_inquilino,inqdet.valor_arriendo,ht.observacion,
+(case when inqdet.estado=true then 'ACTIVO' else 'INACTIVO' end) estado from sgm_app.inquilinato_cabecera as inq
+inner join sgm_app.inquilinato_detalle as inqdet on inq.id=inqdet.inquilinato_cabecera
+inner join sgm_app.cat_predio as p on p.id=inq.predio
+inner join sgm_app.inquilinato_historico as ht on ht.inquilinato=inqdet.id
+where inqdet.id=$P{id_inquilinato}
+ORDER BY FECHA ASC]]>
+	</queryString>
+	<field name="fecha" class="java.sql.Timestamp"/>
+	<field name="clave_cat" class="java.lang.String"/>
+	<field name="nombre_completo_inquilino" class="java.lang.String"/>
+	<field name="cedula_inquilino" class="java.lang.String"/>
+	<field name="valor_arriendo" class="java.math.BigDecimal"/>
+	<field name="observacion" class="java.lang.String"/>
+	<field name="estado" class="java.lang.String"/>
+	<group name="clave catastral">
+		<groupExpression><![CDATA[$F{clave_cat}]]></groupExpression>
+		<groupHeader>
+			<band height="40">
+				<textField>
+					<reportElement style="timeBold" x="0" y="0" width="395" height="20" uuid="70ff60f1-1375-4774-b167-bb3daa67c9ea"/>
+					<textElement textAlignment="Justified" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+					</textElement>
+					<textFieldExpression><![CDATA["CODIGO CATASTRAL: "+$F{clave_cat}]]></textFieldExpression>
+				</textField>
+				<staticText>
+					<reportElement style="timeBold" x="71" y="20" width="100" height="20" uuid="de0c2bb9-01fa-4794-9527-b1bec171b155"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+					</textElement>
+					<text><![CDATA[IDENTIFICACION]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="timeBold" x="171" y="20" width="231" height="20" uuid="dea72fe3-1444-49bd-a6cf-ac6318eabaa1"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+					</textElement>
+					<text><![CDATA[NOMBRE INQUILINO]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="timeBold" x="402" y="20" width="100" height="20" uuid="167ccb0c-af7d-4178-920e-7d0fa74293d7"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+					</textElement>
+					<text><![CDATA[VALOR ARRIENDO]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="timeBold" x="502" y="20" width="200" height="20" uuid="22628a69-14b0-4203-baae-0799b5a38137"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+					</textElement>
+					<text><![CDATA[OBSERVACION]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="timeBold" x="702" y="20" width="100" height="20" uuid="bc54bdfa-d381-4157-82fc-9b135edd5974"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+					</textElement>
+					<text><![CDATA[ESTADO]]></text>
+				</staticText>
+				<staticText>
+					<reportElement style="timeBold" x="0" y="20" width="71" height="20" uuid="b3461f36-230d-437d-9d5a-0871f7901efa"/>
+					<textElement textAlignment="Center" verticalAlignment="Middle">
+						<font size="11" isBold="true"/>
+					</textElement>
+					<text><![CDATA[FECHA]]></text>
+				</staticText>
+			</band>
+		</groupHeader>
+	</group>
+	<background>
+		<band splitType="Stretch"/>
+	</background>
+	<title>
+		<band height="100" splitType="Stretch">
+			<subreport>
+				<reportElement x="0" y="0" width="802" height="100" uuid="84ce9555-b483-408f-8ed4-3ba7cb35484b"/>
+				<subreportParameter name="SUB_TITLE">
+					<subreportParameterExpression><![CDATA[$P{TITULO}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="LOGO">
+					<subreportParameterExpression><![CDATA[$P{LOGO}]]></subreportParameterExpression>
+				</subreportParameter>
+				<subreportParameter name="LOGO_1">
+					<subreportParameterExpression><![CDATA[$P{LOGO_1}]]></subreportParameterExpression>
+				</subreportParameter>
+				<connectionExpression><![CDATA[$P{REPORT_CONNECTION}]]></connectionExpression>
+				<subreportExpression><![CDATA[$P{SUBREPORT_DIR} + "titleReporte2.jasper"]]></subreportExpression>
+			</subreport>
+		</band>
+	</title>
+	<pageHeader>
+		<band height="51">
+			<staticText>
+				<reportElement style="timeBold" x="0" y="0" width="802" height="51" uuid="b8a514fb-f5e6-4141-91cb-1c7a3739ed6e"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<text><![CDATA[HISTORICO INQUILINATO]]></text>
+			</staticText>
+		</band>
+	</pageHeader>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="71" y="0" width="100" height="20" uuid="7ff70864-2a5e-4c38-8008-36e758c6cef5"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{cedula_inquilino}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="171" y="0" width="231" height="20" uuid="763f4638-c681-4330-819f-3e5bfc23e69c"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{nombre_completo_inquilino}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="402" y="0" width="100" height="20" uuid="f7bc9f69-e040-4840-97ae-beae4691991c"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{valor_arriendo}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="502" y="0" width="200" height="20" uuid="b97b9dc5-96f3-44ac-af1c-e3a2906b6f85"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{observacion}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="702" y="0" width="100" height="20" uuid="ed3d268c-1e82-460c-b322-22eb3fdb7cc7"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{estado}]]></textFieldExpression>
+			</textField>
+			<textField isStretchWithOverflow="true" isBlankWhenNull="true">
+				<reportElement x="0" y="0" width="71" height="20" uuid="77119338-979c-4722-924f-91277e562fc1"/>
+				<textElement textAlignment="Center" verticalAlignment="Middle"/>
+				<textFieldExpression><![CDATA[$F{fecha}]]></textFieldExpression>
+			</textField>
+		</band>
+	</detail>
+</jasperReport>

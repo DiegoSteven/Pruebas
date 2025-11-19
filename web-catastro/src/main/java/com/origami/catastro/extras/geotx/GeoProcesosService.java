@@ -844,8 +844,8 @@ public class GeoProcesosService extends GeoServiceMaster {
      * @return
      */
     public String getFichaUrlLocal(String codigo) {
-        // http://172.16.8.125/sgmEE/faces/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml?dswid=-2195
-        return this.getUrlLocal() + "/faces/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml?claveCat=" + codigo;
+        // http://172.16.8.125/sgmEE/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml?dswid=-2195
+        return this.getUrlLocal() + "/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml?claveCat=" + codigo;
     }
 
     /**

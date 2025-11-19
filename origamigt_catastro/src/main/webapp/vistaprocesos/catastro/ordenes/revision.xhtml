@@ -1,0 +1,259 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE html>
+<ui:composition xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:ui="jakarta.faces.facelets"
+                xmlns:p="primefaces"
+                template="./../../../WEB-INF/template/template.xhtml">
+    <ui:define name="metadata">
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    </ui:define>
+    <ui:define name="title">Revisión Detalle Orden</ui:define>
+    <ui:param name="tittle" value="Revisión Detalle Orden" />
+
+    <ui:define name="content">
+        <div class="ContainerIndent">
+            <h:form id="frmOrdenes">
+                <br/> <br/>
+                <p:tabView>
+                    <p:tab title="Mis Ordenes de Trabajo">
+                        <p:dataTable id="dtOrdenesAutorizadas" value="#{revisionOts.ordenesUsuario}" var="ot" lazy="true" reflow="true" paginator="true" widgetVar="ots"
+                                     paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                     rows="20" rowsPerPageTemplate="20,50,100" emptyMessage="No tiene ordenes pendientes" paginatorPosition="top" filterEvent="enter">
+                            <p:column headerText="Num.Orden" style="width: 5%; text-align: left" filterBy="#{ot.numOrden}" sortBy="#{ot.numOrden}" filterStyle="width:80%" filterMatchMode="equals">
+                                <h:outputText value="#{ot.numOrden}"/>
+                            </p:column>
+                            <p:column headerText="Inicio" style="width: 10%; text-align: center" filterBy="#{ot.fecIni}" filterStyle="width:80%" filterMatchMode="equals">
+                                <f:facet name="filter">
+                                    <p:calendar id="ffecIni" pattern="dd/MM/yyyy">
+                                        <p:ajax event="dateSelect" oncomplete="PF('ots').filter()"/>
+                                    </p:calendar>
+                                </f:facet>
+                                <h:outputText value="#{ot.fecIni}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="Finaliza" style="width: 10%; text-align: center" filterBy="#{ot.fecFin}" filterStyle="width:80%" filterMatchMode="equals">
+                                <f:facet name="filter">
+                                    <p:calendar id="ffecFin" pattern="dd/MM/yyyy">
+                                        <p:ajax event="dateSelect" oncomplete="PF('ots').filter()"/>
+                                    </p:calendar>
+                                </f:facet>
+                                <h:outputText value="#{ot.fecFin}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="Parroquia" style="width: 25%; text-align: left" filterBy="#{ot.parroquia}" filterStyle="width:100%">
+                                <f:facet name="filter">
+                                    <p:selectOneMenu id="fUrb" onchange="PF('ots').filter()" converter="#{utilConverter}" filter="true" filterMatchMode="contains" var="cdlas">
+                                        <f:selectItem itemLabel="Todas las Parroquias" itemValue="#{null}" noSelectionOption="true"/>
+                                        <f:selectItems var="urb" value="#{revisionOts.parroquias}" itemLabel="#{urb.descripcion}" itemValue="#{urb}"/>
+                                        <p:column>
+                                            <h:outputText value="#{cdlas.descripcion}"/>
+                                        </p:column>
+                                    </p:selectOneMenu>
+                                </f:facet>
+                                <h:outputText value="#{ot.parroquia.descripcion}"/>
+                            </p:column>
+                            <p:column headerText="Zona" style="width: 5%; text-align: center" filterBy="#{ot.zona}" filterStyle="width:80%" filterMatchMode="equals">
+                                <h:outputText value="#{ot.zona}"/>
+                            </p:column>
+                            <p:column headerText="Sector" style="width: 5%; text-align: center" filterBy="#{ot.sector}" filterStyle="width:80%" filterMatchMode="equals">
+                                <h:outputText value="#{ot.sector}"/>
+                            </p:column>
+                            <p:column headerText="Mz" style="width: 5%; text-align: center" filterBy="#{ot.mz}" filterStyle="width:80%" filterMatchMode="equals">
+                                <h:outputText value="#{ot.mz}"/>
+                            </p:column>
+                            <p:column headerText="Responsable" style="width: 15%; text-align: left" filterBy="#{ot.responsable.usuario}" filterStyle="width:80%">
+                                <h:outputText value="#{ot.responsable.usuario}"/>
+                            </p:column>
+                            <p:column headerText="Supervisor" style="width: 15%; text-align: left">
+                                <h:outputText value="#{ot.supervisor.usuario}"/>
+                            </p:column>
+                            <p:column headerText="H. Salida" style="width: 5%; text-align: center">
+                                <h:outputText value="#{ot.horaSalida}">
+                                    <f:convertDateTime pattern="HH:mm" />
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="H. Regreso" style="width: 5%; text-align: center">
+                                <h:outputText value="#{ot.horaRegreso}">
+                                    <f:convertDateTime pattern="HH:mm" />
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="Estado" style="width: 5%; text-align: center" sortBy="#{ot.estadoOt}">
+                                <h:outputText value="#{ot.estadoOt}"/>
+                            </p:column>
+                            <p:column headerText="Acciones" style="width: 8%; text-align: center">
+                                <p:commandLink id="btnVer" actionListener="#{revisionOts.ver(ot)}" update=":frmNuevo" oncomplete="PF('dlgNuevo').show()">
+                                    <i class="fa fa-fw fa-eye" style="font-size: 20px;"></i>
+                                </p:commandLink>
+                                <p:commandLink id="btnRegHora" title="Registrar Horas" update="frmRegistroHora" actionListener="#{revisionOts.registrarRegreso(ot)}" rendered="#{ot.horaSalida ne null and ot.horaRegreso eq null and ot.estadoOt eq 'A'}" oncomplete="PF('dlgRegistroHora').show()">
+                                    <i class="fa fa-fw fa-edit" style="font-size: 20px;"/>
+                                </p:commandLink>
+                                <p:commandLink id="btnReprogramar" title="Reprogramar Orden" update="frmNuevo" actionListener="#{revisionOts.reprogramarOrden(ot)}" rendered="#{ot.estadoOt eq 'NA'}" oncomplete="PF('dlgNuevo').show()">
+                                    <i class="fa fa-fw fa-undo" style="font-size: 20px;"/>
+                                </p:commandLink>
+                            </p:column>
+                        </p:dataTable>
+                    </p:tab>
+                    <p:tab title="Revision Ordenes">
+                        <p:dataTable id="dtDetOrdenes" value="#{revisionOts.ordenes}" var="d" widgetVar="ots" paginator="true" rows="10" reflow="true" lazy="true" paginatorPosition="bottom" rowsPerPageTemplate="10,20,50,100"
+                                     paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                     emptyMessage="No tiene ordenes pendientes" style="width: 100%" filterEvent="enter">
+                            <p:column headerText="#Orden" filterBy="#{d.orden.numOrden}" filterMatchMode="exact" width="8%">
+                                <h:outputText value="#{d.orden.numOrden}"/>
+                            </p:column>
+                            <p:column headerText="Predio" filterBy="#{d.numPredio}" width="8%">
+                                <h:outputText value="#{d.numPredio}"/>
+                            </p:column>
+                            <p:column headerText="Código Catastral" filterBy="#{d.predio.claveCat}" width="15%" >
+                                <h:outputText value="#{d.predio.claveCat}"/>
+                            </p:column>
+                            <p:column headerText="Responsable" filterBy="#{d.orden.responsable.usuario}" filterMatchMode="exact">
+                                <h:outputText value="#{d.orden.responsable.usuario}"/>
+                            </p:column>
+                            <p:column headerText="Fecha" sortBy="#{d.orden.fecIni}" filterBy="#{d.orden.fecIni}"  >
+                                <f:facet name="filter">
+                                    <p:calendar id="fecha" pattern="dd/MM/yyyy">
+                                        <p:ajax event="dateSelect" oncomplete="PF('ots').filter()"/>
+                                    </p:calendar>
+                                </f:facet>
+                                <h:outputText value="#{d.orden.fecIni}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="Finaliza" style="width: 10%; text-align: center">
+                                <h:outputText value="#{d.orden.fecIni}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="Observaciones">
+                                <h:outputText value="#{d.observaciones}"/>
+                            </p:column>
+                            <p:column headerText="Estado" filterBy="#{d.estadoDet}">
+                                <h:outputText value="#{d.estadoDet}"/>
+                            </p:column>
+                            <p:column style="width: 6%; text-align: center" headerText="Opciones">
+                                <p:commandLink id="btnVer" actionListener="#{revisionOts.revisar(d)}" title="Revisar detalle de orden">
+                                    <i class="fa fa-external-link" style="font-size: 20px"></i>
+                                </p:commandLink>
+                                <p:commandLink id="btnQuitar" actionListener="#{revisionOts.removerDetalle(d)}" update="dtDetOrdenes" title="Eliminar detalle" >
+                                    <p:confirm header="Advertencia" icon="ui-icon-info" message="Esta seguro de Eliminar la orden # #{d.orden.numOrden}?"/>
+                                    <i class="fa fa-trash-o" style="font-size: 20px"></i>
+                                </p:commandLink>
+                            </p:column>
+                        </p:dataTable>
+                    </p:tab>
+                </p:tabView>
+            </h:form>
+        </div>
+        <p:dialog id="dlgNuevo" widgetVar="dlgNuevo" header="Detalle de Orden" height="365" appendTo="@(body)"
+                  modal="true" width="65%" closable="true" closeOnEscape="true">
+            <h:form id="frmNuevo">
+                <p:messages  showDetail="true" closable="true"/>
+                <div class="ui-g">
+                    <div class="ui-g-6">
+                        <p:panelGrid columns="2" layout="grid" class="ui-panelgrid-blank">
+                            <h:panelGroup>
+                                <h:outputText value="Número de Trámite" class="FontBold"/><br/>
+                                <p:inputText value="#{revisionOts.orden.numTramite}" readonly="true"/>
+                            </h:panelGroup>
+                        </p:panelGrid>
+                        <br/>
+                        <p:panelGrid columns="4" layout="grid" class="ui-panelgrid-blank">
+                            <h:outputText value="Fecha Inicio" class="FontBold"/>
+                            <p:calendar id="inicio" value="#{revisionOts.orden.fecIni}" pattern="dd/MM/yyyy" rendered="#{revisionOts.orden.id eq null}"/>
+                            <p:inputText value="#{revisionOts.orden.fecIni}" readonly="true" rendered="#{revisionOts.orden.id ne null}">
+                                <f:convertDateTime pattern="dd/MM/yyyy" />
+                            </p:inputText>
+                            <h:outputText value="Fecha Fin" class="FontBold"/>
+                            <p:inputText value="#{revisionOts.orden.fecFin}" readonly="true" rendered="#{revisionOts.orden.id ne null}">
+                                <f:convertDateTime pattern="dd/MM/yyyy" />
+                            </p:inputText>
+                            <p:calendar id="fin" value="#{revisionOts.orden.fecFin}" pattern="dd/MM/yyyy" rendered="#{revisionOts.orden.id eq null}"/>
+                            <h:outputText value="Responsable" class="FontBold"/>
+                            <p:inputText value="#{revisionOts.orden.responsable.usuario}" readonly="true"/>
+                            <h:outputText value="Responsable Auxiliar" class="FontBold"/>
+                            <p:inputText value="#{revisionOts.orden.responsable.usuario}" readonly="true" rendered="#{revisionOts.orden.id ne null}"/>
+                            <p:selectOneMenu id="responsableAux" value="#{revisionOts.orden.responsableAux}" rendered="#{revisionOts.orden.id eq null}" style="width: 100%" converter="#{utilConverter}" filter="true" filterMatchMode="contains" var="fr">
+                                <f:selectItem itemLabel="Elija el responsable" itemValue="#{null}"/>
+                                <f:selectItems value="#{revisionOts.usuarios}" var="resp" itemLabel="#{resp.usuario}" itemValue="#{resp}"/>
+                                <p:column>
+                                    <h:outputText value="#{fr.usuario}"/>
+                                </p:column>
+                            </p:selectOneMenu>
+                            <h:outputText value="* Parroquia" class="FontBold"/>
+                            <p:inputText value="#{revisionOts.orden.parroquia.descripcion}" readonly="true"/>
+                            <h:outputText value="* Zona" class="FontBold"/>
+                            <p:inputText id="zona" value="#{revisionOts.orden.zona}" maxlength="6" readonly="true" onkeypress="return isNumber(event)"/>
+                            <h:outputText value="* Sector" class="FontBold"/>
+                            <p:inputText id="sector" value="#{revisionOts.orden.sector}" maxlength="6" readonly="true" onkeypress="return isNumber(event)"/>
+                            <h:outputText value="* Mz" class="FontBold"/>
+                            <p:inputText id="mz" value="#{revisionOts.orden.mz}" maxlength="6" readonly="true" onkeypress="return isNumber(event)"/>
+                        </p:panelGrid>
+                        <p:fieldset legend="Datos Adicionales" >
+                            <p:panelGrid columns="2" layout="grid" class="ui-panelgrid-blank">
+                                <h:panelGroup>
+                                    <h:outputText value="Observaciones" class="FontBold"/><br/>
+                                    <p:inputTextarea value="#{revisionOts.orden.observacion}" rows="3"/>
+                                </h:panelGroup>
+                                <h:panelGroup>
+                                    <h:outputText value="Actividades" class="FontBold"/><br/>
+                                    <p:inputTextarea value="#{revisionOts.orden.actividades}" rows="3"/>
+                                </h:panelGroup>
+                            </p:panelGrid>
+                        </p:fieldset>
+                    </div>
+                    <div class="ui-g-6">
+                        <p:dataTable id="dtDetOrdenes" value="#{revisionOts.orden.ordenDetCollection}" var="d" paginator="true" rows="10" rowsPerPageTemplate="10,15,20" paginatorPosition="top"
+                                     paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                     emptyMessage="No tiene ordenes pendientes">
+                            <p:column headerText="# Orden" style="width: 10%">
+                                <h:outputText value="#{d.orden.numOrden}"/>
+                            </p:column>
+                            <p:column headerText="Predio" filterBy="#{d.numPredio}" filterMatchMode="exact" style="width: 22%">
+                                <h:outputText value="#{d.numPredio}"/>
+                            </p:column>
+                            <p:column headerText="Clave Catastral" filterBy="#{d.predio.claveCat}" filterMatchMode="exact" style="width: 45%">
+                                <h:outputText value="#{d.predio.claveCat}"/>
+                            </p:column>
+                            <p:column headerText="Fecha" style="width: 15%">
+                                <h:outputText value="#{d.orden.fecCre}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy"/>
+                                </h:outputText>
+                            </p:column>
+                            <p:column headerText="Estado" style="width: 8%">
+                                <h:outputText value="#{d.estadoDet}"/>
+                            </p:column>
+                        </p:dataTable>
+                    </div>
+                </div>
+                <center>
+                    <p:commandButton id="btnGenerar" value="Generar Orden" style="height: 30px" actionListener="#{revisionOts.guardarOrdenReprogramada()}" process="@form"
+                                     rendered="#{revisionOts.ordenReprogramada ne null}" icon="fa fa-save"/>
+                </center>
+            </h:form>
+        </p:dialog>
+
+        <p:dialog id="dlgRegistroHora" widgetVar="dlgRegistroHora" header="Horas Registradas"
+                  modal="true" width="15%" closable="true" closeOnEscape="true">
+            <h:form id="frmRegistroHora">
+                <center>
+                    <p:outputLabel value="Hora de Salida" style="font-weight: bold"/><br/>
+                    <p:inputMask value="#{revisionOts.horaSalida}" mask="99:99" style="text-align: center">
+                        <p:ajax event="change" listener="#{revisionOts.validarHora(true)}" update="@this" process="@this"/>
+                    </p:inputMask>
+                    <br/><br/>
+                    <p:outputLabel value="Hora de Regreso" style="font-weight: bold"/><br/>
+                    <p:inputMask value="#{revisionOts.horaRegreso}" mask="99:99" style="text-align: center">
+                        <p:ajax event="change" listener="#{revisionOts.validarHora(false)}" update="@this" process="@this"/>
+                    </p:inputMask>
+                    <br/><br/>
+                    <p:commandButton id="btnGuardarHora" value="Guardar" actionListener="#{revisionOts.guardarRegistroRegreso()}" update="frmOrdenes"  process="@form"
+                                     oncomplete="PF('dlgRegistroHora').hide()" icon="fa fa-save"/>
+                </center>
+            </h:form>
+        </p:dialog>
+    </ui:define>
+</ui:composition>

@@ -21,14 +21,19 @@ import jakarta.faces.context.ExternalContext;
 import jakarta.inject.Inject;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpSession;
+import org.apache.hc.client5.http.classic.HttpClient;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.classic.methods.HttpPut;
+import org.apache.hc.client5.http.config.RequestConfig;
 import org.apache.hc.client5.http.impl.classic.CloseableHttpClient;
 import org.apache.hc.client5.http.impl.classic.HttpClientBuilder;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
 import org.apache.hc.core5.http.ContentType;
 import org.apache.hc.core5.http.io.entity.ByteArrayEntity;
 import org.apache.hc.core5.http.io.entity.StringEntity;
+import org.apache.hc.core5.util.Timeout;
 import org.springframework.http.*;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
 import org.springframework.http.converter.json.MappingJackson2HttpMessageConverter;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
@@ -66,6 +71,29 @@ public class RestEjb implements RestService, Serializable {
     private static final DateTimeFormatter FMT_LD = DateTimeFormatter.ofPattern("yyyy-MM-dd");
     private static final DateTimeFormatter FMT_LT = DateTimeFormatter.ofPattern("HH:mm:ss");
 
+
+    protected RestTemplate createOptimizedRestTemplate() {
+        PoolingHttpClientConnectionManager connectionManager =
+                new PoolingHttpClientConnectionManager();
+        connectionManager.setMaxTotal(100);
+        connectionManager.setDefaultMaxPerRoute(20);
+
+        RequestConfig requestConfig = RequestConfig.custom()
+                .setConnectTimeout(Timeout.ofSeconds(20))
+                .setResponseTimeout(Timeout.ofSeconds(120))
+                .setConnectionRequestTimeout(Timeout.ofSeconds(20))
+                .build();
+
+        HttpClient httpClient = HttpClientBuilder.create()
+                .setConnectionManager(connectionManager)
+                .setDefaultRequestConfig(requestConfig)
+                .build();
+
+        HttpComponentsClientHttpRequestFactory factory =
+                new HttpComponentsClientHttpRequestFactory(httpClient);
+
+        return new RestTemplate(factory);
+    }
 
     public RestEjb() {
         builder = new GsonBuilder()
@@ -111,7 +139,7 @@ public class RestEjb implements RestService, Serializable {
     public Object methodGET(String url, Class resultClazz) {
         try {
             System.out.println("url: " + url);
-            RestTemplate restTemplate = new RestTemplate();
+            RestTemplate restTemplate = createOptimizedRestTemplate();
             restTemplate.getMessageConverters().add(0, new MappingJackson2HttpMessageConverter(mapperDate()));
             HttpHeaders headers = setHttpHeaders();
             URI uri = new URI(url);
@@ -135,7 +163,7 @@ public class RestEjb implements RestService, Serializable {
         System.out.println("url: " + url);
         System.out.println("gson.toJson(data): " + gson.toJson(data));
         try {
-            RestTemplate restTemplate = new RestTemplate();
+            RestTemplate restTemplate = createOptimizedRestTemplate();
             restTemplate.getMessageConverters().add(0, new MappingJackson2HttpMessageConverter(mapperDate()));
             HttpHeaders headers = setHttpHeaders();
             URI uri = new URI(url);
@@ -159,7 +187,7 @@ public class RestEjb implements RestService, Serializable {
     public List methodListPOST(List data, String url, Class resultClass) {
         System.out.println("url: " + url);
         try {
-            RestTemplate restTemplate = new RestTemplate();
+            RestTemplate restTemplate = createOptimizedRestTemplate();
             restTemplate.getMessageConverters().add(0, new MappingJackson2HttpMessageConverter(mapperDate()));
             HttpHeaders headers = setHttpHeaders();
             URI uri = new URI(url);

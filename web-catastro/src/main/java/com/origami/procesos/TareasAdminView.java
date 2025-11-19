@@ -70,6 +70,9 @@ public class TareasAdminView implements Serializable {
     private CatastroServices catastroServices;
     @Inject
     private ServiceDataBaseIb dataBaseIb;
+    @Inject
+    private String estadoFiltro;
+
 
     /**
      *
@@ -110,14 +113,79 @@ public class TareasAdminView implements Serializable {
      *
      */
     public void actualizarTabla() {
-        if (opcionBusqueda.getAnio() != null) {
+        try {
+            // Si no hay período seleccionado, no cargamos nada
+            if (opcionBusqueda == null || opcionBusqueda.getAnio() == null) {
+                lazy = null;
+                return;
+            }
+
             lazy = new LazyModel<>(Tramites.class);
             lazy.getSorteds().put("numTramite", "DESC");
             lazy.getFilterss().put("periodo", opcionBusqueda.getAnio());
-        } else {
-            lazy = null;
+
+            if (estadoFiltro != null && !estadoFiltro.trim().isEmpty()) {
+                String est = estadoFiltro.trim().toUpperCase(Locale.ROOT);
+
+                switch (est) {
+                    case "FINALIZADO":
+                        // FINALIZADO: endTime IS NOT NULL AND deleteReason IS NULL
+                        lazy.addFilter(
+                                "endTime",
+                                new com.modulo.catastro.models.BusquedaModel.WhereCondition(
+                                        "IS_NOT_NULL",
+                                        java.util.Collections.singletonList((Object) null)
+                                )
+                        );
+                        lazy.addFilter(
+                                "deleteReason",
+                                new com.modulo.catastro.models.BusquedaModel.WhereCondition(
+                                        "IS_NULL",
+                                        java.util.Collections.singletonList((Object) null)
+                                )
+                        );
+                        break;
+
+                    case "ACTIVO":
+                        // ACTIVO: endTime IS NULL AND deleteReason IS NULL
+                        lazy.addFilter(
+                                "endTime",
+                                new com.modulo.catastro.models.BusquedaModel.WhereCondition(
+                                        "IS_NULL",
+                                        java.util.Collections.singletonList((Object) null)
+                                )
+                        );
+                        lazy.addFilter(
+                                "deleteReason",
+                                new com.modulo.catastro.models.BusquedaModel.WhereCondition(
+                                        "IS_NULL",
+                                        java.util.Collections.singletonList((Object) null)
+                                )
+                        );
+                        break;
+
+                    case "INACTIVO":
+                        // INACTIVO: deleteReason IS NOT NULL
+                        lazy.addFilter(
+                                "deleteReason",
+                                new com.modulo.catastro.models.BusquedaModel.WhereCondition(
+                                        "IS_NOT_NULL",
+                                        java.util.Collections.singletonList((Object) null)
+                                )
+                        );
+                        break;
+
+                    default:
+                        break;
+                }
+            }
+
+        } catch (Exception e) {
+            LOG.log(Level.SEVERE, "actualizarTabla", e);
         }
     }
+
+
 
     /**
      * @param tramite Tramite a mostrar
@@ -130,12 +198,29 @@ public class TareasAdminView implements Serializable {
             this.instTramite.getTramite().setNombreBeneficiario(tramiteService.findReferencia(tramite.getTramite()));
         }
 
-        InputStream diagram = baseEngine.getProcessInstanceDiagram(tramite.getProcInstId());
-        if (diagram != null) {
-            imageProcessInstance = DefaultStreamedContent.builder().stream(() -> baseEngine.getProcessInstanceDiagram(tramite.getProcInstId()))
-                    .name(tramite.getNumTramite() + "").contentType("image/png").build();
-        } else {
-            imageProcessInstance = new DefaultStreamedContent();
+        try (InputStream diagram = baseEngine.getProcessInstanceDiagram(tramite.getProcInstId())) {
+            if (diagram != null) {
+                try {
+                    byte[] bytes = diagram.readAllBytes();
+                    if (bytes != null && bytes.length > 0) {
+                        imageProcessInstance = DefaultStreamedContent.builder()
+                                .stream(() -> new java.io.ByteArrayInputStream(bytes))
+                                .name(tramite.getNumTramite() + "")
+                                .contentType("image/png")
+                                .build();
+                    } else {
+                        imageProcessInstance = null;
+                    }
+                } catch (Exception ioEx) {
+                    LOG.log(Level.WARNING, "No se pudo leer el diagrama del proceso", ioEx);
+                    imageProcessInstance = null;
+                }
+            } else {
+                imageProcessInstance = null;
+            }
+        } catch (Exception e) {
+            LOG.log(Level.WARNING, "Error obteniendo el diagrama del proceso", e);
+            imageProcessInstance = null;
         }
         JsfUtil.executeJS("PF('dlgTramite').show()");
         JsfUtil.update("frmDetalleTarea");
@@ -328,20 +413,68 @@ public class TareasAdminView implements Serializable {
             lazy.getFilterss().put("periodo", opcionBusqueda.getAnio());
             switch (tipo) {
                 case 1:
-                    lazy.getFilterss().put("deleteReason:notEqual", null);
+                    // INACTIVO: deleteReason != NULL
+                    lazy.addFilter("deleteReason", new com.modulo.catastro.models.BusquedaModel.WhereCondition("IS_NOT_NULL", java.util.Collections.emptyList()));
                     break;
                 case 2:
-                    lazy.getFilterss().put("endTime:equal", null);
+                    // ACTIVO: endTime IS NULL and deleteReason IS NULL
+                    lazy.addFilter("endTime", new com.modulo.catastro.models.BusquedaModel.WhereCondition("IS_NULL", java.util.Collections.emptyList()));
+                    lazy.addFilter("deleteReason", new com.modulo.catastro.models.BusquedaModel.WhereCondition("IS_NULL", java.util.Collections.emptyList()));
                     break;
                 case 3:
-                    lazy.getFilterss().put("endTime:notEqual", null);
-                    lazy.getFilterss().put("deleteReason:equal", null);
+                    // FINALIZADO: endTime IS NOT NULL and deleteReason IS NULL
+                    lazy.addFilter("endTime", new com.modulo.catastro.models.BusquedaModel.WhereCondition("IS_NOT_NULL", java.util.Collections.emptyList()));
+                    lazy.addFilter("deleteReason", new com.modulo.catastro.models.BusquedaModel.WhereCondition("IS_NULL", java.util.Collections.emptyList()));
                     break;
             }
+            JsfUtil.update("taskVen");
         } catch (Exception e) {
             LOG.log(Level.SEVERE, "finalizados", e);
         }
     }
+
+    /**
+     * Filtro por estado usando literales 'ACTIVO', 'INACTIVO', 'FINALIZADO' o null para TODOS.
+     * Este método es invocado por los p:remoteCommand en la vista.
+     */
+    /**
+     * Filtro por estado usando literales 'ACTIVO', 'INACTIVO', 'FINALIZADO'
+     * o null para TODOS. Lo invocan los p:remoteCommand de la vista.
+     */
+    /**
+     * Filtro por estado usando 'ACTIVO', 'INACTIVO', 'FINALIZADO' o null (TODOS).
+     * Lo invocan los p:remoteCommand de la vista.
+     */
+    /**
+     * Filtro por estado usando 'ACTIVO', 'INACTIVO', 'FINALIZADO' o null (TODOS).
+     * Lo invocan los p:remoteCommand de la vista.
+     */
+    /**
+     * Filtro por estado usando 'ACTIVO', 'INACTIVO', 'FINALIZADO' o null (TODOS).
+     * Lo invocan los p:remoteCommand de la vista.
+     */
+    public void filterByEstado(String estado) {
+        try {
+            if (estado == null || estado.trim().isEmpty()) {
+                estadoFiltro = null; // TODOS
+            } else {
+                estadoFiltro = estado.trim().toUpperCase(Locale.ROOT);
+            }
+
+            // Reconstruye el LazyModel con periodo + estado actual
+            actualizarTabla();
+
+            // No hacemos JsfUtil.update aquí; el <p:remoteCommand> ya actualiza taskVen
+        } catch (Exception e) {
+            LOG.log(Level.SEVERE, "filterByEstado(String)", e);
+        }
+    }
+
+    public void filterTodos() {
+        // Delegamos en filterByEstado con null (aquí no hay ambigüedad)
+        filterByEstado(null);
+    }
+
 
     /**
      * @param tramite

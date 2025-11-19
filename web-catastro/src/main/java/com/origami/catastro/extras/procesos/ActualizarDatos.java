@@ -192,7 +192,7 @@ public class ActualizarDatos extends BpmManageBeanBaseRoot implements Serializab
             if (poly != null) {
                 ss.agregarParametro("Poligono", poly);
             }
-            JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
+            JsfUtil.redirectFaces("/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
         }
     }
 
@@ -213,7 +213,7 @@ public class ActualizarDatos extends BpmManageBeanBaseRoot implements Serializab
             if (poly != null) {
                 ss.agregarParametro("Poligono", poly);
             }
-            JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
+            JsfUtil.redirectFaces("/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
         }
     }
 

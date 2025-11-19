@@ -57,7 +57,7 @@
                              styleClass="datatable-soft"
                              rowStyleClass="#{tra.estado.toUpperCase() == 'FINALIZADO'? 'estado-finalizado' : (tra.estado.toUpperCase() eq 'ELIMINADO' ? 'estado-eliminado':(tra.estado.toUpperCase() eq 'PENDIENTE' ? 'estado-pendiente':'estado-pendiente')) }">
 
-                    <p:column headerText="Num. Seguimiento" style="text-align:center; width:10%;" filterBy="#{tra.id}" sortBy="#{tra.id}" filterMatchMode="contains">
+                    <p:column headerText="Num. Seguimiento" style="text-align:center; width:10%;" filterBy="#{tra.id}" sortBy="#{tra.id}" filterMatchMode="equals">
                         <p:outputLabel value="#{tra.id}"/>
                     </p:column>
                     <p:column headerText="Num. Trámite" style="text-align:center; width:12%;" filterBy="#{tra.carpetaRep}" sortBy="#{tra.carpetaRep}" filterMatchMode="contains">

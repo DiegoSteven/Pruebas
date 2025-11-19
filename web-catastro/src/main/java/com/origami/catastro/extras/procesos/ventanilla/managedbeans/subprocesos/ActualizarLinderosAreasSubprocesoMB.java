@@ -262,7 +262,7 @@ public class ActualizarLinderosAreasSubprocesoMB extends BpmManageBeanBaseRoot i
             }
 
             ss.agregarParametro("proceso", TipoProceso.ACTIALIZAR_AREAS_LINDEROS);
-            JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
+            JsfUtil.redirectFaces("/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
         }
 
     }
@@ -293,7 +293,7 @@ public class ActualizarLinderosAreasSubprocesoMB extends BpmManageBeanBaseRoot i
             }
 
             ss.agregarParametro("proceso", TipoProceso.ACTIALIZAR_AREAS_LINDEROS);
-            JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
+            JsfUtil.redirectFaces("/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
         }
 
     }

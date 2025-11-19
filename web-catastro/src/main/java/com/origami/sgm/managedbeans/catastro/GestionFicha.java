@@ -136,7 +136,7 @@ public class GestionFicha implements Serializable {
             ss.agregarParametro("idPredio", predio.getId());
             ss.agregarParametro("edit", true);
             ss.agregarParametro("numPredio", predio.getNumPredio());
-            JsfUtil.redirectFacesNewTab("/faces/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
+            JsfUtil.redirectFacesNewTab("/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
             predio = new CatPredio();
         } else {
             JsfUtil.addErrorMessage("Advertencia!", "El predio no registra ninguna matricula inmobiliaria, revise que los datos ingresados sean correctos");
@@ -193,7 +193,7 @@ public class GestionFicha implements Serializable {
     }
 
     public List<CatParroquia> getParroquias() {
-        return catast.getProrroquias(null);
+        return catast.getParroquias(null);
     }
 
     public List<CatPropiedadItem> getTiposPropiedad() {

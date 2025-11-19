@@ -1,0 +1,79 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:f="jakarta.faces.core"
+                xmlns:h="jakarta.faces.html" xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="primefaces">
+
+    <ui:define name="title">Listado de Escrituras Modificadas RPI</ui:define>
+    <ui:param name="tittle" value="Listado de Escrituras Modificadas RPI" />
+
+    <ui:define name="content">
+        <style>
+            .colored {
+                background-color:  #90EE90 !important ;
+            }
+        </style>
+        <h:form id="frmEscriturasRpi">
+            <p:tabView id="tvEscrit">
+                <p:tab title="Modificadas" id="ModificadasRpi">
+
+                    <p:dataTable id="dtRestricciones" reflow="true" paginator="true" lazy="true" rows="20" rowsPerPageTemplate="20,50,100" filterEvent="enter" widgetVar="pts1"
+                                 paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                 value="#{escrituraMB.escriturasRpi}" var="restPred1" emptyMessage="No se encontró ningún Item"
+                                 rowStyleClass="#{restPred1.estado eq 'I'? 'colored': null }">
+
+                        <p:column headerText="Id Escritura" style="text-align: center;width: 15%"  filterStyle="width: 80%;">
+                            <h:outputText value="#{restPred1.idEscritura}" style="text-align: center; font-size: 12px"/>
+                        </p:column>
+
+                        <p:column headerText="Clave Catastral" style="text-align: center;width: 15%" filterBy="#{restPred1.predio.claveCat}" filterStyle="width: 80%;">
+                            <h:outputText value="#{restPred1.predio.claveCat}"  style="text-align: center; font-size: 12px"/>
+                        </p:column>
+
+                        <p:column headerText="Número Autorizacion" style="text-align: center;width: 15%" filterBy="#{restPred1.numRepertorio}" filterStyle="width: 80%;">
+                            <h:outputText value="#{restPred1.numRepertorio}" style="text-align: center; font-size: 12px"/>
+                        </p:column>
+
+                        <p:column width="15" headerText="Fecha Escritura" style="text-align: center" filterStyle="width: 80%;">
+                            <h:outputText value="#{restPred1.fecEscritura}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+                        </p:column>
+                        <p:column width="15" headerText="Fecha Inscripcion" style="text-align: center" filterStyle="width: 80%;">
+                            <h:outputText value="#{restPred1.fecInscripcion}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+                        </p:column>
+
+                        <p:column headerText="Número Partida/Registro" style="text-align: center;width: 15%"  filterStyle="width: 80%;">
+                            <h:outputText value="#{restPred1.numRegistro}" style="text-align: center; font-size: 12px"/>
+                        </p:column>
+
+                        <p:column headerText="Número Repertorio" style="text-align: center;width: 15%"  filterStyle="width: 80%;">
+                            <h:outputText value="#{restPred1.numRepertorioRpi}" style="text-align: center; font-size: 12px"/>
+                        </p:column>
+
+                        <p:column width="5" headerText="Usuario Rpi" style="text-align: center" filterStyle="width: 80%;" >
+                            <h:outputText value="#{restPred1.usuarioRpi}">
+                            </h:outputText>
+                        </p:column>
+                        <p:column width="5" headerText="Estado" style="text-align: center"  filterStyle="width: 80%;">
+                            <h:outputText value="#{restPred1.estado}"/>
+                        </p:column>
+
+
+                    </p:dataTable>
+                </p:tab>
+                <p:tab title="Procesadas GAD" id="ProcesadasGad" rendered="#{userSession.isAdmin}">
+                </p:tab>
+            </p:tabView>
+
+        </h:form>
+
+    </ui:define>
+</ui:composition>
+
+
+

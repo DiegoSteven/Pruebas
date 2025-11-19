@@ -145,13 +145,24 @@ public class ServiceLists {
      */
     public List<CatCanton> getCantones(CatProvincia prov) {
         if (prov == null) {
-            return getCantones();
+            /*return getCantones();*/
+            return null;
         } else {
             Map<String, Object> mp = new HashMap<>();
             mp.put("idProvincia.id", prov.getId());
             return manager.findObjectByParameterList(CatCanton.class, mp);
         }
 
+    }
+
+    public List<CatParroquia> getParroquias(CatCanton canton) {
+        if (canton == null) {
+            return null;
+        } else {
+            Map<String, Object> mp = new HashMap<>();
+            mp.put("idCanton.id", canton.getId());
+            return manager.findObjectByParameterList(CatParroquia.class, mp);
+        }
     }
 
     /**
@@ -236,7 +247,11 @@ public class ServiceLists {
      * @return Lista de GeDepartamento.
      */
     public List<GeDepartamento> getDepartamentos() {
-        return manager.findAllObjectOrder(GeDepartamento.class, new String[]{"nombre"}, Boolean.TRUE);
+        BusquedaModel model = new BusquedaModel();
+        model.setEntity("GeDepartamento");
+        model.setUnicoResultado(false);
+        model.addSort("nombre", "ASC");
+        return manager.findAll(model,  GeDepartamento[].class);
     }
 
     /**

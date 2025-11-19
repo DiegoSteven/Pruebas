@@ -1,0 +1,170 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
+        "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="primefaces"
+                xmlns:f="jakarta.faces.core"
+                xmlns:dlg="jakarta.faces.composite/dialog"
+                xmlns:comp="jakarta.faces.composite/comp">
+    <head>
+
+        <ui:define name="title">Proceso #{procesosVentanillaMb.ht.tipoTramiteNombre}</ui:define>
+        <ui:param name="tittle" value="Proceso #{procesosVentanillaMb.ht.tipoTramiteNombre}"/>
+    </head>
+    <ui:define name="content">
+        <comp:titleTaskVentanilla task="#{procesosVentanillaMb.taskDataByTaskID}" tramite="#{procesosVentanillaMb.ht}"
+                                  nameTask="#{procesosVentanillaMb.tareaSeleccionada.name}"
+                                  usuario="#{procesosVentanillaMb.tareaSeleccionada.assignee}"/>
+
+        <h:panelGroup layout="block" class="Wid100 Responsive100">
+
+            <h:form id="registroPHForm" prependId="false">
+                <div class="ContainerIndent">
+                    <div class="ui-g">
+                        <div class="ui-g-6">
+                            <comp:predioInfo predio="#{procesosVentanillaMb.predio}"/>
+                        </div>
+                        <div class="ui-g-6">
+                            <p:outputPanel id="observaciones">
+                                <comp:obsListTask obs="#{procesosVentanillaMb.observacionesGenerales}"/>
+                            </p:outputPanel>
+                        </div>
+                    </div>
+                    <br/><br/>
+                    <p:tabView id="tabs" style="width: 100%; font-size: 14px;">
+
+                        <p:tab title="Datos de la solicitud" id="tbDatosSolicitud">
+                            <br/>
+                            <comp:infoSolicitante persona="#{procesosVentanillaMb.solicitudServicio.persona}"
+                                                  correos="#{procesosVentanillaMb.correosSolicitante}"
+                                                  requerimiento="#{procesosVentanillaMb.solicitudServicio.descripcion}"/>
+                            <br/>
+                        </p:tab>
+
+                        <p:tab title="Certificados" id="tbCertificados">
+                            <br/>
+                            <h:panelGroup layout="block">
+                                <p:outputLabel value="Tipo: " styleClass="Fs15 FontBold"/>
+                                <p:outputLabel styleClass="Fs15"
+                                               value="#{procesosVentanillaMb.getNombreCertificado()}"/>
+                                <br/>
+                            </h:panelGroup>
+                            <br/>
+                            <p:dataTable id="dtEvidencias" widgetVar="dtEvidencias"
+                                         value="#{procesosVentanillaMb.anexos}"
+                                         var="adjunto" lazy="false" rows="5" paginator="true"
+                                         paginatorPosition="bottom" emptyMessage="No se han agregado adjuntos.">
+                                <f:facet name="header">
+                                    <p:outputLabel value="Adjuntos" styleClass="Fs15"/>
+                                </f:facet>
+                                <p:column headerText="Anexo">
+                                    <p:outputLabel value="#{adjunto.anexo.descripcion}"
+                                                   rendered="#{adjunto.anexo ne null}" style="color: black"/>
+                                    <p:outputLabel value="Sin anexo"
+                                                   rendered="#{adjunto.anexo eq null and adjunto.servicioInformacion eq null}"
+                                                   style="color: black"/>
+                                    <p:outputLabel value="#{adjunto.servicioInformacion.descripcion}"
+                                                   rendered="#{adjunto.anexo eq null and adjunto.servicioInformacion ne null}"
+                                                   style="color: black"/>
+                                </p:column>
+                                <p:column headerText="Descripción">
+                                    <p:outputLabel value="#{adjunto.descripcion}" style="color: black"/>
+                                </p:column>
+
+                                <p:column headerText="Fecha documento">
+                                    <p:outputLabel value="#{adjunto.fechaRegistro}" style="color: black">
+                                        <f:convertDateTime pattern="yyyy-MM-dd HH:mm:ss"/>
+                                    </p:outputLabel>
+                                </p:column>
+
+                                <p:column headerText="Usuario">
+                                    <p:outputLabel value="#{adjunto.usuarioRegistro}" style="color: black"/>
+                                </p:column>
+
+                                <p:column headerText="Estado firma">
+                                    <p:outputLabel
+                                            value="#{procesosVentanillaMb.firmaDocumentosFinalizados.size() == 1 ? 'Firmado' : 'Sin firmar'}"/>
+                                </p:column>
+
+                                <p:column headerText="***">
+                                    <div align="center">
+                                        <p:commandLink
+                                                actionListener="#{procesosVentanillaMb.visualizarDocumentoDetalle(adjunto)}"
+                                                title="Ver documento" process="dtEvidencias"
+                                                rendered="#{adjunto.id ne null}">
+                                            <i class="fa fa-file-pdf-o" style="font-size: 20px; color: blue"/>
+                                        </p:commandLink>
+                                        <p:spacer width="5"/>
+                                        <p:commandLink
+                                                actionListener="#{procesosVentanillaMb.agregarFirmaCertificado(adjunto)}"
+                                                title="Firmar documento" process="@this">
+                                            <i class="fa fa-edit" style="font-size: 20px; color: green"/>
+                                            <p:ajax listener="#{procesosVentanillaMb.archivoFirmado}"
+                                                    event="dialogReturn" update="tabs"/>
+                                        </p:commandLink>
+                                        <p:spacer width="5"/>
+                                        <p:commandLink
+                                                actionListener="#{procesosVentanillaMb.eliminarAdjunto(adjunto)}"
+                                                title="Eliminar documento" process="dtEvidencias"
+                                                rendered="#{adjunto.id ne null}" update="tabs">
+                                            <i class="fa fa-times" style="font-size: 20px; color: red;"/>
+                                            <p:confirm header="Confirmación"
+                                                       message="¿Está seguro de eliminar este anexo?"/>
+                                        </p:commandLink>
+                                    </div>
+                                </p:column>
+                            </p:dataTable>
+                            <br/>
+                        </p:tab>
+
+                        <p:tab title="Responder solicitud" id="tbResponderSolicitud">
+                            <br/>
+                            <comp:responderSolicitud/>
+                            <br/>
+                        </p:tab>
+                    </p:tabView>
+
+                    <div align="center">
+                        <br/><br/>
+                        <p:commandButton icon="fa fa-file-pdf-o" id="btnGenerar" value="Generar certificado"
+                                         actionListener="#{procesosVentanillaMb.generarCertificado(false)}"
+                                         styleClass="blue-grey-btn" process="@this" update="tabs">
+                        </p:commandButton>
+                        <p:spacer width="5"/>
+                        <p:commandButton icon="fa fa-eye" id="btnPrevisualizar" value="Previsualizar certificado"
+                                         actionListener="#{procesosVentanillaMb.generarCertificado(true)}"
+                                         styleClass="brown-btn" process="@this">
+                        </p:commandButton>
+                        <p:spacer width="5"/>
+                        <p:commandButton icon="fa fa-check" styleClass="green-btn"
+                                         value="Fiinalizar trámite"
+                                         actionListener="#{procesosVentanillaMb.openDlgObservaciones('CERTIFICADO')}"
+                                         update="dlgObservaciones:dlgObs">
+                            <p:confirm header="Confirmación"
+                                       message="¿Está seguro de finalizar el trámite? Se enviarán los adjuntos y la respuesta al correo electrónico."
+                                       icon="ui-icon-info"/>
+                        </p:commandButton>
+                    </div>
+
+                    <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                        <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes"
+                                         icon="ui-icon-check"/>
+                        <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no"
+                                         icon="ui-icon-close"/>
+                    </p:confirmDialog>
+                </div>
+            </h:form>
+
+            <dlg:observaciones id="dlgObservaciones"
+                               observaciones="#{procesosVentanillaMb.observacion}"
+                               actionButton="#{procesosVentanillaMb.completar()}"
+                               confirm="true"
+                               confirmMessages="¿Está seguro de completar la tarea #{procesosVentanillaMb.taskDataByTaskID.name} ? "
+                               titulo="Observaciones de la generación del certificado"
+                               escogerSubproceso="#{procesosVentanillaMb.escogerSubproceso}"
+                               subprocesoSeleccionado="#{procesosVentanillaMb.subprocesoSeleccionado}"/>
+        </h:panelGroup>
+    </ui:define>
+</ui:composition>

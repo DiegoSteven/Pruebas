@@ -1,0 +1,184 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="primefaces"
+                xmlns:f="jakarta.faces.core"
+                xmlns:dlg="jakarta.faces.composite/dialog">
+    <ui:define name="title">
+        Ficha de Cementerio
+    </ui:define>
+    <ui:param name="tittle" value="Ficha de Cementerio (Nuevo Ingreso)" />
+    <ui:define name="content">
+        <h:form id="formMain" prependId="false">
+            <p:growl id="message" showDetail="true"/>
+            <h:panelGrid columns="1">
+                <p:panel header="Datos del Predio" >
+                    <p:panelGrid columns="5" layout="grid" styleClass="ui-panelgrid-blank form-group" 
+                                 style="font-weight: bolder;font-size: 16px;margin: 0 auto;">
+                        <p:outputLabel value="Nro Predio:" />
+                        <p:inputText value="#{nuevoIngresoFicha.numeroPredio}" >
+                            <p:ajax process="@this" />
+                        </p:inputText>
+                        <p:outputLabel value="Clave Catastral:" />
+                        <p:inputText value="#{nuevoIngresoFicha.cementerio.predio.claveCat}" readonly="true" 
+                                     style="width: 250px;"/>
+                        <p:commandButton value="Buscar por Nro de Predio" icon="fa fa-search" style="width: 150px;" 
+                                         update="formMain" process="@this" actionListener="#{nuevoIngresoFicha.findByNumPredio()}" />
+                    </p:panelGrid>
+                    <p:panelGrid columns="10" >
+                        <dlg:customImputText label="Provincia:" readonly="true"
+                                             value="#{nuevoIngresoFicha.completarCeros(nuevoIngresoFicha.cementerio.predio.provincia, 2)}"/>
+                        <dlg:customImputText label="Cantón:" readonly="true"
+                                             value="#{nuevoIngresoFicha.completarCeros(nuevoIngresoFicha.cementerio.predio.canton, 2)}"/>
+                        <dlg:customImputText label="Parroquia:" readonly="true"
+                                             value="#{nuevoIngresoFicha.completarCeros(nuevoIngresoFicha.cementerio.predio.parroquia, 2)}"/>
+                        <dlg:customImputText label="Zona:" readonly="true"
+                                             value="#{nuevoIngresoFicha.completarCeros(nuevoIngresoFicha.cementerio.predio.zona, 1)}"/>
+                        <dlg:customImputText label="Sector:" readonly="true"
+                                             value="#{nuevoIngresoFicha.completarCeros(nuevoIngresoFicha.cementerio.predio.sector, 1)}"/>
+                        <dlg:customImputText label="Mz.:" readonly="true"
+                                             value="#{nuevoIngresoFicha.completarCeros(nuevoIngresoFicha.cementerio.predio.mz, 3)}"/>
+                        <dlg:customImputText label="Lote:" readonly="true"
+                                             value="#{nuevoIngresoFicha.completarCeros(nuevoIngresoFicha.cementerio.predio.lote, 3)}"/>
+                        <dlg:customImputText label="Bloque:" readonly="true"
+                                             value="#{nuevoIngresoFicha.completarCeros(nuevoIngresoFicha.cementerio.predio.bloque, 3)}"/>
+                        <dlg:customImputText label="Piso:" readonly="true"
+                                             value="#{nuevoIngresoFicha.completarCeros(nuevoIngresoFicha.cementerio.predio.piso, 3)}"/>
+                        <dlg:customImputText label="Unidad:" readonly="true"
+                                             value="#{nuevoIngresoFicha.completarCeros(nuevoIngresoFicha.cementerio.predio.unidad, 3)}"/>
+                    </p:panelGrid><br/><br/>
+                    <!--<p:fieldset legend="Ubicación Grafica del predio o lote" toggleable="true" collapsed="true">
+                        <center>
+                            <p:commandLink type="text/html" actionListener="# {nuevoIngresoFicha.redirecGeoportal(nuevoIngresoFicha.cementerio.predio.claveCat)}"
+                                           immediate="true">
+                                <p:graphicImage alt="Ubicación Gráfica" value="# {appConfig.imagePredio}" width="900"
+                                                cache="false"
+                                                style="border-radius: 2px 2px 2px 2px; box-shadow: 6px 10px 10px -6px black;border: 1px solid #6161614d;">
+                                    <f:param id="a" name="codigoCat" value="# {nuevoIngresoFicha.cementerio.predio.claveCat}"/>
+                                    <f:param id="b" name="esPh" value="# {nuevoIngresoFicha.cementerio.predio.propiedadHorizontal}"/>
+                                </p:graphicImage>
+                            </p:commandLink>
+                        </center>
+                    </p:fieldset>-->
+                </p:panel>
+                <p:panel header="Datos de la Bóveda, Nicho o Piso" >
+                    <h:panelGrid columns="8" style="font-weight: bolder;font-size: 16px; width: 100%;">
+                        <p:outputLabel value="Cementerio:" />
+                        <p:selectOneMenu value="#{nuevoIngresoFicha.cementerio.cementerio}" converter="#{utilConverter}" 
+                                         style="width: 90%;">
+                            <f:selectItem itemLabel="Seleccionar..." itemValue="#{null}"/>
+                            <f:selectItems value="#{nuevoIngresoFicha.cementerios}" var="cemcem" 
+                                           itemLabel="#{cemcem.descripcion}" itemValue="#{cemcem}" />
+                            <p:ajax process="@this"/>
+                        </p:selectOneMenu>
+                        <p:outputLabel value="Lugar:" />
+                        <p:selectOneMenu value="#{nuevoIngresoFicha.cementerio.cemLugar}" converter="#{utilConverter}" 
+                                         style="width: 90%;">
+                            <f:selectItem itemLabel="Seleccionar..." itemValue="#{null}"/>
+                            <f:selectItems value="#{nuevoIngresoFicha.lugares}" var="cemlug" 
+                                           itemLabel="#{cemlug.descripcion}" itemValue="#{cemlug}" />
+                            <p:ajax process="@this"/>
+                        </p:selectOneMenu>
+                        <p:outputLabel value="Sector:" />
+                        <p:selectOneMenu value="#{nuevoIngresoFicha.cementerio.cemSector}" converter="#{utilConverter}" 
+                                         style="width: 90%;">
+                            <f:selectItem itemLabel="Seleccionar..." itemValue="#{null}"/>
+                            <f:selectItems value="#{nuevoIngresoFicha.sectores}" var="cemsec" 
+                                           itemLabel="#{cemsec.descripcion}" itemValue="#{cemsec}" />
+                            <p:ajax process="@this"/>
+                        </p:selectOneMenu>
+                        <p:outputLabel value="Tipo:" />
+                        <p:selectOneMenu value="#{nuevoIngresoFicha.cementerio.cemTipo}" converter="#{utilConverter}" 
+                                         style="width: 90%;">
+                            <f:selectItem itemLabel="Seleccionar..." itemValue="#{null}"/>
+                            <f:selectItems value="#{nuevoIngresoFicha.tipos}" var="cemtip" 
+                                           itemLabel="#{cemtip.descripcion}" itemValue="#{cemtip}" />
+                            <p:ajax process="@this"/>
+                        </p:selectOneMenu>
+
+                        <!--<p:outputLabel value="Secuencial:" />
+                        <p:inputText value="# {nuevoIngresoFicha.cementerio.id}" readonly="true" style="width: 90%;"/>-->
+
+                        <p:outputLabel value="Fecha Compra:" />
+                        <p:calendar value="#{nuevoIngresoFicha.cementerio.fechaCompra}" pattern="dd-MM-yyyy" style="width: 90%;" >
+                            <p:ajax process="@this"/>
+                        </p:calendar>
+                        <p:outputLabel value="Manzana:" />
+                        <p:inputText value="#{nuevoIngresoFicha.cementerio.cem_manzana}" style="width: 90%;" >
+                            <p:ajax process="@this"/>
+                        </p:inputText>
+                        <p:outputLabel value="Ocupado:" />
+                        <p:selectOneMenu value="#{nuevoIngresoFicha.cementerio.ocupado}" style="width: 90%;">
+                            <f:selectItem itemLabel="SI" itemValue="#{true}"/>
+                            <f:selectItem itemLabel="NO" itemValue="#{false}"/>
+                            <p:ajax process="@this"/>
+                        </p:selectOneMenu>
+                        <p:outputLabel value="Calle:" />
+                        <p:inputText value="#{nuevoIngresoFicha.cementerio.cem_calle}" style="width: 90%;">
+                            <p:ajax process="@this"/>
+                        </p:inputText>
+                        <p:outputLabel value="Número:" />
+                        <p:inputText value="#{nuevoIngresoFicha.cementerio.cem_numero}" style="width: 90%;">
+                            <p:ajax process="@this"/>
+                        </p:inputText>
+                        <p:outputLabel value="Dimensiones:" />
+                        <p:inputText value="#{nuevoIngresoFicha.cementerio.cem_dimensiones}" style="width: 90%;">
+                            <p:ajax process="@this"/>
+                        </p:inputText>
+                        <p:outputLabel value="Superficie:" />
+                        <p:inputText value="#{nuevoIngresoFicha.cementerio.cem_superficie}" style="width: 90%;">
+                            <p:ajax process="@this"/>
+                        </p:inputText>
+                        <p:outputLabel value="Estado:" />
+                        <p:selectOneMenu value="#{nuevoIngresoFicha.cementerio.estado}" style="width: 90%;">
+                            <f:selectItem itemLabel="ACTIVO" itemValue="#{true}"/>
+                            <f:selectItem itemLabel="DE BAJA" itemValue="#{false}"/>
+                            <p:ajax process="@this"/>
+                        </p:selectOneMenu>
+                    </h:panelGrid><br/>
+                    <!--<p:fieldset legend="Ubicación Grafica" toggleable="true" >
+                        <center>
+                            <p:commandLink type="text/html" actionListener="# {nuevoIngresoFicha.redirecGeoportal(nuevoIngresoFicha.cementerio.predio.claveCat)}"
+                                           immediate="true">
+                                <p:graphicImage alt="Ubicación Gráfica" value="# {appConfig.imagePredio}" width="900"
+                                                cache="false"
+                                                style="border-radius: 2px 2px 2px 2px; box-shadow: 6px 10px 10px -6px black;border: 1px solid #6161614d;">
+                                    <f:param id="a" name="codigoCat" value="# {nuevoIngresoFicha.cementerio.predio.claveCat}"/>
+                                    <f:param id="b" name="esPh" value="# {nuevoIngresoFicha.cementerio.predio.propiedadHorizontal}"/>
+                                </p:graphicImage>
+                            </p:commandLink>
+                        </center>
+                    </p:fieldset>-->
+                    <br/>
+                    <center>
+                        <p:commandButton value="Guardar Registro" icon="fa fa-save" process="@this" 
+                                         actionListener="#{nuevoIngresoFicha.guardar()}"
+                                         update="formMain" style="margin: 0 auto;width: 150px;">
+                            <p:confirm header="Confirmación" message="¿Está usted seguro de guardar los cambios?" 
+                                       icon="pi pi-exclamation-triangle"/>
+                        </p:commandButton>
+                    </center>
+                </p:panel><br/>
+                <p:panel>
+                    <center>
+                        <p:commandButton icon="fa fa-home" value="COMPLETAR TAREA" 
+                                         style="width: 200px;background-color: orangered;"
+                                         process="@this" oncomplete="PF('obs').show();">
+                        </p:commandButton>
+                    </center>
+                </p:panel>
+            </h:panelGrid>
+        </h:form>
+
+        <dlg:observaciones observaciones="#{nuevoIngresoFicha.observacion}"
+                           actionButton="#{nuevoIngresoFicha.completar()}"
+                           confirm="true"
+                           confirmMessages=" ¿ Esta seguro de completar la tarea #{nuevoIngresoFicha.taskDataByTaskID.name} ? "
+                           titulo="Observaciones de Ingreso de datos alfanuméricos."/>
+
+
+
+    </ui:define>
+</ui:composition>

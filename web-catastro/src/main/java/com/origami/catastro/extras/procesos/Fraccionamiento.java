@@ -263,7 +263,7 @@ public class Fraccionamiento extends BpmManageBeanBaseRoot implements Serializab
             ss.agregarParametro("taskName", currentTask.getName());
             ss.agregarParametro("idTramite", this.ht.getIdTramite());
             ss.agregarParametro("formEdicion", currentTask.getFormKey());
-            JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
+            JsfUtil.redirectFaces("/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
         }
 
     }
@@ -292,7 +292,7 @@ public class Fraccionamiento extends BpmManageBeanBaseRoot implements Serializab
             ss.agregarParametro("taskName", currentTask.getName());
             ss.agregarParametro("idTramite", this.ht.getIdTramite());
             ss.agregarParametro("formRevision", this.getVariable(this.getTaskId(), "formRevision"));
-            JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
+            JsfUtil.redirectFaces("/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
         }
 
     }

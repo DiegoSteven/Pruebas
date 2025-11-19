@@ -15,7 +15,7 @@
             <p:growl id="message" showDetail="true"/>
             <h:panelGrid columns="1">
                 <p:panel header="Datos del Predio" >
-                    <p:panelGrid columns="5" layout="grid" styleClass="ui-panelgrid-blank form-group" 
+                    <p:panelGrid columns="6" layout="grid" styleClass="ui-panelgrid-blank form-group"
                                  style="font-weight: bolder;font-size: 16px;margin: 0 auto;">
                         <p:outputLabel value="Nro Predio:" />
                         <p:inputText value="#{nuevoIngresoFicha.numeroPredio}" >
@@ -27,7 +27,7 @@
                         <p:commandButton value="Buscar por Nro de Predio" icon="fa fa-search" style="width: 150px;" 
                                          update="formMain" process="@this" actionListener="#{nuevoIngresoFicha.findByNumPredio()}" />
                     </p:panelGrid>
-                    <p:panelGrid columns="10" >
+                    <p:panelGrid columns="12" >
                         <dlg:customImputText label="Provincia:" readonly="true"
                                              value="#{nuevoIngresoFicha.completarCeros(nuevoIngresoFicha.cementerio.predio.provincia, 2)}"/>
                         <dlg:customImputText label="Cantón:" readonly="true"
@@ -64,7 +64,7 @@
                     </p:fieldset>-->
                 </p:panel>
                 <p:panel header="Datos de la Bóveda, Nicho o Piso" >
-                    <h:panelGrid columns="8" style="font-weight: bolder;font-size: 16px; width: 100%;">
+                    <h:panelGrid columns="6" style="font-weight: bolder;font-size: 16px; width: 100%;">
                         <p:outputLabel value="Cementerio:" />
                         <p:selectOneMenu value="#{nuevoIngresoFicha.cementerio.cementerio}" converter="#{utilConverter}" 
                                          style="width: 90%;">

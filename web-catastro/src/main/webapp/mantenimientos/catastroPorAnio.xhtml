@@ -3,8 +3,7 @@
 <ui:composition xmlns:ui="jakarta.faces.facelets"
                 template="./../WEB-INF/template/template.xhtml"
                 xmlns:h="jakarta.faces.html"
-                xmlns:p="primefaces"
->
+                xmlns:p="primefaces">
 
     <ui:define name="head">
 
@@ -22,8 +21,8 @@
                     </h:panelGrid>
                 </div>
 
-                <p:commandButton id="btnReportel" value="Exportar" icon="ui-icon-print" style="height: 30px; float: right" ajax="false"
-                                 actionListener="#{catastroPorAnio.prediosAnios.exportData('AvaluoPorAnio')}" process="@this"/>
+                <p:commandButton id="btnReportel" value="Exportar" icon="ui-icon-print" style="height: 30px; float: right"
+                                 actionListener="#{catastroPorAnio.exportarPrediosAnios}" process="@this" ajax="false"/>
             </p:panel>
 
             <br/>
@@ -41,7 +40,7 @@
                     <p:column headerText="Clave Catastral Anterior" style="width: 10%">
                         <h:outputText value="#{vpa.codAnteriorPredio}" style="font-size: 12px"/>
                     </p:column>
-                    <p:column headerText="Año" style="text-align: center ;width: 4%" filterBy="#{vpa.anioInt}" filterStyle="width: 95%;" filterMatchMode="startWith"
+                    <p:column headerText="Año" style="text-align: center ;width: 4%" filterBy="#{vpa.anioInt}" filterStyle="width: 95%;" filterMatchMode="startsWith"
                               filterOptions="#{catastroPorAnio.aniosOptions}">
                         <h:outputText value="#{vpa.anioInt}" style="text-align: center; font-size: 12px"/>
                     </p:column>

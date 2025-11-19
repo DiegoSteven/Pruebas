@@ -1,0 +1,77 @@
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:p="primefaces">
+
+    <h:head>
+        <f:facet name="first">
+            <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+            <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"/>
+            <meta name="apple-mobile-web-app-capable" content="yes" />
+            <link rel="shortcut icon" type="image/jpg" href="#{request.contextPath}/resources/barcelona-layout/images/logo-origami.png"  />
+            <meta http-equiv="refresh" content="#{facesContext.externalContext.sessionMaxInactiveInterval * 10};url=#{request.contextPath}/"/>
+        </f:facet>
+        <title>#{guestPreferences.nameApp}</title>
+        <h:outputScript name="js/ripple.js" library="barcelona-layout" />
+        <h:outputScript name="js/layout.js" library="barcelona-layout" />
+
+    </h:head>
+
+
+
+    <h:body styleClass="login-body">
+        <style>
+            .classStyle:hover {
+                text-decoration:underline;
+            }
+        </style>
+        <div class="login-panel ui-fluid">
+            <p:growl id="growl" showDetail="true" />
+            <h:form prependId="false" style="margin: 0 auto;">
+                <div class="ui-g" style="border-radius: 2px !important">
+                    <div class="ui-g-12 login-header" style="background-color: #515554 !important;">
+                        <h1>#{guestPreferences.nameApp}</h1>
+                        <h2>Sistema de administracion catastral</h2>
+                        <p:graphicImage name="login/logo_1.png" library="app" onclick="window.open('https://origamiec.com/', '_blank');"
+                                        style="cursor:pointer;top: -22px !important;width: 120px !important;right:-8px !important;" />
+                    </div>
+                    <div class="ui-g-12">
+                        <h:panelGroup styleClass="md-inputfield">
+                            <p:inputText value="#{shiroAuthoritySecurity.username}"/>
+                            <label>Usuario</label>
+                        </h:panelGroup>
+                    </div>
+                    <div class="ui-g-12">
+                        <h:panelGroup styleClass="md-inputfield">
+                            <p:password feedback="false" value="#{shiroAuthoritySecurity.password}"/>
+                            <label>Contraseña</label>
+                        </h:panelGroup>
+                    </div>
+                    <div class="ui-g-12 button-container">
+                        <p:commandButton value="Iniciar sesión" action="#{shiroAuthoritySecurity.doLogin}"
+                                         icon="fa fa-user" class="Fs20" styleClass="rounded-btn"
+                                         update="growl"/>
+                        <h:panelGroup styleClass="md-inputfield" style="text-align: right;margin-top: 10px" rendered="true">
+                            <p:commandLink id="recuperarPassword" action="#{shiroAuthoritySecurity.recuperarContraseña()}" class="classStyle" style="color: #7d8286;"
+                                           update="growl">
+                                <h:outputText value="¿Recuperar Contraseña?"/>
+                            </p:commandLink>
+                        </h:panelGroup>
+                    </div>
+                    <div class="ui-g-12" style="display: block; align-items: center;">
+                        <div style="text-align: center;">
+                            <h:outputLabel value="#{guestPreferences.nameApp}" class="Fs12 Wd100 " style="color: #7d8286; text-align: center;" rendered="#{appConfig.renderedNombreTemp}" /><br/>
+                            <p:graphicImage name="login/logo-origami.png" library="app" onclick="window.open('https://origamiec.com/', '_blank');" style="cursor: pointer;" width="130" height="65" rendered="#{appConfig.renderedNombreTemp}" />
+                            <p:graphicImage name="login/logo_1.png" library="app" onclick="window.open('https://origamiec.com/', '_blank');" style="cursor: pointer;" width="95" height="95" rendered="#{!appConfig.renderedNombreTemp}" />
+                        </div>
+                    </div>
+                </div>
+            </h:form>
+        </div>
+
+        <h:outputStylesheet name="css/layout-#{guestPreferences.layout}.css" library="barcelona-layout" />
+        <h:outputStylesheet name="css/ripple.css" library="barcelona-layout" />
+    </h:body>
+
+</html>

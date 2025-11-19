@@ -161,6 +161,9 @@ public class MantCiudadano implements Serializable {
 
     public void setProvincia(CatProvincia provincia) {
         this.provincia = provincia;
+        if (this.provincia != null) {
+            this.provincia.setCatCantonCollection(servicelist.getCantones(this.provincia));
+        }
     }
 
     public CiuReferenciasPersonal getReferencia() {
@@ -173,6 +176,9 @@ public class MantCiudadano implements Serializable {
 
     public void setCiudad(CatCanton ciudad) {
         this.ciudad = ciudad;
+        if (this.ciudad != null) {
+            this.ciudad.setCatParroquiaCollection(servicelist.getParroquias(this.ciudad));
+        }
     }
 
     public void setReferencia(CiuReferenciasPersonal referencia) {

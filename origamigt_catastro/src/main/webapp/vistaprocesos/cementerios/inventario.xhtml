@@ -1,0 +1,143 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns:p="primefaces"
+                xmlns:f="jakarta.faces.core">
+    <ui:define name="head">
+        <style>
+            .vd-hidden-column {
+                display: none;
+                width: 0;
+                height: 0;
+            }
+            .activos {
+                background-color: white !important ;
+            }
+            .inactivos {
+                background-color: #B8B8B8 !important ;
+            }
+            .desocupados {
+                background-color: #90EE90 !important ;
+            }
+        </style>
+    </ui:define>
+    <ui:define name="title">
+        Inventario de Nichos y Bódevas
+    </ui:define>
+    <ui:param name="tittle" value="Inventario de Nichos y Bóvedas" />
+    <ui:define name="content">
+        <h:form id="formMain" prependId="false">
+
+            <div class="ui-g">
+                <div class="ui-g-12">
+                    <p:outputLabel value="NOTA: Clic derecho en los registros, para mostrar opciones" style="font-weight: bolder;"/>
+                </div>
+                <div class="ui-g-2">
+                    <p:selectOneRadio value="#{inventarioBovedas.filtro1}" columns="1" layout="grid">
+                        <f:selectItem itemLabel="Todos" itemValue="#{0}"/>
+                        <f:selectItem itemLabel="ACTIVOS" itemValue="#{1}"/>
+                        <f:selectItem itemLabel="DE BAJA" itemValue="#{2}"/>
+                        <p:ajax listener="#{inventarioBovedas.updateEstado()}" update="dtCementerios" event="change"/>
+                    </p:selectOneRadio>
+                </div>
+                <div class="ui-g-8">
+                    <p:tabView id="tbConsultas" >
+                        <p:tab title="TIPO DE CONSULTA">
+                            <p:panel id="consulta" style="border: 0px;">
+                                <p:selectOneRadio id="optconsult" value="#{inventarioBovedas.filtro2}" >
+                                    <f:selectItem itemLabel="Nro de Predio" itemValue="#{0}"/>
+                                    <f:selectItem itemLabel="Cod. Catastral " itemValue="#{1}"/>
+                                    <f:selectItem itemLabel="Nro de Ficha" itemValue="#{2}"/>
+                                </p:selectOneRadio>
+                                <h:panelGroup>
+                                    <p:inputText style="font-size: 13px; font-weight: bolder; width: 95%" 
+                                                 value="#{inventarioBovedas.cadena}"/>
+                                </h:panelGroup>
+                                <f:facet name="footer">
+                                    <div align="center">
+                                        <p:commandButton value="CONSULTAR" update="dtCementerios" 
+                                                         actionListener="#{inventarioBovedas.busqueda()}"/>
+                                        <p:spacer width="5"/>
+                                        <p:commandButton value="LIMPIAR FILTROS" update="formMain" 
+                                                         actionListener="#{inventarioBovedas.clean()}"/>
+                                    </div>
+                                </f:facet>
+                            </p:panel>
+                        </p:tab>
+                    </p:tabView>
+                </div>
+                <div class="ui-g-2">
+                    <h:panelGrid columns="1" style="width: 100%; text-align: right; align-content: flex-end">
+                        <div class="ui-g-12 activos" style="border: 0.5px solid gray;border-radius: 5px;">
+                            Activos y Ocupados
+                        </div>
+                        <div class="ui-g-12 desocupados" style="border: 0.5px solid gray;border-radius: 5px">
+                            Activos y Desocupados
+                        </div>
+                        <div class="ui-g-12 inactivos" style="border: 0.5px solid gray;border-radius: 5px">
+                            Dados de Baja
+                        </div>
+                    </h:panelGrid>
+                </div>
+            </div>
+
+            <p:dataTable id="dtCementerios" value="#{inventarioBovedas.bovedas}" var="bov" scrollable="true" filterEvent="enter" widgetVar="dtCementerios" 
+                         selection="#{inventarioBovedas.ficha}" rowKey="#{bov.id}" selectionMode="single" 
+                         rowStyleClass="#{!bov.estado ? 'inactivos' : (bov.ocupado ? 'activos' : 'desocupados')}"
+                         paginator="true" emptyMessage="No se encontro ningun predio" rows="15" lazy="true" rowsPerPageTemplate="10,20,50" 
+                         paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}" >
+                <p:column headerText="# Ficha" filterBy="#{bov.id}" sortBy="#{bov.id}" width="80">
+                    <h:outputText value="#{bov.id}"/>
+                </p:column>
+                <p:column headerText="Cementerio">
+                    <h:outputText value="#{bov.cementerio.descripcion}"/>
+                </p:column>
+                <p:column headerText="Codigo" filterBy="#{bov.codigo}" sortBy="#{bov.codigo}">
+                    <h:outputText value="#{bov.codigo}"/>
+                </p:column>
+                <p:column headerText="Número" filterBy="#{bov.cem_numero}" sortBy="#{bov.cem_numero}">
+                    <h:outputText value="#{bov.cem_numero}"/>
+                </p:column>
+                <p:column headerText="Lugar">
+                    <h:outputText value="#{bov.cemLugar.descripcion}"/>
+                </p:column>
+                <p:column headerText="Ocupado">
+                    <h:outputText value="SI" rendered="#{bov.ocupado}" />
+                    <h:outputText value="NO" rendered="#{!bov.ocupado}" />
+                </p:column>
+                <p:column headerText="Tipo">
+                    <h:outputText value="#{bov.cemTipo.descripcion}"/>
+                </p:column>
+                <p:column headerText="Nro Predio" width="80" filterBy="#{bov.predio.numPredio}" sortBy="#{bov.predio.numPredio}">
+                    <h:outputText value="#{bov.predio.numPredio}"/>
+                </p:column>
+                <p:column headerText="Clave Catastral" width="180" filterBy="#{bov.predio.claveCat}" 
+                          filterMatchMode="contains" >
+                    <h:outputText value="#{bov.predio.claveCat}"/>
+                </p:column>
+                <p:column headerText="Estado" width="70" >
+                    <h:outputText value="ACTIVO" rendered="#{bov.estado}" />
+                    <h:outputText value="DE BAJA" rendered="#{!bov.estado}" />
+                </p:column>
+                <p:column headerText="Espacio" width="70" >
+                    <h:outputText value="OCUPADO" rendered="#{bov.ocupado}" />
+                    <h:outputText value="DESOCUPADO" rendered="#{!bov.ocupado}" />
+                </p:column>
+                <!--<p:column headerText="Opciones" style="text-align: center; width: 70px;">
+                    <p:commandButton icon="fa fa-pencil" title="Editar" 
+                                     actionListener="# {inventarioBovedas.editarBoveda(bov)}"/>
+                </p:column>-->
+            </p:dataTable>
+
+            <p:contextMenu for="dtCementerios" id="contexMenuCem" widgetVar="ctxMenu" beforeShow="return true;" style="width:180px">
+                <p:menuitem value="Editar" icon="ui-icon-pencil" actionListener="#{inventarioBovedas.editFicha(true)}" />
+                <p:menuitem value="Ver" icon="ui-icon-search" actionListener="#{inventarioBovedas.editFicha(false)}" />
+                <p:menuitem value="Ficha Reducida" icon="ui-icon-print" actionListener="#{inventarioBovedas.fichaReducida()}" />
+            </p:contextMenu>
+
+        </h:form>
+    </ui:define>
+
+</ui:composition>

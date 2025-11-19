@@ -13,6 +13,9 @@ import com.modulo.catastro.entities.historic.Predio;
 import com.modulo.catastro.entities.models.EstadosPredio;
 import com.modulo.catastro.entities.models.ModelUsuarios;
 import com.modulo.catastro.models.BusquedaModel;
+import com.modulo.catastro.models.BusquedaPredial;
+import com.modulo.catastro.models.RespuestaWs;
+import com.modulo.catastro.services.interfaces.RestService;
 import com.modulo.catastro.utils.SisVars;
 import com.modulo.catastro.utils.Utils;
 import com.origami.app.AppConfig;
@@ -79,7 +82,7 @@ public class CatastroEjb implements CatastroServices, Serializable {
     @Inject
     private AppSimpleList catalogos;
     @Inject
-    private AppSimpleList appSimpleList;
+    private RestService restService;
 
 
     @Override
@@ -763,7 +766,7 @@ public class CatastroEjb implements CatastroServices, Serializable {
      */
     @Override
     public List<CtlgItem> getItemsByCatalogo(String catalogo) {
-        return appSimpleList.findCatalogoItem(catalogo);
+        return catalogos.findCatalogoItem(catalogo);
     }
 
     /**
@@ -1234,10 +1237,10 @@ public class CatastroEjb implements CatastroServices, Serializable {
             if (cc == null) {
                 return null;
             }
-            paramt.put("catalogo", cc);
+            paramt.put("catalogo.id", cc.getId());
             paramt.put("isDefault", Boolean.TRUE);
 
-            return (CtlgItem) Utils.cloneClass(manager.findObjectByParameter(CtlgItem.class, paramt));
+            return manager.findObjectByParameter(CtlgItem.class, paramt);
 
         } catch (Exception e) {
             Logger.getLogger(CatastroEjb.class.getName()).log(Level.SEVERE, null, e);
@@ -1354,10 +1357,13 @@ public class CatastroEjb implements CatastroServices, Serializable {
      * @return
      */
     @Override
-    public List<CatParroquia> getProrroquias(Long idCanton) {
+    public List<CatParroquia> getParroquias(Long idCanton) {
         if (idCanton == null) {
             Map<String, Object> paramt = new HashMap<>();
-            paramt.put("idCanton", getCantonDefault());
+            if (idCanton == null) {
+                CatCanton canton = getCantonDefault();
+                paramt.put("idCanton.id", canton.getId());
+            }
             paramt.put("estado", Boolean.TRUE);
 
             return manager.findObjectByParameterOrderList(CatParroquia.class, paramt, new String[]{"idCanton"}, true);
@@ -1390,7 +1396,7 @@ public class CatastroEjb implements CatastroServices, Serializable {
         try {
             if (tipoConjunto != null) {
                 Map<String, Object> paramt = new HashMap<>();
-                paramt.put("codTipoConjunto", tipoConjunto);
+                paramt.put("codTipoConjunto.id", tipoConjunto.getId());
 
                 return manager.findObjectByParameterOrderList(CatCiudadela.class, paramt, new String[]{"nombre"}, true);
 
@@ -2067,5 +2073,27 @@ public class CatastroEjb implements CatastroServices, Serializable {
                 .build();
         Long sequence = (Long) manager.max(Long.class, model);
         return sequence;
+    }
+
+    @Override
+    public RespuestaWs guardarEscritura() {
+        RespuestaWs respuestaWs = (RespuestaWs) restService.methodPOST(SisVars.ws + "predios/guardarEscritura", RespuestaWs.class);
+        return respuestaWs;
+    }
+
+    @Override
+    public PredioTotales totalesPredio() {
+        PredioTotales post = (PredioTotales) restService.methodPOST(SisVars.ws + "predios/totales", PredioTotales.class);
+        return post;
+    }
+
+    @Override
+    public CatPredio fichaPredial(BusquedaPredial busquedaPredial) {
+        try {
+            return (CatPredio) restService.methodPOST(busquedaPredial, SisVars.ws + "predios/fichaPredial", CatPredio.class);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
     }
 }

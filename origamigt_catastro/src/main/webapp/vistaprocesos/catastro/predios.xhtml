@@ -1,0 +1,488 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:h="jakarta.faces.html"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="primefaces"
+                xmlns:comp="jakarta.faces.composite/dialog"
+                xmlns:f="jakarta.faces.core">
+    <ui:define name="head">
+        <script type="application/javascript">
+            var currentEvent;
+            $(document).ready(function () {
+                PrimeFaces.widget.ContextMenu.prototype.show = function (e) {
+                    //hide other contextmenus if any
+                    $(document.body).children('.ui-contextmenu:visible').hide();
+                    if (e) {
+                        currentEvent = e;
+                    }
+                    var win = $(window),
+                        left = e.pageX,
+                        top = e.pageY,
+                        width = this.jq.outerWidth(),
+                        height = this.jq.outerHeight();
+
+                    //collision detection for window boundaries
+                    if ((left + width) > (win.width()) + win.scrollLeft()) {
+                        left = left - width;
+                    }
+                    if ((top + height) > (win.height() + win.scrollTop())) {
+                        top = top - height;
+                    }
+                    if (this.cfg.beforeShow) {
+                        this.cfg.beforeShow.call(this);
+                    }
+                    this.jq.css({
+                        'left': left,
+                        'top': top,
+                        'z-index': ++PrimeFaces.zindex
+                    }).show();
+                    e.preventDefault();
+                };
+            });
+
+        </script>
+    </ui:define>
+    <ui:define name="title">Listado de predios</ui:define>
+    <ui:param name="tittle" value="Listado de predios"/>
+    <ui:define name="content">
+        <h:form id="frmPredios">
+            <div class="ui-g">
+                <div class="ui-g-12">
+                    <p:outputLabel value="NOTA: Clic derecho en los registros, para mostrar opciones" style="font-weight: bolder;"/>
+                </div>
+                <div class="ui-g-2">
+                    <p:selectOneRadio value="#{gestionPredios.tipoPredio}" columns="1" layout="grid" id="filterPredio">
+                        <f:selectItem itemLabel="Todos" itemValue="#{null}"/>
+                        <f:selectItem itemLabel="Predios Urbanos" itemValue="U"/>
+                        <f:selectItem itemLabel="Predios Rusticos" itemValue="R"/>
+                        <p:ajax listener="#{gestionPredios.consultaTipoPredio()}" update="dtPredios"/>
+                    </p:selectOneRadio>
+                </div>
+                <div class="ui-g-8">
+                    <p:tabView id="tbConsultas">
+                        <p:ajax event="tabChange" listener="#{gestionPredios.onTabChange}" update="tbConsultas"/>
+                        <p:tab title="TIPO DE CONSULTA" id="tab1">
+                            <p:panel id="consulta" style="border: 0px;">
+                                <p:selectOneRadio id="optconsult" value="#{gestionPredios.optFiltro}" class="Fs10 Responsive">
+                                    <f:selectItem itemLabel="Número de Predio" itemValue="1"/>
+                                    <f:selectItem itemLabel="Codigo Catastral " itemValue="4"/>
+                                    <f:selectItem itemLabel="Codigo Anterior" itemValue="5"/>
+                                    <f:selectItem itemLabel="Codigo Anterior 2" itemValue="3"/>
+                                    <f:selectItem itemLabel="Propietario" itemValue="2"/>
+                                    <f:selectItem itemLabel="Propiedades Horizontales" itemValue="6"/>
+                                    <p:ajax listener="#{gestionPredios.filtrar()}"
+                                            update="frmPredios:tbConsultas:consulta"/>
+                                </p:selectOneRadio>
+                                <h:panelGroup rendered="#{gestionPredios.optFiltro eq 1}">
+                                    <p:inputText value="#{gestionPredios.predios.filterss['numPredio']}" style="font-size: 13px; font-weight: bolder; width: 95%"/>
+                                </h:panelGroup>
+                                <h:panelGroup id="fieldCiudada" rendered="#{gestionPredios.optFiltro eq 2}">
+                                    <h:panelGrid columns="3">
+                                        <p:inputText
+                                                value="#{gestionPredios.predios.filterss['catPredioPropietarioCollection.ciuCedRuc']}"
+                                                style="font-weight: bolder;" size="15" placeholder="C.I./R.U.C."/>
+                                        <p:inputText value="#{gestionPredios.responsable.ciuNombreCompleto}"
+                                                     style="font-weight: bolder;" readonly="true" size="50" placeholder="DESCRIPCION"/>
+                                        <p:commandButton id="btnBuscarCiud" value="Listar" style="height: 30px"
+                                                         actionListener="#{gestionPredios.loadResponsablesPredio()}" icon="fa fa-search">
+                                            <p:ajax event="dialogReturn"
+                                                    listener="#{gestionPredios.selectedResponsableCiudadano}"
+                                                    update="frmPredios:dtPredios, frmPredios:tbConsultas:fieldCiudada"/>
+                                        </p:commandButton>
+                                    </h:panelGrid>
+                                </h:panelGroup>
+                                <h:panelGroup
+                                        rendered="#{gestionPredios.optFiltro eq 3}">
+                                    <p:inputText id="codAnt2" placeholder="Codigo Anterior 2" value="#{gestionPredios.predios.filterss['predialantAnt']}"
+                                                 style="width: 95%" maxlength="24"/>
+                                </h:panelGroup>
+                                <h:panelGroup rendered="#{gestionPredios.optFiltro eq 4}">
+                                    <p:inputText id="unid" placeholder="Clave Catastral"
+                                                 value="#{gestionPredios.predios.filterss['claveCat']}"
+                                                 style="width: 95%" maxlength="24"/>
+                                </h:panelGroup>
+                                <h:panelGroup rendered="#{gestionPredios.optFiltro eq 5}">
+                                    <p:inputText id="codAnterior" placeholder="Codigo Anterior"
+                                                 value="#{gestionPredios.predios.filterss['predialant']}"
+                                                 style="width: 60%"/>
+                                </h:panelGroup>
+                                <f:facet name="footer">
+                                    <div align="center">
+                                        <p:commandButton id="btnConsultar" value="CONSULTAR" update="frmPredios:dtPredios"/>
+                                        <p:spacer width="5"/>
+                                        <p:commandButton value="LIMPIAR FILTROS"
+                                                         actionListener="#{gestionPredios.limpiarVariablesConsulta()}"
+                                                         update="frmPredios:tbConsultas"/>
+                                    </div>
+                                </f:facet>
+                            </p:panel>
+                        </p:tab>
+                        <p:tab title="GENERAR REPORTE" rendered="false" id="tab2">
+                            <p:panelGrid id="pngReportes" styleClass="ui-responsive ui-panelgrid-blank"
+                                         style="width: 100%">
+                                <center>
+                                    <p:selectOneMenu value="#{gestionPredios.tipoReporte}" style="width:425px;  font-weight: bold;">
+                                        <f:selectItem itemLabel="Seleccione..." itemValue="#{null}"/>
+                                        <f:selectItem itemLabel="TOTAL DE PREDIOS REGISTRADOS POR USUARIO" itemValue="#{1}"/>
+                                        <f:selectItem itemLabel="TOTAL DE PREDIOS INGRESADOS" itemValue="#{2}"/>
+                                        <f:selectItem itemLabel="INFORME DE PREDIOS MODIFICADOS POR USUARIO" itemValue="#{3}"/>
+                                        <f:selectItem itemLabel="INFORME DE MODIFICACIONES POR FECHA" itemValue="#{4}"/>
+                                        <p:ajax update="frmPredios:tbConsultas"/>
+                                    </p:selectOneMenu>
+                                </center>
+                            </p:panelGrid>
+                            <!-- tipoReporte ne null -->
+                            <h:panelGrid rendered="#{gestionPredios.tipoReporte ne null}" id="pUsuarioReporte"
+                                         styleClass="ui-responsive ui-panelgrid-blank" style="width: 100%">
+                                <p:row>
+                                    <p:column
+                                            rendered="#{gestionPredios.tipoReporte eq 4 or gestionPredios.tipoReporte eq 3 or gestionPredios.tipoReporte eq 2}">
+                                        <center>
+                                            <p:outputLabel value="Fecha Desde" style="width: 100%;"/>
+                                            <p:calendar value="#{gestionPredios.fecha}" navigator="true" pattern="dd/MM/yyyy" maxdate="sysdate" style="width: 100%;"/>
+                                            <p:spacer width="11"/>
+                                            <p:outputLabel value="Fecha Hasta" style="width: 100%;"/>
+                                            <p:calendar value="#{gestionPredios.fecha_hasta}" navigator="true" pattern="dd/MM/yyyy" maxdate="sysdate" style="width: 100%;"/>
+                                        </center>
+                                    </p:column>
+                                </p:row>
+                                <p:row>
+                                    <p:column colspan="2">
+                                        <center>
+                                            <p:outputLabel value="Usuarios:   " style="font-weight: bolder"/>
+                                            <p:selectOneMenu value="#{gestionPredios.user}" style="width: 30%"
+                                                             effect="fade" converter="#{utilConverter}"
+                                                             filter="true" filterMatchMode="contains">
+                                                <f:selectItem itemLabel="Todos" itemValue="#{null}"/>
+                                                <f:selectItems value="#{gestionPredios.usuarios}" var="t"
+                                                               itemLabel="#{t.ente.nombres} #{t.ente.apellidos} - #{t.usuario}"
+                                                               itemValue="#{t}"/>
+                                            </p:selectOneMenu>
+                                        </center>
+                                    </p:column>
+                                </p:row>
+                            </h:panelGrid>
+                            <!--tipoReporte 4 o 5-->
+                            <p:panelGrid rendered="#{gestionPredios.tipoReporte eq 5}" id="pPredioReporte"
+                                         styleClass="ui-responsive ui-panelgrid-blank" style="width: 100%">
+                                <p:row>
+                                    <p:column>
+                                        <p:outputLabel value="Nombre Parroquia: " style="font-weight: bolder"/>
+                                    </p:column>
+                                    <p:column>
+                                        <p:outputLabel value="ZONA" style="font-size: 13px; font-weight: bolder;"/>
+                                    </p:column>
+                                    <p:column>
+                                        <p:outputLabel value="SECTOR" style="font-size: 13px; font-weight: bolder;"/>
+                                    </p:column>
+                                    <p:column>
+                                        <p:outputLabel value="MANZANA" style="font-size: 13px; font-weight: bolder;"/>
+                                    </p:column>
+                                </p:row>
+                                <p:row>
+                                    <p:column>
+                                        <p:selectOneMenu value="#{gestionPredios.parroquia}" style="width: 80%"
+                                                         effect="fade" converter="#{utilConverter}"
+                                                         filter="true" filterMatchMode="contains">
+                                            <f:selectItem itemLabel="Todos" itemValue="#{null}"/>
+                                            <f:selectItems value="#{gestionPredios.parroquias}" var="t"
+                                                           itemLabel="#{t.descripcion}" itemValue="#{t}"/>
+                                        </p:selectOneMenu>
+                                    </p:column>
+                                    <center>
+                                        <p:column>
+                                            <p:inputText onkeypress="validateIntegerValueAndFocusNext(event, '')"
+                                                         maxlength="3" placeholder="Campo  Obligatorio" value="#{gestionPredios.p.zona}"/>
+                                        </p:column>
+                                        <p:column>
+                                            <p:inputText onkeypress="validateIntegerValueAndFocusNext(event, '')"
+                                                         maxlength="3" placeholder="Campo  Obligatorio" value="#{gestionPredios.p.sector}"/>
+                                        </p:column>
+                                        <p:column>
+                                            <p:inputText onkeypress="validateIntegerValueAndFocusNext(event, '')"
+                                                         maxlength="3" placeholder="Campo  Obligatorio" value="#{gestionPredios.p.mz}"/>
+                                        </p:column>
+                                    </center>
+                                </p:row>
+                            </p:panelGrid>
+                            <!--tipoReporte eq 6-->
+                            <p:panelGrid rendered="#{gestionPredios.tipoReporte eq 6}" id="pPredioReporteUsos"
+                                         styleClass="ui-responsive ui-panelgrid-blank" style="width: 100%">
+                                <h:panelGrid columns="2" style="width: 100%">
+                                    <comp:compInputSelect id="usoSolar" label="Uso del predio:"
+                                                          catalogo="predio-uso_solar" defaultValue="1"
+                                                          bind="#{fichaPredial.predio.usoSolar}"/>
+
+                                </h:panelGrid>
+                                <p:commandButton id="btnReportere" value="IMPRIMIR"
+                                                 style="font-size: 15px; font-weight: bolder;" styleClass="btnStyle"
+                                                 actionListener="#{gestionPredios.generarReportePredios(false)}"/>
+                            </p:panelGrid>
+                            <br/>
+                            <div align="center">
+                                <p:commandButton id="btnReporteIbarra" value="IMPRIMIR"
+                                                 style="font-size: 15px; font-weight: bolder;"
+                                                 actionListener="#{gestionPredios.imprimirReporte(gestionPredios.tipoReporte)}"/>
+                            </div>
+
+                        </p:tab>
+                        <p:tab title="INFORMACIÓN GENERAL" id="tab3">
+                            <p:fieldset legend="Totales de Predios" toggleable="true">
+                                <h:panelGrid id="totales" columns="4" style="width: 100%">
+                                    <p:outputLabel value="Total de Predios : #{gestionPredios.numPredios}"
+                                                   class="DispBlock Wid100 FontBold"/>
+                                    <p:outputLabel
+                                            value="Total de Predios Activos : #{gestionPredios.numPrediosActivos}"
+                                            class="DispBlock Wid100 FontBold"/>
+                                    <p:outputLabel
+                                            value="Total de Predios Inactivos: #{gestionPredios.numPrediosInactivos}"
+                                            class="DispBlock Wid100 FontBold"/>
+                                    <p:outputLabel
+                                            value="Total de Predios Históricos: #{gestionPredios.numPrediosHistorico}"
+                                            class="DispBlock Wid100 FontBold"/>
+                                    <p:outputLabel
+                                            value="Total de Predios Privados: #{gestionPredios.numPrediosPrivados}"
+                                            class="DispBlock Wid100 FontBold"/>
+                                    <p:outputLabel
+                                            value="Total de Predios Públicos: #{gestionPredios.numPrediosPublicos}"
+                                            class="DispBlock Wid100 FontBold"/>
+                                    <p:outputLabel/>
+                                    <p:outputLabel/>
+                                </h:panelGrid>
+                                <h:panelGrid id="totalesPrediosUR" columns="2" style="width: 100%">
+                                    <p:outputLabel
+                                            value="Total de Predios Urbanos: #{gestionPredios.conteoPrediosUrbanos}"
+                                            class="DispBlock Wid100 FontBold"/>
+                                    <p:outputLabel
+                                            value="Total de Predios Rurales: #{gestionPredios.conteoPrediosRurales}"
+                                            class="DispBlock Wid100 FontBold"/>
+                                </h:panelGrid>
+                            </p:fieldset>
+
+                            <br></br><br></br>
+                            <p:fieldset legend="Totales de Avalúos" toggleable="true">
+                                <h:panelGrid id="totalesAvaluos" columns="3" style="width: 100%">
+                                    <p:column>
+                                        <p:outputLabel value="Total de Avalúos del Terreno: $ "/>
+                                        <p:outputLabel value="#{gestionPredios.avaluosTerrenos}"
+                                                       class="DispBlock Wid100 FontBold">
+                                            <f:convertNumber type="currency" currencySymbol="" locale="en_US"/>
+                                        </p:outputLabel>
+                                    </p:column>
+                                    <p:column>
+                                        <p:outputLabel value="Total de Avalúos del Construcción: $ "/>
+                                        <p:outputLabel value="#{gestionPredios.avaluosConstruccion}"
+                                                       class="DispBlock Wid100 FontBold">
+                                            <f:convertNumber type="currency" currencySymbol="" locale="en_US"/>
+                                        </p:outputLabel>
+                                    </p:column>
+
+                                    <p:column>
+                                        <p:outputLabel value="Total de Avalúos de la Propiedad: $ "/>
+                                        <p:outputLabel value="#{gestionPredios.avaluosPropiedad}"
+                                                       class="DispBlock Wid100 FontBold">
+                                            <f:convertNumber type="currency" currencySymbol="" locale="en_US"/>
+                                        </p:outputLabel>
+
+                                    </p:column>
+
+                                </h:panelGrid>
+                            </p:fieldset>
+
+                        </p:tab>
+                    </p:tabView>
+                </div>
+                <div class="ui-g-2">
+                    <h:panelGrid columns="1" style="width: 100%; text-align: right; align-content: flex-end">
+                        <div class="ui-g-12 colored" style="border: 0.5px solid gray;border-radius: 5px;">Ficha Madres
+                        </div>
+                        <div class="ui-g-12 propiedadHorizontal" style="border: 0.5px solid gray;border-radius: 5px">Phs
+                            hijas
+                        </div>
+                        <div class="ui-g-12 tarea" style="border: 0.5px solid gray;border-radius: 5px">Afectados por
+                            tarea
+                        </div>
+                    </h:panelGrid>
+                </div>
+            </div>
+            <p:dataTable id="dtPredios" value="#{gestionPredios.predios}" var="pt" widgetVar="preds" scrollable="true"
+                         paginator="true" emptyMessage="No se encontro ningun predio" rows="15" lazy="true" rowsPerPageTemplate="10,15,20,50,100" filterEvent="enter"
+                         paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         selection="#{gestionPredios.predio}" rowKey="#{pt.id}" selectionMode="single"
+                         rowStyleClass="#{pt.fichaMadre eq true? 'colored' : (pt.propiedadHorizontal eq true? 'propiedadHorizontal' : (pt.estaTarea eq true? 'tarea': null))}">
+
+                <p:ajax event="contextMenu" update=":frmPredios:contexMenuPredios" oncomplete="PF('contexMenuPredios').show(currentEvent);"/>
+                <p:ajax event="rowSelect" update=":frmPredios:contexMenuPredios"/>
+                <!--                <p:ajax event="select" update=":frmPredios:contexMenuPredios" />-->
+
+                <p:column headerText="TIPO PREDIO" width="7%"
+                          style="text-align: center; padding-left: 5px; padding-right: 5px;" sortBy="#{pt.tipoPredio}" rendered="#{empty gestionPredios.tipoPredio}">
+                    <p:outputLabel id="tipoPredio" value="#{appConfig.retornarValor(pt.tipoPredio)}"/>
+                </p:column>
+                <p:column headerText="#PREDIO" width="7%"
+                          style="text-align: center; padding-left: 5px; padding-right: 5px;" filterStyle="width: 80%"
+                          filterBy="#{pt.numPredio}" sortBy="#{pt.numPredio}" filterMatchMode="contains">
+                    <p:outputLabel id="numPredio" value="#{pt.numPredio}"/>
+                </p:column>
+                <p:column headerText="PARROQUIA" style="text-align: center; width: 6%" filterBy="#{pt.parroquia}"
+                          sortBy="#{pt.parroquia}" filterStyle="width: 80%">
+                    <p:outputLabel value="#{pt.parroquia}"/>
+                </p:column>
+                <p:column headerText="ZONA." style="text-align: center; width: 3%" filterBy="#{pt.zona}"
+                          sortBy="#{pt.zona}" filterStyle="width: 80%">
+                    <p:outputLabel value="#{pt.zona}"/>
+                </p:column>
+                <p:column headerText="SECTOR" style="text-align: center; width:4%" filterBy="#{pt.sector}"
+                          sortBy="#{pt.sector}" filterStyle="width: 80%">
+                    <p:outputLabel value="#{pt.sector}"/>
+                </p:column>
+                <p:column headerText="MZ" style="text-align: center; width: 3%" filterBy="#{pt.mz}" sortBy="#{pt.mz}"
+                          filterStyle="width: 80%">
+                    <p:outputLabel value="#{pt.mz}"/>
+                </p:column>
+                <p:column headerText="LOTE" style="text-align: center; width: 3%" filterBy="#{pt.solar}"
+                          sortBy="#{pt.solar}" filterStyle="width: 80%">
+                    <p:outputLabel value="#{pt.solar}"/>
+                </p:column>
+                <p:column headerText="BLOQUE" style="text-align: center; width: 4%" filterBy="#{pt.bloque}"
+                          sortBy="#{pt.bloque}" filterStyle="width: 80%">
+                    <p:outputLabel value="#{pt.bloque}"/>
+                </p:column>
+                <p:column headerText="PISO" style="text-align: center; width: 3%" filterBy="#{pt.piso}"
+                          sortBy="#{pt.piso}" filterStyle="width: 80%">
+                    <p:outputLabel value="#{pt.piso}"/>
+                </p:column>
+                <p:column headerText="UNIDAD" style="text-align: center; width: 4%" filterBy="#{pt.unidad}"
+                          sortBy="#{pt.unidad}" filterStyle="width: 80%">
+                    <p:outputLabel value="#{pt.unidad}"/>
+                </p:column>
+                <p:column headerText="Codigo Catastral" width="100" styleClass="vd-hidden-column">
+                    <p:outputLabel value="#{pt.claveCat}"/>
+                </p:column>
+                <p:column headerText="Clave Anterior 1" width="100" styleClass="vd-hidden-column">
+                    <p:outputLabel value="#{pt.predialant}"/>
+                </p:column>
+                <p:column headerText="Calle Princ." style="text-align: center; width: 10%" filterBy="#{pt.calle}" filterStyle="width: 90%">
+                    <p:outputLabel id="calle" value="#{pt.calle}" title="Calle Principal: #{pt.calle} - Calle Secundaria: #{pt.calleS}"/>
+                </p:column>
+                <p:column headerText="PROPIETARIOS" style="text-align: center; width: 20%" sortBy="#{pt.catPredioPropietarioCollection.extras.nombresCompletos}">
+                    <p:tooltip id="toolTipContent1" for="props" style="max-width: 850px; min-width: 550px; ">
+                        <comp:preViewPredio predio="#{pt}" restriccionesPredio="#{gestionPredios.verificarRestriccion(pt.claveCat)}"/>
+                    </p:tooltip>
+                    <p:outputLabel id="props" value="#{pt.nombrePropietarios}"/>
+                </p:column>
+                <p:column headerText="Area S./Alicuota" width="8%" style="text-align: center;">
+                    <p:outputLabel value="#{pt.areaSolar}">
+                        <f:convertNumber type="number"/>
+                    </p:outputLabel>
+                </p:column>
+                <p:column exportable="true" headerText="Area Construccion" width="100" styleClass="vd-hidden-column">
+                    <p:outputLabel value="#{pt.areaDeclaradaConst}">
+                        <f:convertNumber type="number"/>
+                    </p:outputLabel>
+                </p:column>
+                <p:column exportable="false" headerText="Estado" filterBy="#{pt.estado}" width="5%"
+                          filterMatchMode="exact" filterStyle="width: 50%" style="text-align: center">
+                    <f:facet name="filter">
+                        <p:selectOneMenu onchange="PF('preds').filter()" style="width: 70%" id="estadoPredioFilter">
+                            <f:selectItem itemLabel="Estado" itemValue="#{null}" noSelectionOption="true"/>
+                            <f:selectItem itemLabel="Activo" itemValue="A"/>
+                            <f:selectItem itemLabel="Inactivo" itemValue="I"/>
+                            <f:selectItem itemLabel="Historico" itemValue="H"/>
+                            <f:selectItem itemLabel="Pendiente" itemValue="P"/>
+                            <p:ajax process="@this" update="dtPredios"/>
+                        </p:selectOneMenu>
+                    </f:facet>
+                    <p:outputLabel value="#{appConfig.retornarValor(pt.estado)}"/>
+                </p:column>
+                <p:column exportable="true" headerText="Barrio" width="100" styleClass="vd-hidden-column">
+                    <p:outputLabel value="#{pt.ciudadela.nombre}"/>
+                </p:column>
+                <p:column exportable="true" headerText="Nombre Predio" width="100" styleClass="vd-hidden-column">
+                    <p:outputLabel value="#{pt.nombreEdificio}"/>
+                </p:column>
+                <p:column exportable="true" headerText="Calle Principal" width="100" styleClass="vd-hidden-column">
+                    <p:outputLabel value="#{pt.calle}"/>
+                </p:column>
+                <p:column exportable="true" headerText="Calle Secundaria" width="100" styleClass="vd-hidden-column">
+                    <p:outputLabel value="#{pt.calleS}"/>
+                </p:column>
+                <p:column exportable="true" headerText="Placa Domiciliaria" width="100" styleClass="vd-hidden-column">
+                    <p:outputLabel value="#{pt.numeroVivienda}"/>
+                </p:column>
+                <p:column exportable="true" headerText="Avaluo Terreno" width="100" styleClass="vd-hidden-column">
+                    <p:outputLabel value="#{pt.avaluoSolar}"/>
+                </p:column>
+                <p:column exportable="true" headerText="Avaluo Edificacion" width="100" styleClass="vd-hidden-column">
+                    <p:outputLabel value="#{pt.avaluoConstruccion}"/>
+                </p:column>
+                <p:column exportable="true" headerText="Avaluo Obras Internas" width="100" styleClass="vd-hidden-column">
+                    <p:outputLabel value="#{pt.avaluoObraComplement}"/>
+                </p:column>
+                <p:column exportable="true" headerText="Valor Propiedad" width="100" styleClass="vd-hidden-column" exportFunction="#{gestionPredios.export}">
+                    <p:outputLabel value="#{pt.avaluoMunicipal}"/>
+                </p:column>
+            </p:dataTable>
+            <br/>
+            <div align="center">
+                <p:commandButton id="btnReportel" value="Exportar" icon="ui-icon-print" style="height: 30px" ajax="false"
+                                 actionListener="#{gestionPredios.predios.exportData('Predios')}" process="@this"/>
+            </div>
+            <p:contextMenu for="dtPredios" id="contexMenuPredios" widgetVar="contexMenuPredios" model="#{gestionPredios.menuModel}"/>
+
+            <p:confirmDialog global="true" showEffect="fade" hideEffect="fade">
+                <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes" icon="ui-icon-check"/>
+                <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no" icon="ui-icon-close"/>
+            </p:confirmDialog>
+        </h:form>
+
+        <p:dialog widgetVar="exportProgressStatus" modal="true" draggable="false" closable="false" resizable="false" showHeader="false">
+            <p:panelGrid columns="1" styleClass="ui-noborder">
+                <h:outputText value="Exportando datos..."/>
+                <p:progressBar widgetVar="exportProgress" labelTemplate="{value}%" styleClass="export-progress" value="0"/>
+            </p:panelGrid>
+        </p:dialog>
+
+
+        <p:dialog id="dlgHistorial" widgetVar="dlgHistorial" header="Historial de cambios" width="80%"
+                  appendTo="@(body)" modal="true" closable="true" closeOnEscape="true" responsive="true" dynamic="true">
+            <h:form id="frmHistorico">
+                <p:dataTable id="dtHistorico" value="#{gestionPredios.historico}" var="p" lazy="true" reflow="true"
+                             paginator="true" rows="10" rowsPerPageTemplate="10,25"
+                             paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                             paginatorPosition="top" emptyMessage="No existen cambios registrados para este predio"
+                             widgetVar="dtHistorico">
+                    <p:column headerText="Num. Predio" width="100" style="text-align: center">
+                        <p:outputLabel value="#{p.predio}"/>
+                    </p:column>
+                    <p:column headerText="Actualizacion" width="200" style="text-align: center" sortBy="#{p.fecAct}">
+                        <p:outputLabel value="#{p.fecAct}"/>
+                    </p:column>
+                    <p:column headerText="Observacion" width="350" style="text-align: center">
+                        <p:outputLabel value="#{p.observacion}"/>
+                    </p:column>
+                    <p:column headerText="Usuario" width="100" style="text-align: center">
+                        <p:outputLabel value="#{p.usuario}"/>
+                    </p:column>
+                    <p:column headerText="Cambios" width="100" style="text-align: center" exportable="true" styleClass="vd-hidden-column">
+                        <p:outputLabel value="#{p.cambios}"/>
+                    </p:column>
+                    <p:column style="text-align: center" width="100" exportable="false">
+                        <p:commandButton id="btnVerHist" value="Ver" actionListener="#{gestionPredios.verFichaHistorico(p)}" oncomplete="PF('dlgHistorial').hide()"/>
+                    </p:column>
+
+                </p:dataTable>
+                <div align="center">
+                    <p:commandButton id="btnCerrarHist" value="Cerrar" onclick="PF('dlgHistorial').hide()" update="dtHistorico"/>
+                    <h:commandLink title="Exporta a Excel Los datos del Historico">
+                        <i class="fa fa-file-excel-o" style="font-size: 1.3em; margin-right: 4px; color: red;"></i>
+                        <p:dataExporter type="xls" target="dtHistorico" fileName="HistoricoPredios"/>
+                    </h:commandLink>
+                </div>
+            </h:form>
+        </p:dialog>
+
+    </ui:define>
+</ui:composition>

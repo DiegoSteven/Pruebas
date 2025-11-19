@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:p="primefaces"
+      xmlns:ui="jakarta.faces.facelets">
+    <h:head>
+        <center>
+            <title>Comunicaciones</title>
+        </center>
+
+        <ui:include src="styleTemplete.xhtml" />
+        <h:outputStylesheet library="sigef" name="css/comunicacion.css"/>
+    </h:head>
+    <h:body>
+        <h:form id="formDlgComunicacion" prependId="false" enctype="multipart/form-data"
+                style="width: 100%;height: 95vh ;overflow-x: scroll;">
+
+
+            <p:panelGrid id="pnlDatos" columns="2" layout="grid" columnClasses="ui-grid-col-2, ui-grid-col-10">
+                <h:panelGroup id="pnlOpciones">
+                    <p:tieredMenu style="width:100%; height: 100%;" id="menu" widgetVar="tieredMenuWidget"
+                    >
+                        <p:menuitem value="Nueva comunicación " icon="pi pi-plus-circle"
+                                    actionListener="#{dlgComunicacionMB.escogerOpcion('NUEVA_COMUNICACION')}"
+                                    process="pnlOpciones" update="pnlDatos"
+                                    onstart="actualizarContenidoEditor()" oncomplete="reiniciarEditor()">
+                        </p:menuitem>
+                        <p:menuitem value="    Cargar anexos" icon="fa fa-cloud-upload"
+                                    actionListener="#{dlgComunicacionMB.escogerOpcion('CARGAR_ANEXOS')}"
+                                    process="pnlOpciones" update="pnlDatos"
+                                    rendered="false">
+                        </p:menuitem>
+                        <p:menuitem value="    Referencias" icon="fa fa-list"
+                                    actionListener="#{dlgComunicacionMB.escogerOpcion('REFERENCIAS')}"
+                                    process="pnlOpciones" update="pnlDatos"
+                                    rendered="false">
+                        </p:menuitem>
+                        <p:menuitem value="    Firma electrónica" icon="fa fa-user-edit"
+                                    actionListener="#{dlgComunicacionMB.escogerOpcion('FIRMA_ELECTRONICA')}"
+                                    process="pnlOpciones" update="pnlDatos"
+                                    rendered="#{dlgComunicacionMB.entity.id ne null}">
+                        </p:menuitem>
+                        <p:separator/>
+                        <p:menuitem value="En elaboración" icon="fa fa-align-left"
+                                    actionListener="#{dlgComunicacionMB.escogerOpcion('ELABORACION')}"
+                                    process="pnlOpciones" update="pnlDatos">
+                        </p:menuitem>
+                        <p:menuitem value="En revisión" icon="fa fa-info-circle"
+                                    actionListener="#{dlgComunicacionMB.escogerOpcion('REVISION')}"
+                                    process="pnlOpciones" update="pnlDatos" rendered="false">
+                        </p:menuitem>
+                        <p:menuitem value="Recibidos" icon="fa fa-align-right"
+                                    actionListener="#{dlgComunicacionMB.escogerOpcion('RECIBIDOS')}"
+                                    process="pnlOpciones" update="pnlDatos" rendered="false"/>
+                        <p:menuitem value="No enviados" icon="fa fa-align-center"
+                                    actionListener="#{dlgComunicacionMB.escogerOpcion('NO_ENVIADOS')}"
+                                    process="pnlOpciones" update="pnlDatos" rendered="false"/>
+                        <p:menuitem value="Enviados" icon="fa fa-align-justify"
+                                    actionListener="#{dlgComunicacionMB.escogerOpcion('ENVIADOS')}"
+                                    process="pnlOpciones" update="pnlDatos"/>
+                    </p:tieredMenu>
+                </h:panelGroup>
+                <h:panelGroup>
+                    <h:panelGroup rendered="#{dlgComunicacionMB.seccion eq 'NUEVA_COMUNICACION'}">
+                        <ui:include src="_comunicacion.xhtml"/>
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{dlgComunicacionMB.seccion eq 'CARGAR_ANEXOS'}">
+                        <ui:include src="_anexos.xhtml"/>
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{dlgComunicacionMB.seccion eq 'REFERENCIAS'}">
+                        <ui:include src="_referencias.xhtml"/>
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{dlgComunicacionMB.seccion eq 'FIRMA_ELECTRONICA'}">
+                        <ui:include src="_firma.xhtml"/>
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{dlgComunicacionMB.seccion eq 'ELABORACION'}">
+                        <ui:include src="_elaboracion.xhtml"/>
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{dlgComunicacionMB.seccion eq 'REVISION'}">
+                        <ui:include src="_revision.xhtml"/>
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{dlgComunicacionMB.seccion eq 'RECIBIDOS'}">
+                        <ui:include src="_recibidos.xhtml"/>
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{dlgComunicacionMB.seccion eq 'NO_ENVIADOS'}">
+                        <ui:include src="_noEnviados.xhtml"/>
+                    </h:panelGroup>
+                    <h:panelGroup rendered="#{dlgComunicacionMB.seccion eq 'ENVIADOS'}">
+                        <ui:include src="_enviados.xhtml"/>
+                    </h:panelGroup>
+                </h:panelGroup>
+            </p:panelGrid>
+        </h:form>
+        <script>
+            function inicializarEditor() {
+                tinymce.init({
+                    selector: '#contenidoComunicacion',
+                    menubar: false,
+                    plugins: 'lists link image code fullscreen fontsize table',
+                    toolbar: 'fontsizeselect | bold italic underline | alignleft aligncenter alignright alignjustify | bullist numlist | table | link image | code fullscreen',
+                    license_key: 'gpl',
+                    setup: function (editor) {
+                        editor.on('change input', function () {
+                            editor.save();
+                        });
+                    },
+                    fontsize_formats: '8pt 10pt 12pt 14pt 18pt 24pt 36pt'
+                });
+            }
+
+            function actualizarContenidoEditor() {
+                const editor = tinymce.get('contenidoComunicacion');
+                if (editor) {
+                    editor.save();
+                }
+            }
+
+            function reiniciarEditor() {
+                const editor = tinymce.get('contenidoComunicacion');
+                if (editor) {
+                    editor.remove();
+                }
+                inicializarEditor();
+            }
+
+            document.addEventListener("DOMContentLoaded", function () {
+                inicializarEditor();
+            });
+        </script>
+
+
+    </h:body>
+</html>

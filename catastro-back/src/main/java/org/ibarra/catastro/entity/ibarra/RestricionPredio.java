@@ -11,7 +11,6 @@ import org.ibarra.catastro.util.EsquemaConfig;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.math.BigInteger;
 import java.util.Date;
 import java.util.Objects;
 
@@ -29,7 +28,7 @@ public class RestricionPredio implements Serializable {
     @Column(name = "id")
     private Long id;
     @Column(name = "predio")
-    private BigInteger predio;
+    private Long predio;
     @Column(name = "valor")
     private Integer valor;
     @Column(name = "porcentaje_paga")
@@ -82,14 +81,14 @@ public class RestricionPredio implements Serializable {
     /**
      * @return
      */
-    public BigInteger getPredio() {
+    public Long getPredio() {
         return predio;
     }
 
     /**
      * @param predio
      */
-    public void setPredio(BigInteger predio) {
+    public void setPredio(Long predio) {
         this.predio = predio;
     }
 

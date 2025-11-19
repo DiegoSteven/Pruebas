@@ -104,7 +104,7 @@ public class CatPredio implements Serializable {
     @ReportField(description = "No. Predio/Código Único")
     @Column(name = "num_predio", columnDefinition = "bigint")
     @Expose
-    private BigInteger numPredio;
+    private Long numPredio;
 
     @Column(name = "nombre_urb", length = 80)
     @Expose
@@ -587,63 +587,6 @@ public class CatPredio implements Serializable {
     @Expose
     @Column(name = "ciu_nombre_informante")
     private String ciuNombresInformante;
-    @OneToMany(fetch = FetchType.LAZY)
-    @JoinColumn(name = "cod_catastral_predio", referencedColumnName = "clave_cat")
-    @Where(clause = "estado = 'A'")
-    private List<RestricionPredio> restricciones;
-
-    @Formula(value = "(select count(*) from sgm_app.historico_tramite_det hd \n" +
-            " inner join sgm_app.historico_tramites h on h.id_tramite = hd.tramite \n" +
-            " where hd.predio = id and h.ESTADO = 'Finalizado') > 0")
-    private Boolean estaTarea;
-    @JoinFormula(value = "(SELECT p.id FROM sgm_app.cat_parroquia p INNER JOIN sgm_app.cat_canton c ON c.id = p.id_canton "
-            + " INNER JOIN sgm_app.cat_provincia pv ON pv.id = c.id_provincia WHERE p.cod_nac = parroquia AND c.cod_nac = canton AND pv.cod_nac = provincia)")
-    @ManyToOne(fetch = FetchType.LAZY)
-    private CatParroquia catParroquia;
-    @Transient
-    @Expose
-    private List<String> restricionPredio;
-
-    @Transient
-    @ReportField(description = "Tipo de Obra o Inst. Especiales (Obras internas o complementarias)", type = FieldType.COLLECTION_ONE_TO_MANY)
-    private Collection<CatPredioObraInterna> catPredioObraInternaCollection;
-    @Transient
-    @ReportField(description = "Clasificación del suelo rural", type = FieldType.COLLECTION_ONE_TO_MANY)
-    private List<CatPredioClasificRural> catPredioClasificRuralCollection;
-    @Transient
-    private List<CatPredioAlicuotaComponente> alicuotaComponentes;
-    @Transient
-    @Expose
-    @ReportField(description = "Colindantes", type = FieldType.COLLECTION_ONE_TO_MANY)
-    private List<CatPredioLinderos> predioCollection;
-    @Expose
-    @Transient
-    @ReportField(description = "Cultivos", type = FieldType.COLLECTION_ONE_TO_MANY)
-    private List<CatPredioCultivo> catPredioCultivoCollection;
-    @Transient
-    @Expose
-    @ReportField(description = "Escrituras", type = FieldType.COLLECTION_ONE_TO_MANY)
-    private Collection<CatEscritura> catEscrituraCollection;
-    @Transient
-    @Expose
-    @ReportField(description = "Propietarios", type = FieldType.COLLECTION_ONE_TO_MANY)
-    private Collection<CatPredioPropietario> catPredioPropietarioCollection;
-    @Transient
-    @Expose
-    @ReportField(description = "Caracteristicas de la construccion/Bloques", type = FieldType.COLLECTION_ONE_TO_MANY)
-    private Collection<CatPredioEdificacion> catPredioEdificacionCollection;
-
-    @Transient
-    private List<CatPredioLinderos> catPredioLinderosCollection;
-    /**
-     *
-     */
-    @Embedded
-    @Expose
-    protected CatPredioExtras extras;
-    @Expose
-    @Transient
-    private List<String> fotos;
 
     @Column(name = "cambio_nombre")
     @Expose
@@ -651,7 +594,6 @@ public class CatPredio implements Serializable {
     @Column(name = "nombre_cambiado", length = 4000)
     @Expose
     private String nombreCambiado;
-
     @JoinColumn(name = "clasificacion_vivienda", referencedColumnName = "id")
     @Expose
     @ManyToOne
@@ -695,19 +637,76 @@ public class CatPredio implements Serializable {
     private BigDecimal alicuotaConstComunal;
     @Column(name = "area_cubierta_constr_total")
     private BigDecimal areaCubiertaConstTotal;
-
     @Column(name = "tiene_planimetria")
     private Boolean tienePlanimetria;
-
     @JoinColumn(name = "ficha_mercado", referencedColumnName = "id")
     @ManyToOne
     private FichaMercado fichaMercado;
+
+    @OneToMany(fetch = FetchType.LAZY)
+    @JoinColumn(name = "cod_catastral_predio", referencedColumnName = "clave_cat")
+    @Where(clause = "estado = 'A'")
+    private List<RestricionPredio> restricciones;
+
+    @Formula(value = "(select count(*) from sgm_app.historico_tramite_det hd \n" +
+            " inner join sgm_app.historico_tramites h on h.id_tramite = hd.tramite \n" +
+            " where hd.predio = id and h.ESTADO = 'Finalizado') > 0")
+    private Boolean estaTarea;
+    @JoinFormula(value = "(SELECT p.id FROM sgm_app.cat_parroquia p INNER JOIN sgm_app.cat_canton c ON c.id = p.id_canton "
+            + " INNER JOIN sgm_app.cat_provincia pv ON pv.id = c.id_provincia WHERE p.cod_nac = parroquia AND c.cod_nac = canton AND pv.cod_nac = provincia)")
+    @ManyToOne(fetch = FetchType.LAZY)
+    private CatParroquia catParroquia;
+    @Transient
+    @Expose
+    private List<String> restricionPredio;
+
+    @Transient
+    @ReportField(description = "Tipo de Obra o Inst. Especiales (Obras internas o complementarias)", type = FieldType.COLLECTION_ONE_TO_MANY)
+    private List<CatPredioObraInterna> catPredioObraInternaCollection;
+    @Transient
+    @ReportField(description = "Clasificación del suelo rural", type = FieldType.COLLECTION_ONE_TO_MANY)
+    private List<CatPredioClasificRural> catPredioClasificRuralCollection;
+    @Transient
+    private List<CatPredioAlicuotaComponente> alicuotaComponentes;
+    @Transient
+    @Expose
+    @ReportField(description = "Colindantes", type = FieldType.COLLECTION_ONE_TO_MANY)
+    private List<CatPredioLinderos> predioCollection;
+    @Expose
+    @Transient
+    @ReportField(description = "Cultivos", type = FieldType.COLLECTION_ONE_TO_MANY)
+    private List<CatPredioCultivo> catPredioCultivoCollection;
+    @Transient
+    @Expose
+    @ReportField(description = "Escrituras", type = FieldType.COLLECTION_ONE_TO_MANY)
+    private List<CatEscritura> catEscrituraCollection;
+    @Transient
+    @Expose
+    @ReportField(description = "Propietarios", type = FieldType.COLLECTION_ONE_TO_MANY)
+    private List<CatPredioPropietario> catPredioPropietarioCollection;
+    @Transient
+    @Expose
+    @ReportField(description = "Caracteristicas de la construccion/Bloques", type = FieldType.COLLECTION_ONE_TO_MANY)
+    private List<CatPredioEdificacion> catPredioEdificacionCollection;
+    @Transient
+    private List<CatPredioLinderos> catPredioLinderosCollection;
+    @Transient
+    private List<FotoPredio> fotoPredios;
+    @Transient
+    /**
+     *
+     */
+    @Embedded
+    @Expose
+    protected CatPredioExtras extras;
+    @Expose
+    @Transient
+    private List<String> fotos;
 
     @Transient
     private String nombrePropietarios;
     @Transient
     private CatEnte propietario;
-
     @Transient
     private Integer anioCatastro;
     @Transient
@@ -1125,14 +1124,14 @@ public class CatPredio implements Serializable {
     /**
      * @return
      */
-    public BigInteger getNumPredio() {
+    public Long getNumPredio() {
         return numPredio;
     }
 
     /**
      * @param numPredio
      */
-    public void setNumPredio(BigInteger numPredio) {
+    public void setNumPredio(Long numPredio) {
         this.numPredio = numPredio;
     }
 
@@ -1436,14 +1435,14 @@ public class CatPredio implements Serializable {
     /**
      * @return
      */
-    public Collection<CatEscritura> getCatEscrituraCollection() {
+    public List<CatEscritura> getCatEscrituraCollection() {
         return catEscrituraCollection;
     }
 
     /**
      * @param catEscrituraCollection
      */
-    public void setCatEscrituraCollection(Collection<CatEscritura> catEscrituraCollection) {
+    public void setCatEscrituraCollection(List<CatEscritura> catEscrituraCollection) {
         this.catEscrituraCollection = catEscrituraCollection;
     }
 
@@ -1478,14 +1477,14 @@ public class CatPredio implements Serializable {
     /**
      * @return
      */
-    public Collection<CatPredioPropietario> getCatPredioPropietarioCollection() {
+    public List<CatPredioPropietario> getCatPredioPropietarioCollection() {
         return catPredioPropietarioCollection;
     }
 
     /**
      * @param catPredioPropietarioCollection
      */
-    public void setCatPredioPropietarioCollection(Collection<CatPredioPropietario> catPredioPropietarioCollection) {
+    public void setCatPredioPropietarioCollection(List<CatPredioPropietario> catPredioPropietarioCollection) {
         this.catPredioPropietarioCollection = catPredioPropietarioCollection;
     }
 
@@ -1562,14 +1561,14 @@ public class CatPredio implements Serializable {
     /**
      * @return
      */
-    public Collection<CatPredioEdificacion> getCatPredioEdificacionCollection() {
+    public List<CatPredioEdificacion> getCatPredioEdificacionCollection() {
         return catPredioEdificacionCollection;
     }
 
     /**
      * @param catPredioEdificacionCollection
      */
-    public void setCatPredioEdificacionCollection(Collection<CatPredioEdificacion> catPredioEdificacionCollection) {
+    public void setCatPredioEdificacionCollection(List<CatPredioEdificacion> catPredioEdificacionCollection) {
         this.catPredioEdificacionCollection = catPredioEdificacionCollection;
     }
 
@@ -3018,14 +3017,14 @@ public class CatPredio implements Serializable {
     /**
      * @return
      */
-    public Collection<CatPredioObraInterna> getCatPredioObraInternaCollection() {
+    public List<CatPredioObraInterna> getCatPredioObraInternaCollection() {
         return catPredioObraInternaCollection;
     }
 
     /**
      * @param catPredioObraInternaCollection
      */
-    public void setCatPredioObraInternaCollection(Collection<CatPredioObraInterna> catPredioObraInternaCollection) {
+    public void setCatPredioObraInternaCollection(List<CatPredioObraInterna> catPredioObraInternaCollection) {
         this.catPredioObraInternaCollection = catPredioObraInternaCollection;
     }
 
@@ -3390,12 +3389,27 @@ public class CatPredio implements Serializable {
         this.utilidadPublica = utilidadPublica;
     }
 
-
     public BigDecimal getAvaluoMunicipalProporcional() {
         return avaluoMunicipalProporcional;
     }
 
     public void setAvaluoMunicipalProporcional(BigDecimal avaluoMunicipalProporcional) {
         this.avaluoMunicipalProporcional = avaluoMunicipalProporcional;
+    }
+
+    public List<RestricionPredio> getRestricciones() {
+        return restricciones;
+    }
+
+    public void setRestricciones(List<RestricionPredio> restricciones) {
+        this.restricciones = restricciones;
+    }
+
+    public List<FotoPredio> getFotoPredios() {
+        return fotoPredios;
+    }
+
+    public void setFotoPredios(List<FotoPredio> fotoPredios) {
+        this.fotoPredios = fotoPredios;
     }
 }

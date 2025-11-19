@@ -302,7 +302,7 @@ public class ObrasInternasView extends BpmManageBeanBaseRoot implements Serializ
                 ss.agregarParametro("taskName", currentTask.getName());
             }
             ss.agregarParametro("proceso", TipoProceso.ACTIALIZAR_AREAS_LINDEROS);
-            JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
+            JsfUtil.redirectFaces("/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
         }
 
     }
@@ -330,7 +330,7 @@ public class ObrasInternasView extends BpmManageBeanBaseRoot implements Serializ
             ss.agregarParametro("taskName", currentTask.getName());
             ss.agregarParametro("formRevision", this.getVariable(this.getTaskId(), "formRevision"));
             ss.agregarParametro("proceso", TipoProceso.ACTIALIZAR_AREAS_LINDEROS);
-            JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
+            JsfUtil.redirectFaces("/vistaprocesos/catastro/fichaPredial/fichaPredial.xhtml");
         }
 
     }

@@ -47,11 +47,16 @@ public class TramitesConfView implements Serializable {
     private GeTipoTramite tipoTramite;
     private List<String> rolCategoria;
 
+    public TramitesConfView() {
+        LOG.info("TramitesConfView constructor llamado");
+    }
+
     /**
      *
      */
     @PostConstruct
     protected void iniView() {
+        LOG.info("TramitesConfView @PostConstruct ejecutado");
         try {
             tipoTramiteLazy = new LazyModel<>(GeTipoTramite.class);
             this.tipoTramite = new GeTipoTramite();
@@ -70,7 +75,7 @@ public class TramitesConfView implements Serializable {
         } else {
             this.tipoTramite = new GeTipoTramite();
         }
-        JsfUtil.update("frmProceso");
+        JsfUtil.update(":frmProceso"); // Usar id absoluto
         JsfUtil.executeJS("PF('dlgProceso').show();");
     }
 
@@ -82,7 +87,7 @@ public class TramitesConfView implements Serializable {
             this.tipoTramite = (GeTipoTramite) Utils.cloneClass(tipoTramite);
             this.tipoTramite.setId(null);
         }
-        JsfUtil.update("frmProceso");
+        JsfUtil.update(":frmProceso"); // Usar id absoluto
         JsfUtil.executeJS("PF('dlgProceso').show();");
     }
 

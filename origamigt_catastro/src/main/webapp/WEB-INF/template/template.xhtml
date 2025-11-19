@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:ui="jakarta.faces.facelets"
+      xmlns:p="primefaces"
+      lang="es"
+>
+<f:metadata>
+    <f:viewAction action="#{themeView.init}"/>
+</f:metadata>
+<h:head>
+    <f:facet name="first">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge"/>
+        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"/>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0"/>
+        <meta name="apple-mobile-web-app-capable" content="yes"/>
+        <meta name="theme-color" content="#{guestPreferences.themeColors[guestPreferences.theme]}"/>
+        <meta http-equiv="refresh" content="#{facesContext.externalContext.sessionMaxInactiveInterval * 10};url=#{request.contextPath}/inicio"/>
+        <link rel="shortcut icon" type="image/ico" href="#{request.contextPath}/resources/app/images/origami.ico"/>
+        <meta http-equiv="X-Content-Type-Options" content="nosniff"/>
+        <meta http-equiv="X-Frame-Options" content="SAMEORIGIN"/>
+    </f:facet>
+    <title>
+        <ui:insert name="title">#{guestPreferences.titlePage}</ui:insert>
+    </title>
+
+    <ui:insert name="head"/>
+    <script>
+        PrimeFaces.locales['es'] = {
+            closeText: 'Cerrar',
+            prevText: 'Anterior',
+            nextText: 'Siguiente',
+            monthNames: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sept', 'Oct', 'Nov', 'Dic'],
+            monthNamesShort: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'],
+            dayNames: ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'],
+            dayNamesShort: ['Dom', 'Lun', 'Mar', 'Mie', 'Jue', 'Vie', 'Sab'],
+            dayNamesMin: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
+            weekHeader: 'Semana',
+            firstDay: 1,
+            isRTL: false,
+            showMonthAfterYear: false,
+            yearSuffix: '',
+            timeOnlyTitle: 'Sólo hora',
+            timeText: 'Tiempo',
+            hourText: 'Hora',
+            minuteText: 'Minuto',
+            secondText: 'Segundo',
+            currentText: 'Fecha actual',
+            ampm: false,
+            month: 'Mes',
+            week: 'Semana',
+            day: 'Día',
+            allDayText: 'Todo el día'
+        };
+
+        //<![CDATA[
+        function skinBar() {
+            this.cfg.shadow = false;
+            this.cfg.title = '';
+            this.cfg.seriesColors = ['#64B5F6', '#FFD54F'];
+            this.cfg.grid = {
+                background: '#ffffff',
+                borderColor: '#ffffff',
+                gridLineColor: '#F5F5F5',
+                shadow: false
+            };
+            this.cfg.axesDefaults = {
+                borderWidth: 0.1,
+                borderColor: 'bdbdbd',
+                rendererOptions: {
+                    textColor: '#666F77'
+                }
+            };
+            this.cfg.seriesDefaults = {
+                shadow: false,
+                lineWidth: 1,
+                renderer: $.jqplot.BarRenderer,
+                markerOptions: {
+                    shadow: false,
+                    size: 7,
+                    style: 'circle'
+                }
+            };
+        }
+
+        //]]>
+    </script>
+    <link rel="preload" href="#{request.contextPath}/resources/sigef/css/app.css" as="style" onload="this.onload=null;this.rel='stylesheet'"/>
+
+</h:head>
+
+<h:body styleClass="main-body">
+    <h:outputScript target="body">
+        // Lazy loading de imágenes
+        document.addEventListener('DOMContentLoaded', function () {
+            var lazyImages = [].slice.call(document.querySelectorAll("img.lazy"));
+
+            if ("IntersectionObserver" in window) {
+                let lazyImageObserver = new IntersectionObserver(function (entries, observer) {
+                    entries.forEach(function (entry) {
+                        if (entry.isIntersecting) {
+                            let lazyImage = entry.target;
+                            lazyImage.src = lazyImage.dataset.src;
+                            lazyImage.classList.remove("lazy");
+                            lazyImageObserver.unobserve(lazyImage);
+                        }
+                    });
+                });
+
+                lazyImages.forEach(function (lazyImage) {
+                    lazyImageObserver.observe(lazyImage);
+                });
+            }
+        });
+    </h:outputScript>
+
+    <div class="layout-wrapper #{guestPreferences.overlayMenu ? 'layout-overlay-menu' : null} #{guestPreferences.orientationRTL ? 'layout-rtl' : null}">
+
+        <ui:include src="./topbar.xhtml">
+            <ui:param name="topPage" value="#{tittle}"/>
+        </ui:include>
+
+        <ui:include src="./menu.xhtml"/>
+        <div class="layout-main">
+            <p:growl id="messages" showDetail="true" globalOnly="true" showSummary="true"><p:autoUpdate/></p:growl>
+            <p:confirmDialog global="true" showEffect="fade" hideEffect="fade" closeOnEscape="true" message="true" header="Confirmar transacción" id="confirmDlg">
+                <p:commandButton value="Si" type="button" styleClass="ui-confirmdialog-yes" icon="fa fa-check new" process="@this"/>
+                <p:commandButton value="No" type="button" styleClass="ui-confirmdialog-no" icon="fa fa-times delete" process="@this"/>
+            </p:confirmDialog>
+            <div class="layout-main-content">
+                <p:messages globalOnly="true" forType="required" showDetail="true" closable="true" severity="error,warn"><p:autoUpdate/></p:messages>
+                <ui:insert name="content"/>
+                <br/><br/>
+                <ui:include src="./footer.xhtml"/>
+            </div>
+        </div>
+    </div>
+    <p:ajaxStatus style="position:fixed; right:15px; bottom:15px; z-index:9999;" id="statusApp">
+        <f:facet name="start">
+            <i class="fa fa-circle-o-notch fa-spin ajax-loader" aria-hidden="true" style="font-size: 80px"></i>
+        </f:facet>
+        <f:facet name="complete">
+            <h:outputText value=""/>
+        </f:facet>
+    </p:ajaxStatus>
+
+    <h:outputStylesheet name="css/nanoscroller.css" library="barcelona-layout"/>
+    <h:outputStylesheet name="css/animate.css" library="barcelona-layout"/>
+    <h:outputStylesheet name="css/ripple.css" library="barcelona-layout"/>
+    <h:outputStylesheet name="css/app.css" library="sigef"/>
+    <h:outputStylesheet name="css/layout-#{empty themeView.color? 'dark-blue' : themeView.color}.css" library="barcelona-layout"/>
+
+    <h:outputScript name="js/nanoscroller.js" library="barcelona-layout"/>
+    <h:outputScript name="js/layout.js" library="barcelona-layout"/>
+    <h:outputScript name="js/ripple.js" library="barcelona-layout"/>
+    <h:outputScript name="js/app.js" library="sigef"/>
+
+
+
+    <p:dialog widgetVar="exportProgressStatus" modal="true"
+              draggable="false" closable="false"
+              resizable="false" showHeader="false"
+              styleClass="export-progress-dialog">
+        <p:progressBar widgetVar="exportProgress"
+                       mode="determinate"
+                       style="height:20px"
+                       styleClass="custom-progress-bar"
+                       labelTemplate="{value}% Completado">
+        </p:progressBar>
+        <div class="progress-message">
+            <i class="pi pi-spin pi-spinner" style="margin-right:10px"></i>
+            <p:outputLabel value="Exportando datos, por favor espere..."/>
+        </div>
+    </p:dialog>
+
+
+
+</h:body>
+
+</html>

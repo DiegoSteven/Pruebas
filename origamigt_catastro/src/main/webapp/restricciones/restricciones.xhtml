@@ -1,0 +1,201 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:f="jakarta.faces.core"
+                xmlns:h="jakarta.faces.html"
+                xmlns="http://www.w3.org/1999/xhtml"
+                xmlns:p="primefaces">
+    <ui:define name="title">Listado de Restricciones</ui:define>
+    <ui:param name="tittle" value="Listado de Restricciones"/>
+
+    <ui:define name="content">
+        <style>
+            .colored {
+                background-color:  #90EE90 !important ;
+            }
+        </style>
+
+        <h:form id="frmRestricciones">
+            <div class="ui-inputgroup" dir="rtl">
+                <p:commandButton value="Restricción Predio" icon="fa fa-plus" actionListener="#{restriccionesView.nuevaRestriccion(null)}" action="#{restriccionesView.setVer(false)}">
+                    <p:ajax event="dialogReturn" listener="#{restriccionesView.procesarReturnDialog}" update="frmRestricciones:tvRest:dtRestricciones"/>
+                </p:commandButton>
+                <p:spacer width="5px"/>
+                <p:commandButton value="Catalogo Restricción" actionListener="#{restriccionesView.nuevo(null)}" rendered="#{userSession.isAdmin}" icon="fa fa-plus">
+                    <p:ajax event="dialogReturn" listener="#{restriccionesView.procesarReturnDialog}" update="frmRestricciones:tvRest:dtCatalogo"/>
+                </p:commandButton>
+                <p:spacer width="5px"/>
+                <p:commandButton value="Cargar archivo" icon="fa fa-upload" oncomplete="PF('subirDocumentos').show();"/>
+                <p:spacer width="5px"/>
+                <p:commandButton value="Descargar Formato" ajax="false" actionListener="#{restriccionesView.generarFormatoRest()}" onclick="PrimeFaces.generarFormatoRest(start, stop);"
+                                 icon="fa fa-download"/>
+            </div>
+            <br/>
+            <p:tabView id="tvRest">
+                <p:tab title="Restriciones a Predios" id="RestriccionesPredios">
+                    <p:dataTable id="dtRestricciones" reflow="true" paginator="true" lazy="true" rows="20" rowsPerPageTemplate="20,50,100" filterEvent="enter" widgetVar="pts1"
+                                 paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                 value="#{restriccionesView.restricionPredios}" var="restPred1" emptyMessage="No se encontró ningún Item"
+                                 rowStyleClass="#{restPred1.estado eq 'I'? 'colored': null }">
+                        <p:column headerText="Clave Catastral" style="text-align: center;width: 15%" filterBy="#{restPred1.codCatastralPredio}" filterStyle="width: 80%;"
+                                  sortBy="#{restPred1.codCatastralPredio}">
+                            <h:outputText value="#{restPred1.codCatastralPredio}" style="text-align: center; font-size: 12px"/>
+                        </p:column>
+                        <p:column headerText="Número Trámite" style="text-align: center;width: 15%" filterBy="#{restPred1.numeroTramite}" filterStyle="width: 80%;">
+                            <h:outputText value="#{restPred1.numeroTramite}" style="text-align: center; font-size: 12px"/>
+                        </p:column>
+                        <p:column width="10" headerText="Descripción Restricción" style="text-align: center" filterBy="#{restPred1.restricciones.descripcionRestriccion}" filterStyle="width: 80%;">
+                            <h:outputText value="#{restPred1.restricciones.descripcionRestriccion}"/>
+                        </p:column>
+                        <p:column width="5" headerText="Fecha Ingreso" style="text-align: center" filterStyle="width: 80%;">
+                            <h:outputText value="#{restPred1.fechaIngreso}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+                        </p:column>
+                        <p:column width="5" headerText="Usuario" style="text-align: center" filterStyle="width: 80%;">
+                            <h:outputText value="#{restPred1.usuarioIngreso}">
+                            </h:outputText>
+                        </p:column>
+                        <p:column width="5" headerText="Estado" style="text-align: center" filterStyle="width: 80%;">
+                            <h:outputText value="#{restPred1.estado}"/>
+                        </p:column>
+                        <p:column width="5" headerText="Fecha Inactivo" style="text-align: center" filterStyle="width: 80%;">
+                            <h:outputText value="#{restPred1.fechaInac}">
+                                <f:convertDateTime pattern="dd/MM/yyyy"/>
+                            </h:outputText>
+                        </p:column>
+                        <p:column width="5" headerText="Usuario Inactivo" style="text-align: center" filterStyle="width: 80%;">
+                            <h:outputText value="#{restPred1.usuarioInac}">
+                            </h:outputText>
+                        </p:column>
+                        <p:column headerText="Opciones" style="text-align: center;width: 10%">
+                            <p:commandLink title="Ver datos de restriccion del predio" actionListener="#{restriccionesView.setVer(true)}" action="#{restriccionesView.nuevaRestriccion(restPred1)}">
+                                <i class="fa fa-folder" style="font-size: 20px"/>
+                            </p:commandLink>
+
+                            <p:commandLink title="Editar restriccion de predio" actionListener="#{restriccionesView.nuevaRestriccion(restPred1)}">
+                                <i class="fa fa-fw fa-pencil" style="font-size: 1.3em; margin-right: 4px;"/>
+                            </p:commandLink>
+
+                            <p:commandLink title="Adjuntar archivos adjuntos" actionListener="#{restriccionesView.setInactivar(true)}" action="#{restriccionesView.openAdjuntos(restPred1)}">
+                                <i class="fa fa-file" style="font-size: 1.3em; margin-right: 4px;"/>
+                            </p:commandLink>
+
+                            <p:commandLink title="Inactivar restriccion de predio" actionListener="#{restriccionesView.inactivarRestriccion(restPred1)}">
+                                <p:ajax event="dialogReturn" update="dtRestricciones" />
+                                <i class="fa fa-trash" style="font-size: 1.5em; color: red;"/>
+                            </p:commandLink>
+                        </p:column>
+                    </p:dataTable>
+                </p:tab>
+                <p:tab title="Catalogo de Restricciones" id="CatalogoRestricciones" rendered="#{userSession.isAdmin}">
+                    <p:dataTable id="dtCatalogo" reflow="true" paginator="true" lazy="true" rows="20" rowsPerPageTemplate="20,50,100" filterEvent="enter" widgetVar="pts"
+                                 paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                 value="#{restriccionesView.restriccionesLazy}" var="catRest" emptyMessage="No se encontró ningún Item">
+                        <p:column headerText="Código" style="text-align: center;width: 20%" filterBy="#{catRest.codigoRestriccion}" filterStyle="width: 80%;">
+                            <h:outputText value="#{catRest.codigoRestriccion}" style="text-align: center; font-size: 12px"/>
+                        </p:column>
+                        <p:column headerText="Descripción" style="text-align: center" filterBy="#{catRest.descripcionRestriccion}" filterStyle="width: 80%;">
+                            <h:outputText value="#{catRest.descripcionRestriccion}"/>
+                        </p:column>
+                        <p:column headerText="Estado" style="text-align: center" filterBy="#{catRest.estadoRestricion}" filterStyle="width: 80%;">
+                            <h:outputText value="#{catRest.estadoRestricion}"/>
+                        </p:column>
+                        <p:column headerText="Comentario" style="text-align: center" filterBy="#{catRest.exoComentario}" filterStyle="width: 80%;">
+                            <h:outputText value="#{catRest.exoComentario}"/>
+                        </p:column>
+                        <p:column headerText="Opciones" style="text-align: center;width: 10%">
+                            <p:commandLink title="Ver Infirmación" actionListener="#{restriccionesView.setVer(true)}" action="#{restriccionesView.nuevo(catRest)}">
+                                <i class="fa fa-folder" style="font-size: 20px"/>
+                            </p:commandLink>
+                            <p:spacer width="5"/>
+                            <p:commandLink title="Editar Información" actionListener="#{restriccionesView.nuevo(catRest)}">
+                                <i class="fa fa-fw fa-pencil" style="font-size: 1.3em; margin-right: 4px;"/>
+                            </p:commandLink>
+                        </p:column>
+                    </p:dataTable>
+                </p:tab>
+            </p:tabView>
+
+        </h:form>
+
+        <p:dialog widgetVar="subirDocumentos" header="Subida masiva de restricciones" modal="true" id="subirDoc"
+                  height="500" width="80%" responsive="true" closable="true" closeOnEscape="true">
+            <h:form id="formDoc">
+                <div class="ui-g">
+                    <div class="ui-g-8">
+                        <center>
+                            <p:fileUpload id="archivoRestricciones" label="Cargar Archivo"
+                                          mode="advanced"
+                                          cancelLabel="Cancelar"
+                                          uploadLabel="Subir"
+                                          listener="#{restriccionesView.subirArchivo}"
+                                          dragDropSupport="false"
+                                          multiple="false" update="datosSubidaArc"
+                                          style="max-width: 100%"
+                                          allowTypes="/(\.|\/)(xls|xlsx)$/"
+                                          />
+                        </center>
+                    </div>
+                    <div class="ui-g-4">
+                        <center>
+                            <p:commandButton value="Cancelar" title="Cierra y limpia la lista de datos cargados" icon="fa fa-close"
+                                             oncomplete="PF('subirDocumentos').hide()" actionListener="#{restriccionesView.cerrarDlgRestMasiv()}">
+                                <!--								<i class="fa fa-close" style="font-size: 2.3em; margin-right: 4px;"/>-->
+                            </p:commandButton>
+                        </center>
+                    </div>
+                </div>
+
+                <h:panelGroup id="datosSubidaArc">
+                    <div class="ui-g">
+                        <div class="ui-g-6">
+                            <p:dataTable id="dtRestriccionesSub" reflow="true" paginator="true" rows="20" rowsPerPageTemplate="20,50,100" filterEvent="enter" widgetVar="ptsAciert"
+                                         paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                         value="#{restriccionesView.aciertos}" var="restSubiAr" emptyMessage="No se encontró ningún Item">
+                                <p:column headerText="Clave Catastral" style="text-align: center;width: 25%" filterBy="#{restSubiAr.codCatastralPredio}" filterStyle="width: 80%;"
+                                          sortBy="#{restSubiAr.codCatastralPredio}">
+                                    <h:outputText value="#{restSubiAr.codCatastralPredio}" style="text-align: center; font-size: 12px"/>
+                                </p:column>
+                                <p:column headerText="Número Trámite" style="text-align: center;width: 10%">
+                                    <h:outputText value="#{restSubiAr.numeroTramite}" style="text-align: center; font-size: 12px"/>
+                                </p:column>
+                                <p:column headerText="Codigo Restricción" style="text-align: center;width: 10%">
+                                    <h:outputText value="#{restSubiAr.restricciones.codigoRestriccion}"/>
+                                </p:column>
+                                <p:column headerText="Comentario" style="text-align: center">
+                                    <h:outputText value="#{restSubiAr.comentario}"/>
+                                </p:column>
+                            </p:dataTable>
+                        </div>
+                        <div class="ui-g-6">
+                            <p:dataTable id="dtRestriccionesSubError" reflow="true" paginator="true" rows="20" rowsPerPageTemplate="20,50,100" filterEvent="enter" widgetVar="ptsError"
+                                         paginatorTemplate="{FirstPageLink} {PreviousPageLink} {PageLinks} {CurrentPageReport} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                                         value="#{restriccionesView.errores}" var="restSubiError" emptyMessage="No se encontró ningún Item">
+                                <p:column headerText="Clave Catastral" style="text-align: center;width: 25%" filterBy="#{restSubiError.codCatastralPredio}" filterStyle="width: 80%;"
+                                          sortBy="#{restSubiError.codCatastralPredio}">
+                                    <h:outputText value="#{restSubiError.codCatastralPredio}" style="text-align: center; font-size: 12px"/>
+                                </p:column>
+                                <p:column headerText="Número Trámite" style="text-align: center;width: 10%" filterStyle="width: 80%;">
+                                    <h:outputText value="#{restSubiError.numeroTramite}" style="text-align: center; font-size: 12px"/>
+                                </p:column>
+                                <p:column headerText="Codigo Restricción" style="text-align: center;width: 10%" filterStyle="width: 80%;">
+                                    <h:outputText value="#{restSubiError.restricciones.codigoRestriccion}"/>
+                                </p:column>
+                                <p:column headerText="Comentario" style="text-align: center" filterStyle="width: 80%;">
+                                    <h:outputText value="#{restSubiError.comentario}"/>
+                                </p:column>
+                            </p:dataTable>
+                        </div>
+                    </div>
+                </h:panelGroup>
+            </h:form>
+        </p:dialog>
+
+        <p:dialog modal="true" widgetVar="statusDialog" header="Status" draggable="false" closable="false" resizable="false">
+            <i class="pi pi-spinner pi-spin" style="font-size:3rem"></i>
+        </p:dialog>
+    </ui:define>
+</ui:composition>
+

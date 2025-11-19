@@ -716,7 +716,7 @@ public class FichaMercadoMB implements Serializable {
                     JsfUtil.addInformationMessage("", "Se creó con éxito");
                     load();
 //                        JsfUtil.redirectFaces(JsfUtil.getHostContextUrl());
-                    JsfUtil.redirectFaces("/faces/arriendo/fichaMercado.xhtml");
+                    JsfUtil.redirectFaces("/arriendo/fichaMercado.xhtml");
                 } else {
                     JsfUtil.addWarningMessage("", "LA SECUENCIA YA FUE REGISTRADA");
                 }

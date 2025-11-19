@@ -31,12 +31,14 @@ public class JsonUtils implements Serializable {
      */
     public String generarJson(Object obj) {
         try {
+            if(obj == null){
+                return null;
+            }
             builder = new GsonBuilder();
             builder.excludeFieldsWithoutExposeAnnotation()
                     .setDateFormat("yyyy-MM-dd")
                     .setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
-                    //                    .registerTypeAdapterFactory(HibernateProxyTypeAdapter.FACTORY)
-                    .registerTypeAdapter(Boolean.class, new BooleanSerializer(false))
+//                    .registerTypeAdapter(Boolean.class, new BooleanSerializer(false))
                     .excludeFieldsWithModifiers(Modifier.STATIC)
                     .setPrettyPrinting();
             gson2 = builder.create();

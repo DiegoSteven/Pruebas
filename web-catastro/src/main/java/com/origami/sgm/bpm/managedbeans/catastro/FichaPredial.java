@@ -1,8 +1,12 @@
 package com.origami.sgm.bpm.managedbeans.catastro;
 
+import com.modulo.catastro.beans.catastro.PredioUtil;
 import com.modulo.catastro.entities.*;
 import com.modulo.catastro.entities.view.TareasActivas;
 import com.modulo.catastro.lazy.LazyModel;
+import com.modulo.catastro.lazy.LazyModelWS;
+import com.modulo.catastro.models.BusquedaModel;
+import com.modulo.catastro.models.BusquedaPredial;
 import com.modulo.catastro.session.ServletSession;
 import com.modulo.catastro.utils.FilesUtil;
 import com.modulo.catastro.utils.JsfUtil;
@@ -265,7 +269,7 @@ public class FichaPredial extends PredioUtil implements Serializable {
     private List<CatPredioObraInterna> obrasInternas;
     private List<CatPredioClasificRural> clasificaciones;
     private List<CatPredioCultivo> cultivos;
-    private LazyModel<GeDocumentos> documentos;
+    private LazyModelWS<GeDocumentos> documentos;
     private CatProvincia provincia;
 
     private String taskKey;
@@ -293,15 +297,7 @@ public class FichaPredial extends PredioUtil implements Serializable {
                     this.getCalcularExcedenteDiferencia();
                     this.getPorcentajeExcedenteDiferencia();
                 }
-                try {
-                    if (Utils.isEmpty(this.usosA)) {
-                        this.em.getNativeQuery("SELECT sgm_app.copy_data_predio(" + this.predio.getPredioRaiz().longValue() + ", " + predio.getId() + ")", null);
-                        this.predio.setCatPredioS6(this.catas.getCatPredioS6(this.predio.getCatPredioS6().getId()));
-                        listarUsos();
-                    }
-                } catch (Exception e) {
-                    System.out.println("Error al copiar usos " + e.getMessage());
-                }
+
                 documento = new GeDocumentos();
                 setPredioAnt(this.generarJson(this.predio));
             }
@@ -390,18 +386,8 @@ public class FichaPredial extends PredioUtil implements Serializable {
                     taskKey = "Edicion Alfanumerico";
                 }
                 this.init();
-                Long id = null;
-                if (claveCat != null) {
-                    if (claveCat.length() == 24) {
-                        predio = catas.getPredioByClaveCatAnt(claveCat);
-                    } else {
-                        predio = catas.getPredioByClaveCat(claveCat);
-                    }
-                } else {
+                if (claveCat == null) {
                     if (predioLink == null) {
-                        if (ss.tieneParametro("idPredio")) {
-                            id = Long.parseLong(ss.getParametro("idPredio").toString());
-                        }
                         if (ss.tieneParametro("edit")) {
                             editable = Boolean.parseBoolean(ss.getParametro("edit").toString());
                             //agregado (Mali) si es rol de editar localizacion
@@ -423,34 +409,15 @@ public class FichaPredial extends PredioUtil implements Serializable {
                             edita_localizacion = false;
                         }
                     }
-                    if (id == null) {
-                        JsfUtil.redirect("/vistaprocesos/catastro/predios.xhtml");
-                    } else {
-                        predio = catas.getPredioId(id);
-                    }
                 }
+                BusquedaPredial busquedaPredial = new BusquedaPredial(claveCat, ss.tieneParametro("idPredio") ? Long.parseLong(ss.getParametro("idPredio").toString()) : predioLink, editable);
+                predio = catas.fichaPredial(busquedaPredial);
                 if (predio != null) {
                     System.out.println("Usuario " + sess.getNameUser() + " editando Predio con id " + predio.getId() + " y clave " + predio.getClaveCat() + ", numero Predio " + predio.getNumPredio());
-                    if (predio.getCiudadela() != null && predio.getTipoConjunto() == null) {
-                        if (predio.getCiudadela().getCodTipoConjunto() != null) {
-                            predio.setTipoConjunto((CatTipoConjunto) Utils.cloneClass(predio.getCiudadela().getCodTipoConjunto()));
-                        }
-                    }
-                    if (predio.getCatPredioS4() == null) {
-                        caracteristicas = new CatPredioS4();
-                        caracteristicas.setPredio(predio);
-                        predio.setCatPredioS4(caracteristicas);
-                    }
                     caracteristicas = predio.getCatPredioS4();
-                    if (predio.getCatPredioS6() == null) {
-                        servicios = new CatPredioS6();
-                        servicios.setPredio(predio);
-                        predio.setCatPredioS6(servicios);
-                    }
                     servicios = predio.getCatPredioS6();
 
-                    this.setUsr(sess.getNameUser());
-                    escritura = (CatEscritura) Utils.cloneClass(catas.getEscritura(Querys.getCatEscrituraByPredioUltima, new String[]{"predio"}, new Object[]{predio}));
+                    escritura = catas.getEscritura(Querys.getCatEscrituraByPredioUltima, new String[]{"predio"}, new Object[]{predio});
                     if (escritura == null) {
                         escritura = new CatEscritura();
                         escritura.setPredio(predio);
@@ -461,17 +428,16 @@ public class FichaPredial extends PredioUtil implements Serializable {
                     if (bloques == null) {
                         bloques = new ArrayList<>();
                     }
-                    propietarios = this.getCiudadano((List<CatPredioPropietario>) predio.getCatPredioPropietarioCollection());
+                    propietarios = (List<CatPredioPropietario>) predio.getCatPredioPropietarioCollection();
                     clasificaciones = predio.getCatPredioClasificRuralCollection();
                     obrasInternas = (List<CatPredioObraInterna>) predio.getCatPredioObraInternaCollection();
                     this.cargarDoc();
-                    this.getDatosBloques();
                     cargarPrestamos();
                     usosA = new ArrayList<>();
                     if (propietarios == null) {
                         propietarios = new ArrayList<>();
                     }
-                    this.cargarFotos();
+                    fotos = predio.getFotoPredios();
                     if (editable) {
                         try {
                             this.defaultCatalogos();
@@ -699,6 +665,7 @@ public class FichaPredial extends PredioUtil implements Serializable {
             fotoBean.saveFoto();
             System.out.println("Foto Guardada... " + "Foto: " + event.getFile().getFileName() + " oid " + fileId);
             cargarFotos();
+            JsfUtil.update("frmLinderos");
             JsfUtil.addInformationMessage("Nota1", "Foto guardada satisfactoriamente");
         } catch (IOException e) {
             Logger.getLogger(FichaPredial.class.getName()).log(Level.SEVERE, null, e);
@@ -839,13 +806,6 @@ public class FichaPredial extends PredioUtil implements Serializable {
                         vias.add(v);
                     }
                 }
-
-//                for (CtlgItem v : viasClone) {
-//                    if (!vias.contains(v)) {
-//                        vias.add(v);
-//                    }
-//
-//                }
             } else {
                 servicios.setCtlgItemCollection(vias);
             }
@@ -866,14 +826,20 @@ public class FichaPredial extends PredioUtil implements Serializable {
         if (predio == null) {
             return;
         }
-        fotos = em.findAll(Querys.getFotosIdPredio, new String[]{"predio"}, new Object[]{predio.getId()});
-        fotos.size();
+        BusquedaModel busquedaFoto = BusquedaModel.builder("FotoPredio")
+                .where("idPredio", predio.getId())
+                .build();
+        fotos = em.findAll(busquedaFoto, FotoPredio[].class);
         try {
-            if (fotos == null) {
-                fotos = new ArrayList<>();
-            }
-            List<FotoPredio> ftsb = em.findAll(Querys.getFotosBloquePredio, new String[]{"codPredio"}, new Object[]{predio.getNumPredio().longValue()});
+            busquedaFoto = BusquedaModel.builder("FotoPredio")
+                    .where("codPredio", predio.getNumPredio())
+                    .where("bloque", BusquedaModel.WhereCondition.isNotNull())
+                    .build();
+            List<FotoPredio> ftsb = em.findAll(busquedaFoto, FotoPredio[].class);
             if (ftsb != null) {
+                if (Utils.isEmpty(fotos)) {
+                    fotos = new ArrayList<>();
+                }
                 fotos.addAll(ftsb);
             }
         } catch (Exception r) {
@@ -1102,31 +1068,13 @@ public class FichaPredial extends PredioUtil implements Serializable {
         Utils.openDialog("/resources/dialog/historialTransferenciaDominio", params, "330", "65");
     }
 
-    private void getDatosBloques() {
-        if (predio.getVivCencalEstadoAcabadoPiso() == null || predio.getVivCencalAcabadoPiso() == null) {
-            if (Utils.isNotEmpty(predio.getCatPredioEdificacionCollection())) {
-                CatPredioEdificacion get = Utils.get(predio.getCatPredioEdificacionCollection(), 0);
-                if (predio.getVivCencalEstadoAcabadoPiso() == null) {
-                    predio.setVivCencalEstadoAcabadoPiso(get.getEstadoConservacion());
-                }
-                if (predio.getVivCencalAcabadoPiso() == null) {
-                    for (CatPredioEdificacionProp b : get.getCatPredioEdificacionPropCollection()) {
-                        if (b.getProp().getCategoria().getGuiOrden() == 9) {
-                            predio.setVivCencalAcabadoPiso(catas.getItemByCatalagoOrder("predio.bloque.revestpiso", b.getProp().getOrden()));
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-    }
-
     /**
      * Carga los documentos adjuntados al predio
      */
     private void cargarDoc() {
         if (predio != null) {
-//            documentos = new BaseLazyDataModel<GeDocumentos>(GeDocumentos.class, new String[]{"raiz"}, new Object[]{predio.getId()}, "fechaCreacion", "DESC");
+            BusquedaModel model = BusquedaModel.builder("GeDocumentos").where("raiz", predio.getId()).order("fechaCreacion", "DESC").build();
+            documentos = new LazyModelWS<GeDocumentos>(GeDocumentos.class, model, sess);
         }
     }
 
@@ -1138,10 +1086,15 @@ public class FichaPredial extends PredioUtil implements Serializable {
      */
     public List<CatPredioPropietario> getCiudadano(List<CatPredioPropietario> propietariosTemp) {
         List<CatPredioPropietario> props = new ArrayList<>();
-        for (CatPredioPropietario cpp : propietariosTemp) {
-            cpp.getExtras().setCiudadano((CiuCiudadano) this.dataBaseIb.getCiudadano(cpp.getCiuCedRuc()));
-            props.add(cpp);
+        if (Utils.isNotEmpty(propietariosTemp)) {
+            for (CatPredioPropietario cpp : propietariosTemp) {
+                if (Utils.isNotEmptyString(cpp.getCiuCedRuc())) {
+                    cpp.getExtras().setCiudadano(this.dataBaseIb.getCiudadano(cpp.getCiuCedRuc()));
+                    props.add(cpp);
+                }
+            }
         }
+
         return props;
 
     }
@@ -1247,7 +1200,7 @@ public class FichaPredial extends PredioUtil implements Serializable {
             }
             predio.setCatPredioClasificRuralCollection(clasificaciones);
             predio.getCatPredioS6().setUsosList(usosA);
-            if (this.saveHistoric(predio, "ACTUALIZACION INFORMACION DE CARACTERISTICAS", null, null, null, null)) {
+            if (this.saveHistoric(predio, "ACTUALIZACION INFORMACION DE CARACTERISTICAS")) {
                 JsfUtil.addInformationMessage("Nota!", "Clasificación actualizada satisfactoriamente.");
             }
         }
@@ -1276,7 +1229,7 @@ public class FichaPredial extends PredioUtil implements Serializable {
             predio.getCatPredioS6().setUsosList(usosA);
             predio.setAreaCultivos(this.sumarCultivos());
             predio = catas.savePredio(predio);
-            if (this.saveHistoric(predio, "ACTUALIZACION INFORMACION DE CARACTERISTICAS", null, null, null, null)) {
+            if (this.saveHistoric(predio, "ACTUALIZACION INFORMACION DE CARACTERISTICAS")) {
                 JsfUtil.addInformationMessage("Nota!", "Cultivo Agregado correctamente.");
             }
         }
@@ -1293,7 +1246,7 @@ public class FichaPredial extends PredioUtil implements Serializable {
         predio.setCatPredioCultivoCollection(cultivos);
         predio.setAreaCultivos(this.sumarCultivos());
         predio = catas.savePredio(predio);
-        if (this.saveHistoric(predio, "ACTUALIZACION INFORMACION DE CARACTERISTICAS", null, null, null, null)) {
+        if (this.saveHistoric(predio, "ACTUALIZACION INFORMACION DE CARACTERISTICAS")) {
             JsfUtil.addInformationMessage("Cultivo", "Cultivo eliminado.");
             JsfUtil.update("frmCaracSolar:dtCultivos");
         }
@@ -1328,7 +1281,7 @@ public class FichaPredial extends PredioUtil implements Serializable {
         catas.guardarClasificacionSueloRural(clasificacion, sess.getNameUser());
         clasificaciones.remove(clasificacion);
         predio.setCatPredioClasificRuralCollection(clasificaciones);
-        if (this.saveHistoric(predio, "ACTUALIZACION INFORMACION DE CARACTERISTICAS", null, null, null, null)) {
+        if (this.saveHistoric(predio, "ACTUALIZACION INFORMACION DE CARACTERISTICAS")) {
             JsfUtil.addInformationMessage("Clasificación", "Clasificación eliminada.");
         }
     }
@@ -1429,7 +1382,7 @@ public class FichaPredial extends PredioUtil implements Serializable {
                 bloqueGis.remove(geoBloqueSeleccionado);
                 geoBloqueSeleccionado = null;
             }
-            if (this.saveHistoric(predio, "ACTUALIZACION CARACTERIZACION Y ELEMENTOS CONSTRUCTIVOS DE LA EDIFICACION", null, null, null, null)) {
+            if (this.saveHistoric(predio, "ACTUALIZACION CARACTERIZACION Y ELEMENTOS CONSTRUCTIVOS DE LA EDIFICACION")) {
                 JsfUtil.addInformationMessage("Nota!", "Bloques actualizados satisfactoriamente");
                 if (this.esPh()) {
                     JsfUtil.update("frmCaracSolar:panelGridPhsHijas");
@@ -1766,7 +1719,7 @@ public class FichaPredial extends PredioUtil implements Serializable {
     public void salir() {
         String key = sess.getIpClient() + ":" + usr;
         appconfig.unLocked(key, predioLink);
-        JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/predios.xhtml");
+        JsfUtil.redirectFaces("/vistaprocesos/catastro/predios.xhtml");
     }
 
     /**
@@ -2021,8 +1974,7 @@ public class FichaPredial extends PredioUtil implements Serializable {
             List<CatPredioLinderos> lind = catas.guardarLinderos(predio.getPredioCollection());
             if (Utils.isNotEmpty(lind)) {
                 predio.setPredioCollection(lind);
-                this.fichaModelAnt = this.fichaModelAct;
-                if (saveHistoric(predio, obs, this.fichaEdifAnt, this.fichaEdifAct, this.fichaModelAnt, this.fichaModelAct)) {
+                if (saveHistoric(predio, obs)) {
                     JsfUtil.addInformationMessage("Nota!", "Linderos prediales actualizadas satisfactoriamente");
                 } else {
                     JsfUtil.addWarningMessage("Advertencia!", "Ha ocurrido un error al actualizar el Historico de Linderos prediales");
@@ -2230,7 +2182,7 @@ public class FichaPredial extends PredioUtil implements Serializable {
                     predio.setCatPredioPropietarioCollection(propietarios);
                     actualizarAreasBloques();
                     predio = catas.guardarPredio(predio);
-                    if (saveHistoric(predio, observacion, null, null, null, null)) {
+                    if (saveHistoric(predio, observacion)) {
                         servicios = predio.getCatPredioS6();
                         this.propietarios = (List<CatPredioPropietario>) predio.getCatPredioPropietarioCollection();
                         return true;
@@ -2359,7 +2311,7 @@ public class FichaPredial extends PredioUtil implements Serializable {
         List<CatEscritura> escriturasConsulta = em.findAll(Querys.getEscriturasByPredio, new String[]{"predio"}, new Object[]{predio});
         this.predio.setCatEscrituraCollection(escriturasConsulta);
         escritura = (CatEscritura) Utils.cloneClass(event.getObject());
-        if (saveHistoric(predio, "ACTUALIZACION DE IDENTIFICACION LEGAL", getFichaEdifAnt(), getFichaEdifAct(), getFichaModelAnt(), getFichaModelAct())) {
+        if (saveHistoric(predio, "ACTUALIZACION DE IDENTIFICACION LEGAL")) {
             JsfUtil.addInformationMessage("Exito", "Datos grabados Satisfactoriamente");
         } else {
             JsfUtil.addInformationMessage("Exito", "Datos grabados Satisfactoriamente");
@@ -2892,7 +2844,7 @@ public class FichaPredial extends PredioUtil implements Serializable {
             predio.setAvaluoObraComplement(this.sumarAvaluoObras());
             this.predio.setCatPredioObraInternaCollection(obrasInternas);
             avaluoMunicipal(true);
-            if (this.saveHistoric(predio, "ACTUALIZACION CARACTERIZACION Y ELEMENTOS CONSTRUCTIVOS DE LA EDIFICACION", null, null, null, null)) {
+            if (this.saveHistoric(predio, "ACTUALIZACION CARACTERIZACION Y ELEMENTOS CONSTRUCTIVOS DE LA EDIFICACION")) {
                 JsfUtil.addInformationMessage("Nota!", "Obras Internas actualizadas satisfactoriamente");
             } else {
                 JsfUtil.addInformationMessage("Nota!", "Ocurrio un error al guardar Obras Internas");
@@ -2916,7 +2868,7 @@ public class FichaPredial extends PredioUtil implements Serializable {
         avaluoMunicipal(true);
 
         predio.setCatPredioObraInternaCollection(obrasInternas);
-        if (this.saveHistoric(predio, "Bloque", null, null, null, null)) {
+        if (this.saveHistoric(predio, "Bloque")) {
             JsfUtil.addInformationMessage("Edificacion", "Edificacion eliminada.");
         }
         JsfUtil.addInformationMessage("Nota!", "Obra Interna o Complementaria eliminada.");
@@ -3206,7 +3158,7 @@ public class FichaPredial extends PredioUtil implements Serializable {
             if (ss.getParametros().get("formRevision") != null) {
                 JsfUtil.redirectFaces(ss.getParametros().get("formRevision").toString());
             } else {
-                JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/predios.xhtml");
+                JsfUtil.redirectFaces("/vistaprocesos/catastro/predios.xhtml");
             }
             ss.getParametros().remove("areaGrafica");
         }
@@ -3553,14 +3505,14 @@ public class FichaPredial extends PredioUtil implements Serializable {
     /**
      * @return
      */
-    public LazyModel<GeDocumentos> getDocumentos() {
+    public LazyModelWS<GeDocumentos> getDocumentos() {
         return documentos;
     }
 
     /**
      * @param documentos
      */
-    public void setDocumentos(LazyModel<GeDocumentos> documentos) {
+    public void setDocumentos(LazyModelWS<GeDocumentos> documentos) {
         this.documentos = documentos;
     }
 

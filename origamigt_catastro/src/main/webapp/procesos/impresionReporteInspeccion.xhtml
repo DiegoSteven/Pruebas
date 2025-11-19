@@ -1,0 +1,206 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<!DOCTYPE composition PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<ui:composition xmlns:ui="jakarta.faces.facelets"
+                template="/WEB-INF/template/template.xhtml"
+                xmlns:p="primefaces"
+                xmlns:h="jakarta.faces.html"
+                xmlns:f="jakarta.faces.core"
+                xmlns:comp="jakarta.faces.composite/comp">
+    <ui:define name="title">Generar reporte de Inspección</ui:define>
+    <ui:param name="tittle" value="Generar reporte de Inspección" />
+    <ui:define name="content">
+        <style type="text/css">
+            .old {
+                background-color: #E7D0E7 !important;
+                background-image: none !important;
+                color: #000000 !important;
+            }
+        </style>
+        <h:form id="formMain" prependId="false">
+            <div style="width: 100% !important; display: inline-block">
+                <div class="ui-g" style="float: right; width: 25% !important;margin-bottom: 15px">
+                    <div class="ui-inputgroup" style="width: 100% !important;">
+                        <p:selectOneMenu value="#{impresionReporteInspeccionView.opcionBusqueda.anio}"  style="width: 100%;">
+                            <f:selectItem itemValue="#{null}" itemLabel="-Seleccionar-" itemDisabled="true"/>
+                            <f:selectItems value="#{impresionReporteInspeccionView.listaPeriodo}" var="p" itemLabel="Período - #{p}" itemValue="#{p}"/>
+                            <p:ajax listener="#{impresionReporteInspeccionView.actualizarTabla()}" update="taskGrid"/>
+                        </p:selectOneMenu>
+                        <p:commandButton icon="fa fa-paint-brush" onclick="PF('taskGrid').clearFilters()"
+                                         actionListener="#{impresionReporteInspeccionView.lazy.filterss.clear()}"
+                                         style="border-radius: 0px;width: 50px" update="taskGrid" title="Limpiar Filtro">
+                            <p:resetInput target="dataSolciitudesReserva" />
+                        </p:commandButton>
+                    </div>
+                </div>
+            </div>
+            <br/>
+            <p:dataTable var="ht1" widgetVar="taskGrid" id="taskGrid" paginator="true" rows="15" value="#{impresionReporteInspeccionView.lazy}" paginatorPosition="bottom"
+                         paginatorTemplate="{CurrentPageReport}  {FirstPageLink} {PreviousPageLink} {PageLinks} {NextPageLink} {LastPageLink} {RowsPerPageDropdown}"
+                         currentPageReportTemplate="Mostrando {startRecord}-{endRecord} de {totalRecords}" lazy="true" filterEvent="enter">
+
+                <p:column headerText="Tipo Trámite" filterBy="#{ht1.tramite.tipoTramite.descripcion}" width="20%" class="TexAlCenter" filterMatchMode="contains" >
+                    <p:outputLabel value="#{ht1.tramite.tipoTramite.descripcion}" />
+                </p:column>
+                <p:column headerText="Instancia" filterBy="#{ht1.tramite.idProceso}" width="5%" class="TexAlRight" >
+                    <p:outputLabel value="#{ht1.tramite.idProceso}" />
+                </p:column>
+                <p:column headerText="No. Seguimiento" filterBy="#{ht1.tramite.id}" width="5%" class="TexAlRight" >
+                    <p:outputLabel value="#{ht1.tramite.id}" />
+                </p:column>
+                <p:column headerText="Trámite" filterBy="#{ht1.tramite.carpetaRep}" class="TexAlRight" >
+                    <p:outputLabel value="#{ht1.tramite.carpetaRep}" />
+                </p:column>
+                <p:column headerText="Clave Cat." filterBy="#{ht1.predio.claveCat}" class="TexAlRight" >
+                    <p:outputLabel value="#{ht1.predio.claveCat}" />
+                </p:column>
+                <p:column headerText="Clave Cat. Ant." filterBy="#{ht1.predio.predialant}" class="TexAlRight" >
+                    <p:outputLabel value="#{ht1.predio.predialant}" />
+                </p:column>
+                <p:column headerText="Fecha Ingreso" filterBy="#{ht1.tramite.fecha}" width="12%" class="TexAlCenter" >
+                    <f:facet name="filter">
+                        <p:calendar navigator="true" pattern="yyyy-MM-dd" >
+                            <p:ajax event="dateSelect" update="taskGrid" oncomplete="PF('taskGrid').filter()" />
+                        </p:calendar>
+                    </f:facet>
+                    <p:outputLabel value="#{ht1.tramite.fecha}" >
+                        <f:convertDateTime pattern="yyyy-MM-dd HH:mm"/>
+                    </p:outputLabel>
+                </p:column>
+<!--                <p:column headerText="Fecha Finalización" width="12%" class="TexAlCenter" filterBy="# {ht1.endTime}">
+                    <f:facet name="filter">
+                        <p:calendar navigator="true" pattern="yyyy-MM-dd" >
+                            <p:ajax event="dateSelect" update="taskGrid" oncomplete="PF('taskGrid').filter()" />
+                        </p:calendar>
+                    </f:facet>
+                    <p:outputLabel value="# {ht1.endTime}" >
+                        <f:convertDateTime pattern="yyyy-MM-dd HH:mm"/>
+                    </p:outputLabel>
+                </p:column>-->
+                <p:column headerText="Estado" filterBy="#{ht1.tramite.estado}" >
+                    <p:outputLabel value="#{ht1.tramite.estado}" />
+                </p:column>
+                <p:column headerText="Acciones" width="11%" class="TexAlCenter">
+<!--                    <p:commandLink update="taskGrid, dlgTramite" actionListener="# {impredionReporteInspeccionView.viewProcess(ht1)}"
+                                   title="Ver detalle del trámite" class="ver" process="@this" >
+                        <i class="fa fa-folder" style="font-size: 20px; color: green"></i>
+                    </p:commandLink>
+                    <p:spacer width="3" />-->
+                    <p:commandLink title="Imprimir Informe Técnico"  class="prioridad"
+                                   actionListener="#{impresionReporteInspeccionView.generarInformeTecnico(ht1)}" process="@this" >
+                        <i class="fa fa-file-pdf-o" style="font-size: 20px; color: blue"></i>
+                    </p:commandLink>
+                </p:column>
+            </p:dataTable>
+        </h:form>
+
+        <p:dialog modal="true" closeOnEscape="true" closable="true" height="450" width="70%" id="dlgTramite" minHeight="250"
+                  widgetVar="dlgTramite" header="Detalle del trámite numero: #{impresionReporteInspeccionView.instTramite.numTramiteCom}">
+            <h:form id="frmDetalleTarea">
+                <p:panelGrid columns="4" style="width: 100%; padding: 5px;" styleClass="ui-panelgrid-blank">
+                    <h:panelGroup style="width: 100%; display: block" layout="block" >
+                        <p:outputLabel value="Tipo de Trámite:" style="width: 100% !important;" class="FontBold" />
+                        <p:inputText value="#{impresionReporteInspeccionView.instTramite.tramite.tipoTramite.descripcion}" readonly="true" style="width: 100%;" />
+                    </h:panelGroup>
+                    <h:panelGroup style="width: 100%; display: block" layout="block" >
+                        <p:outputLabel value="Instancia Trámite:" style="width: 100% !important;" class="FontBold" />
+                        <p:inputText value="#{impresionReporteInspeccionView.instTramite.procInstId}" readonly="true" style="width: 100%;" />
+                    </h:panelGroup>
+                    <!--                    <h:panelGroup style="width: 100%; display: block" layout="block" >
+                                            <p:outputLabel value="Solicitante:" style="width: 100% !important;" class="FontBold" />
+                                            <p:inputText value="# {impredionReporteInspeccionView.instTramite.tramite.nombrePropietario}" readonly="true" style="width: 100%;" />
+                                        </h:panelGroup>-->
+                    <h:panelGroup style="width: 100%; display: block" layout="block" >
+                        <p:outputLabel value="Fecha Ingreso:" style="width: 100% !important;" class="FontBold" />
+                        <br/>
+                        <p:calendar id="fechaIngreso"  pattern="dd/MM/yyyy" navigator="true" yearRange="c-100:c+100"
+                                    onkeypress="focusNextOnEnter(event, 'clase')" readonlyInput="true"
+                                    value="#{impresionReporteInspeccionView.instTramite.tramite.fecha}" style="width: 100%">
+                            <p:ajax event="dateSelect" process="@this" update="formMain" listener="#{impresionReporteInspeccionView.editarFechaInicio()}" />
+                        </p:calendar>
+                        <!--                        <p:inputText value="# {impredionReporteInspeccionView.instTramite.tramite.fechaIngreso}"
+                        readonly="true" style="width: 100%;" >
+                                    <f:convertDateTime pattern="yyyy-MM-dd HH:mm"/>
+                                </p:inputText>-->
+                    </h:panelGroup>
+
+                    <h:panelGroup style="width: 100%; display: block" layout="block" >
+                        <p:outputLabel value="Fecha Finalizacion:" style="width: 100% !important;" class="FontBold" />
+                        <p:inputText value="#{impresionReporteInspeccionView.instTramite.endTime}" readonly="true" style="width: 100%;" >
+                            <f:convertDateTime pattern="yyyy-MM-dd HH:mm"/>
+                        </p:inputText>
+                    </h:panelGroup>
+                    <!--                    <h:panelGroup style="width: 100%; display: block" layout="block" >
+                                            <p:outputLabel value="Duracion:" style="width: 100% !important;" class="FontBold" />
+                                            <p:inputText value="# {impredionReporteInspeccionView.instTramite.duration}" readonly="true" style="width: 100%;" />
+                                        </h:panelGroup>-->
+                    <h:panelGroup style="width: 100%; display: block" layout="block" rendered="#{impresionReporteInspeccionView.instTramite.deleteReason ne null}" >
+                        <p:outputLabel value="Razon de Eliminación:" style="width: 100% !important;" class="FontBold" />
+                        <p:inputText value="#{impresionReporteInspeccionView.instTramite.deleteReason}" readonly="true" style="width: 100%;" />
+                    </h:panelGroup>
+                </p:panelGrid><br/>
+                <p:tabView id="tbDetalletramite">
+                    <p:tab title="Tarea">
+                        <p:dataTable value="#{impresionReporteInspeccionView.tasks}" emptyMessage="El trámite no ha sido ingresado."
+                                     var="trm1" scrollable="true" scrollHeight="350" style="text-align: center;width: 99%">
+                            <p:column headerText="Nombre Tarea">
+                                <p:outputLabel value="#{trm1.name}"/>
+                            </p:column>
+                            <p:column headerText="Usuario" width="20%">
+                                <p:outputLabel value="#{trm1.assignee}" rendered="#{trm1.assignee ne null}"/>
+                            </p:column>
+                            <p:column headerText="Fech.Inicio" width="15%">
+                                <p:outputLabel value="#{trm1.createTime}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss" />
+                                </p:outputLabel>
+                            </p:column>
+                            <p:column headerText="Fech.Fin" width="15%">
+                                <p:outputLabel value="#{trm1.endTime}">
+                                    <f:convertDateTime pattern="dd/MM/yyyy HH:mm:ss"    />
+                                </p:outputLabel>
+                            </p:column>
+                            <!--                            <p:column headerText="Duracion" width="10%" style="text-align: center;">
+                                                            <p:outputLabel value="# {trm1.durationInMillis}" >
+                                                                <f:convertDateTime pattern="HH:mm:ss" type="time"   />
+                                                            </p:outputLabel>
+                                                        </p:column>-->
+                        </p:dataTable>
+                    </p:tab>
+                    <p:tab title="Observaciones">
+                        <p:dataTable value="#{impresionReporteInspeccionView.instTramite.tramite.observacionesCollection}" emptyMessage="Sin elementos..."
+                                     var="obs" scrollable="true" scrollHeight="350" style="text-align: center;width: 99%">
+                            <p:column headerText="Tarea" width="150">
+                                <p:outputLabel value="#{obs.tarea}"/>
+                            </p:column>
+                            <p:column headerText="Observacion">
+                                <p:outputLabel value="#{obs.observacion}"/>
+                            </p:column>
+                            <p:column headerText="Usuario" width="100">
+                                <p:outputLabel value="#{obs.userCre}"/>
+                            </p:column>
+                            <p:column headerText="Fecha" width="14%">
+                                <p:outputLabel value="#{obs.fecCre}">
+                                    <f:convertDateTime pattern="yyyy-MM-dd HH:mm:ss" />
+                                </p:outputLabel>
+                            </p:column>
+                        </p:dataTable>
+                    </p:tab>
+                    <p:tab title="Flujo">
+                        <p:graphicImage value="#{impresionReporteInspeccionView.imageProcessInstance}" stream="false" width="100%"   />
+                    </p:tab>
+                    <p:tab title="Documentos">
+                        <comp:documents entiti="#{impresionReporteInspeccionView.instTramite.tramite}" showDelete="#{userSession.hasRole('admin')}" id="docTramite" />
+                    </p:tab>
+                    <p:tab title="Referencia">
+                        <p:outputLabel value="#{impresionReporteInspeccionView.instTramite.tramite.nombreBeneficiario}" escape="false" />
+                    </p:tab>
+                </p:tabView>
+            </h:form>
+        </p:dialog>
+
+        <p:dialog id="dlgView" header="Documentos" widgetVar="dlgView" modal="true" showEffect="fade" hideEffect="fade" resizable="false"  closable="true" height="470" width="50%" >
+            <h:form prependId="false" id="frmView">
+
+            </h:form>
+        </p:dialog>
+    </ui:define>
+</ui:composition>

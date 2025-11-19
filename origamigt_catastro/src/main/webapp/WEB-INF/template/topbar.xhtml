@@ -1,0 +1,64 @@
+<ui:composition
+        xmlns="http://www.w3.org/1999/xhtml"
+        xmlns:h="jakarta.faces.html"
+        xmlns:ui="jakarta.faces.facelets"
+        xmlns:p="primefaces"
+>
+    <h:outputStylesheet value="top-bar.css" name="app"/>
+    <div class="topbar">
+        <div class="logo" style="float: left;">
+            <h:link outcome="/procesos/tareasPendientes" transient="true">
+                <p:graphicImage name="images/logo-origami1.png" library="app" transient="true" rendered="#{userSession.renderedNombreTemp}"/>
+                <p:graphicImage name="images/logo_1.png" library="app" transient="true" rendered="#{!userSession.renderedNombreTemp}"/>
+            </h:link>
+        </div>
+        <div style="float: left; padding-top: 5px;margin-top: 2px">
+            <span class="app-name"
+                  style="color: white; font-size: 25px; font-weight: 700; padding-left: 10px !important;">#{userSession.renderedNombreTemp? guestPreferences.nameApp : 'Catastro'}</span>
+        </div>
+        <div style="border-left: 2px solid #b2dfdb; margin-left: 30px; float: left; height: 100%" id="topbar-separator"/>
+        <div style="margin-left: 10px; float: left; height: 100%; padding-top: 2px !important;margin-top: 4px" id="topbar-title">
+            <span class="top-title" style="color: white; font-size: 25px; font-weight: 700; padding-left: 5px !important; text-transform: uppercase;">#{topPage}</span>
+        </div>
+        <a id="topbar-menu-button" href="#">
+            <i class="fa fa-bars"></i>
+        </a>
+        <ul class="topbar-menu fadeInDown animated">
+            <li class="profile-item">
+                <a href="#">
+                    <div class="profile-info">
+                        <span class="topbar-item-name profile-name FontBold">#{request.userPrincipal}</span>
+                        <span class="topbar-item-name profile-role" style="font-size: 10px;">#{userSession.nombrePersonaLogeada}</span>
+                    </div>
+                    <div class="profile-image">
+                        <i class="fa fa-user Fs30"></i>
+                    </div>
+                </a>
+
+                <ul class="animated">
+                    <li role="menuitem">
+                        <a href="#{request.contextPath}/user/account">
+                            <i class="fa fa-fw fa-user"></i>
+                            <span>Perfil</span>
+                        </a>
+                    </li>
+                    <li role="menuitem">
+                        <a href="#{request.contextPath}/admin/ayuda">
+                            <i class="fa fa-book"></i>
+                            <span>Ayuda</span>
+                        </a>
+                    </li>
+                    <li role="menuitem">
+                        <h:form>
+                            <p:remoteCommand immediate="true" actionListener="#{shiroAuthoritySecurity.logout('/logout')}" name="logoutEvent" process="@this" id="remoteLogout"/>
+                        </h:form>
+                        <a onclick="logoutEvent()">
+                            <i class="fa fa-fw fa-sign-out"></i>
+                            <span>Salir</span>
+                        </a>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+</ui:composition>

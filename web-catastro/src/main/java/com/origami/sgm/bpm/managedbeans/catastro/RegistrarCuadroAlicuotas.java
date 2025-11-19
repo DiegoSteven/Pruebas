@@ -342,7 +342,7 @@ public class RegistrarCuadroAlicuotas implements Serializable {
                 }
                 JsfUtil.addInformationMessage("Gestion", " de alicuotas realizado satisfactoriamente.");
                 JsfUtil.update("growl");
-                JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/gestionarPH/gestionarPH.xhtml");
+                JsfUtil.redirectFaces("/vistaprocesos/catastro/gestionarPH/gestionarPH.xhtml");
             } else {
                 JsfUtil.addWarningMessage("Suma de alicuotas es mayor a 100, rectificar la asignación.", "");
                 JsfUtil.update("growl");
@@ -350,7 +350,7 @@ public class RegistrarCuadroAlicuotas implements Serializable {
         } catch (Exception e) {
             JsfUtil.addErrorMessage("Error", " Hubo un error al procesar la inforamción. " + e.getMessage());
             JsfUtil.update("growl");
-            JsfUtil.redirectFaces("/faces/vistaprocesos/catastro/gestionarPH/gestionarPH.xhtml");
+            JsfUtil.redirectFaces("/vistaprocesos/catastro/gestionarPH/gestionarPH.xhtml");
         }
     }
 

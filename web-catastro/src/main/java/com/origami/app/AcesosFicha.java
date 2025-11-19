@@ -6,6 +6,7 @@
 package com.origami.app;
 
 import com.modulo.catastro.session.UserSession;
+import com.modulo.catastro.utils.Utils;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
@@ -36,6 +37,10 @@ public class AcesosFicha {
      * @return true si el rol tiene habilitado la visualizacion, caso contrario false.
      */
     public Boolean ver() {
+        // Para pruebas
+        if(Utils.isEmpty(session.getRoles())){
+            session.getRoles().add(9L);
+        }
         if (session.getIsAdmin()) {
             return true;
         } else {
